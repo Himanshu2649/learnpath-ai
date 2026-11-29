@@ -6,7 +6,7 @@ from typing import Annotated, ClassVar
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.models.enums import LessonStatus, Level
+from app.models.enums import CourseStatus, LessonStatus, Level
 from app.schemas.common import ShortText, StrictModel, TopicName, dedupe_casefold, safe_http_url
 
 Objective = Annotated[str, Field(min_length=1, max_length=300)]
@@ -77,6 +77,9 @@ class CourseSummary(BaseModel):
     access: str = Field(description='"owner" or "shared" (read-only, own progress)')
     module_count: int
     lesson_count: int
+    completion_percent: int = Field(description="Your completion: completed ÷ (total − "
+                                    "skipped), JS-rounded (F3)")
+    status: CourseStatus = Field(description="Derived from your lesson progress (PRD §11)")
     created_at: datetime
     updated_at: datetime
 
@@ -199,8 +202,11 @@ class ModuleOut(BaseModel):
     title: str
     position: int
     locked: bool
+    total_minutes: float = Field(description="Estimated minutes of the lessons you haven't "
+                                 "skipped (US-14)")
     lessons: list[LessonOut]
 
 
 class CourseDetail(CourseSummary):
+    plan_id: uuid.UUID | None = Field(description="Your study plan for this course, if any")
     modules: list[ModuleOut]

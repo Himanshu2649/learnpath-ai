@@ -7,15 +7,16 @@ Every handler goes through app.api.access, so ownership is checked in exactly on
 import uuid
 
 from fastapi import APIRouter, Query, Response, status
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select
 
 from app.api.access import AccessLevel, get_course, get_module, progress_by_lesson
+from app.api.planning import plan_id_for
 from app.api.presenters import all_lesson_ids, course_detail, course_summary, module_out
 from app.api.structure import enforce_prerequisite_order, forget_lessons, renumber
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Forbidden
-from app.models import Course, Lesson, Module, User
-from app.models.enums import Level, Role
+from app.models import Course, Lesson, LessonProgress, Module, User
+from app.models.enums import CourseStatus, LessonStatus, Level, Role
 from app.schemas.course import (
     CourseCreate,
     CourseDetail,
@@ -25,6 +26,7 @@ from app.schemas.course import (
     ModuleOut,
     ModuleUpdate,
 )
+from app.services import progress_service as ps
 from app.services.path_generator import estimate_duration
 from app.services.path_structure import move
 
@@ -43,8 +45,10 @@ async def list_courses(
     q: str | None = Query(default=None, max_length=100, description="Search title/description"),
     level: Level | None = None,
     subject: str | None = Query(default=None, max_length=120),
+    course_status: CourseStatus | None = Query(default=None, alias="status",
+                                               description="Your progress status (derived)"),
 ) -> list[CourseSummary]:
-    """Courses you own, plus courses tutors have shared."""
+    """Courses you own, plus courses tutors have shared, with your completion and status."""
     module_count = (select(func.count(Module.id)).where(Module.course_id == Course.id)
                     .correlate(Course).scalar_subquery())
     lesson_count = (select(func.count(Lesson.id)).where(Lesson.course_id == Course.id)
@@ -62,10 +66,22 @@ async def list_courses(
     if subject:
         query = query.where(func.lower(Course.subject) == subject.strip().lower())
 
-    rows = await session.execute(query)
-    return [course_summary(course, AccessLevel.OWNER if course.owner_id == user.id
-                           else AccessLevel.SHARED, modules, lessons)
-            for course, modules, lessons in rows]
+    rows = (await session.execute(query)).all()
+    # Your status per lesson for all listed courses, in one query (missing = not-started).
+    states: dict[uuid.UUID, list[ps.LessonState]] = {course.id: [] for course, _, _ in rows}
+    if states:
+        lesson_rows = await session.execute(
+            select(Lesson.course_id, Lesson.duration_minutes, LessonProgress.status)
+            .outerjoin(LessonProgress, and_(LessonProgress.lesson_id == Lesson.id,
+                                            LessonProgress.user_id == user.id))
+            .where(Lesson.course_id.in_(list(states))))
+        for course_id, minutes, lesson_status in lesson_rows:
+            states[course_id].append(ps.LessonState(lesson_status or LessonStatus.NOT_STARTED,
+                                                    minutes))
+    summaries = [course_summary(course, AccessLevel.OWNER if course.owner_id == user.id
+                                else AccessLevel.SHARED, modules, lessons, states[course.id])
+                 for course, modules, lessons in rows]
+    return [c for c in summaries if course_status is None or c.status == course_status]
 
 
 @router.post("/courses", response_model=CourseDetail, status_code=status.HTTP_201_CREATED)
@@ -85,7 +101,7 @@ async def get_course_detail(course_id: uuid.UUID, user: CurrentUser,
     """Course details with modules and lessons, showing *your* lesson status."""
     course, access = await get_course(session, user, course_id, structure=True)
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
-    return course_detail(course, access, progress)
+    return course_detail(course, access, progress, await plan_id_for(session, user, course.id))
 
 
 @router.patch("/courses/{course_id}", response_model=CourseDetail)
@@ -106,7 +122,7 @@ async def update_course(course_id: uuid.UUID, body: CourseUpdate, user: CurrentU
 
     await session.commit()
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
-    return course_detail(course, access, progress)
+    return course_detail(course, access, progress, await plan_id_for(session, user, course.id))
 
 
 @router.delete("/courses/{course_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -21,6 +21,7 @@ from app.ai.client import JSONProvider, get_ai_provider
 from app.ai.generation import ai_or_fallback
 from app.api.access import get_course, get_lesson, progress_by_lesson
 from app.api.planning import load_plan
+from app.api.routes.notes import lesson_topic_names
 from app.api.structure import ordered_lessons
 from app.api.topics import course_topics, resolve_topics
 from app.core.deps import CurrentUser, SessionDep
@@ -295,6 +296,31 @@ async def _past_attempts(session, user: User, course: Course,
             for a, _ in await _course_attempts(session, user, course.id)]
 
 
+async def _question_pool(session, user: User, course: Course) -> list[BankQuestion]:
+    """The sample bank for the course subject, then the questions already generated for this
+    course (yours or the owner's), without repeating a question. The bank comes first, so
+    template courses select exactly like the frontend; AI and playlist courses, whose topics
+    aren't in any bank, still get topic practice (FR-4.5)."""
+    pool = bank_for(subject_key(course.subject, course.title))
+    seen = {q.prompt.casefold() for q in pool}
+    names = await _topic_names(session, course.id)
+    rows = await session.scalars(
+        select(QuizQuestion).join(Quiz, Quiz.id == QuizQuestion.quiz_id)
+        .where(Quiz.course_id == course.id, Quiz.created_by.in_([user.id, course.owner_id]),
+               QuizQuestion.type.in_(list(CHOICE_TYPES)))
+        .order_by(Quiz.created_at, QuizQuestion.position))
+    for row in rows:
+        topic = names.get(str(row.topic_id)) if row.topic_id else None
+        if topic is None or row.prompt.casefold() in seen:
+            continue
+        seen.add(row.prompt.casefold())
+        pool.append(BankQuestion(id=str(row.id), topic=topic, prompt=row.prompt,
+                                 options=tuple(row.options), answer=int(row.correct_answer),
+                                 explanation=row.explanation, type=row.type,
+                                 difficulty=row.difficulty))
+    return pool
+
+
 async def _save_quiz(session, user: User, course: Course, *, scope: QuizScope, title: str,
                      difficulty: int, source: str, questions: list[_NewQuestion],
                      lesson_id=None, module_id=None, topic_id=None) -> Quiz:
@@ -342,7 +368,7 @@ async def generate_lesson_quiz(lesson_id: uuid.UUID, body: LessonQuizRequest,
     lessons = await _quiz_lessons(session, user, course)
     attempts = await _past_attempts(session, user, course, names)
     difficulty = next_difficulty(attempts)
-    topics = sorted(t.name for t in lesson.topics)
+    topics = lesson_topic_names(course, lesson)
 
     notes = await session.scalar(select(LessonNotes).where(
         LessonNotes.lesson_id == lesson.id, LessonNotes.user_id == user.id))
@@ -356,9 +382,10 @@ async def generate_lesson_quiz(lesson_id: uuid.UUID, body: LessonQuizRequest,
         if transcript.text:
             source_text["transcript_excerpt"] = transcript.text
 
+    pool = await _question_pool(session, user, course)
+
     def fallback() -> list[_NewQuestion]:
-        return _from_bank(select_questions(bank_for(subject_key(course.subject, course.title)),
-                                           lessons, attempts, lesson_id=lesson.id,
+        return _from_bank(select_questions(pool, lessons, attempts, lesson_id=lesson.id,
                                            count=body.count))
 
     def parse(data: dict) -> list[_NewQuestion]:
@@ -405,7 +432,7 @@ async def adaptive_quiz(course_id: uuid.UUID, body: AdaptiveQuizRequest, user: G
                 {"loc": ["body", "module_id"], "msg": "Unknown module",
                  "type": "module_not_found"}])
 
-    picked = select_questions(bank_for(subject_key(course.subject, course.title)), lessons,
+    picked = select_questions(await _question_pool(session, user, course), lessons,
                               attempts, topic=topic_name,
                               module_id=module.id if module else None, count=body.count)
     if not picked:

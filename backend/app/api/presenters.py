@@ -10,6 +10,7 @@ from app.api.access import AccessLevel
 from app.models import Course, Lesson, LessonProgress, Module
 from app.models.enums import LessonStatus
 from app.schemas.course import CourseDetail, CourseSummary, LessonOut, ModuleOut
+from app.services import progress_service as ps
 
 
 def lesson_out(lesson: Lesson, progress: LessonProgress | None) -> LessonOut:
@@ -29,28 +30,38 @@ def lesson_out(lesson: Lesson, progress: LessonProgress | None) -> LessonOut:
     )
 
 
+def lesson_states(lessons, progress: dict[uuid.UUID, LessonProgress]) -> list[ps.LessonState]:
+    return [ps.LessonState(status=progress[x.id].status if x.id in progress
+                           else LessonStatus.NOT_STARTED, minutes=x.duration_minutes)
+            for x in lessons]
+
+
 def module_out(module: Module, progress: dict[uuid.UUID, LessonProgress]) -> ModuleOut:
     return ModuleOut(id=module.id, title=module.title, position=module.position,
                      locked=module.locked,
+                     total_minutes=ps.duration(lesson_states(module.lessons, progress)),
                      lessons=[lesson_out(lesson, progress.get(lesson.id))
                               for lesson in module.lessons])
 
 
-def course_summary(course: Course, access: AccessLevel, module_count: int,
-                   lesson_count: int) -> CourseSummary:
+def course_summary(course: Course, access: AccessLevel, module_count: int, lesson_count: int,
+                   states: list[ps.LessonState]) -> CourseSummary:
     return CourseSummary(
         id=course.id, owner_id=course.owner_id, title=course.title, subject=course.subject,
         description=course.description, level=course.level, prerequisites=course.prerequisites,
         is_shared=course.is_shared, access=access, module_count=module_count,
-        lesson_count=lesson_count, created_at=course.created_at, updated_at=course.updated_at,
+        lesson_count=lesson_count, completion_percent=ps.progress(states),
+        status=ps.course_status(states), created_at=course.created_at,
+        updated_at=course.updated_at,
     )
 
 
-def course_detail(course: Course, access: AccessLevel,
-                  progress: dict[uuid.UUID, LessonProgress]) -> CourseDetail:
-    summary = course_summary(course, access, len(course.modules),
-                             sum(len(m.lessons) for m in course.modules))
-    return CourseDetail(**summary.model_dump(),
+def course_detail(course: Course, access: AccessLevel, progress: dict[uuid.UUID, LessonProgress],
+                  plan_id: uuid.UUID | None = None) -> CourseDetail:
+    lessons = [lesson for m in course.modules for lesson in m.lessons]
+    summary = course_summary(course, access, len(course.modules), len(lessons),
+                             lesson_states(lessons, progress))
+    return CourseDetail(**summary.model_dump(), plan_id=plan_id,
                         modules=[module_out(m, progress) for m in course.modules])
 
 

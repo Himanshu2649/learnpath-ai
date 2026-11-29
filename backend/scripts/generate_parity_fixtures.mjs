@@ -217,6 +217,49 @@ const selectCases = [
 ].map(([name, course, attempts, scope, count = 10]) => ({ name, course, attempts, scope, count,
   result: D.selectQuestions(jsBank, course, attempts, scope, count).map(q => ({ id: q.id, difficulty: q.difficulty, sourceLessonId: q.sourceLessonId || null })) }));
 
+// ---------- Phase 7: more parity ----------
+const pl = (id, prerequisites = []) => ({ id, title: id, status: 'not-started', minutes: 20, topicIds: [], prerequisites });
+const prereqCases = [
+  ['in order: no violations', [[pl('a'), pl('b', ['a'])], [pl('c', ['a', 'b'])]]],
+  ['prerequisite after the lesson', [[pl('b', ['a']), pl('a')]]],
+  ['missing prerequisite', [[pl('a', ['gone'])]]],
+  ['self prerequisite', [[pl('a', ['a'])]]],
+  ['several broken across modules', [[pl('c', ['a', 'b'])], [pl('a'), pl('b', ['a', 'c'])]]],
+].map(([name, modules]) => {
+  const course = { modules: modules.map((lessons, i) => ({ id: `m${i}`, lessons })) };
+  const violations = D.prerequisiteViolations(course);
+  const fixed = structuredClone(course); D.removeBrokenPrerequisites(fixed);
+  return { name, modules: modules.map(ls => ls.map(l => ({ id: l.id, prerequisites: l.prerequisites }))), violations,
+    fixed: Object.fromEntries(D.lessons(fixed).map(l => [l.id, l.prerequisites])) };
+});
+const estimateNoPracticeCases = [[10, 'Beginner'], [12, 'Intermediate'], [null, 'Advanced']]
+  .map(([videoMinutes, level]) => ({ videoMinutes, level: level.toLowerCase(), minutes: D.estimate(videoMinutes, level, false) }));
+// logSession compares with the real "today", so record day offsets, not dates.
+const sessionCases = [[1, 0], [0.99, 0], [0, 0], [1440, 0], [1440.5, 0], [30, 1], [30, -1], [-5, 0], [12.5, 0]]
+  .map(([minutes, offset]) => {
+    const state = { sessions: [], history: [] };
+    return { minutes, dayOffset: offset, accepted: D.logSession(state, { date: D.addDays(D.dateKey(), offset), minutes, source: 'manual' }) };
+  });
+const edgeStreak = (name, today, sessionsByDate, courseId = null) => {
+  const sessions = Object.entries(sessionsByDate).flatMap(([date, list]) => list.map(minutes => ({ date, minutes, courseId: 'c1' })));
+  const r = D.streaks({ sessions, history: [], attempts: [] }, today, courseId);
+  return { name, today, courseId, sessions, history: [], attempts: [], current: r.current, longest: r.longest, dates: [...r.dates].sort() };
+};
+const streakEdgeCases = [
+  edgeStreak('across a month and year boundary', '2027-01-02', { '2026-12-30': [10], '2026-12-31': [10], '2027-01-01': [10], '2027-01-02': [10] }),
+  edgeStreak('across a leap day', '2028-03-01', { '2028-02-28': [10], '2028-02-29': [15], '2028-03-01': [20] }),
+  edgeStreak('exactly 10 minutes from three sessions', '2026-11-29', { '2026-11-29': [3, 3, 4] }),
+  edgeStreak('9.99 minutes is not active', '2026-11-29', { '2026-11-29': [9.99] }),
+  edgeStreak('only future activity', '2026-11-29', { '2026-12-05': [30] }),
+  edgeStreak('long ago only', '2026-11-29', { '2025-01-01': [60], '2025-01-02': [60] }),
+  edgeStreak('two runs, the older is longer', '2026-11-29', { '2026-11-01': [10], '2026-11-02': [10], '2026-11-03': [10], '2026-11-28': [10], '2026-11-29': [10] }),
+];
+const tieCases = [
+  ['equal timestamps keep their order', [att('2026-11-25T10:00:00Z', { A: t(1, 1) }), att('2026-11-25T10:00:00Z', { B: t(0, 1) }), att('2026-11-24T10:00:00Z', { A: t(0, 3) })]],
+  ['zero-question topic', [att('2026-11-25T10:00:00Z', { A: t(0, 0, 0) })]],
+  ['more than three attempts, mixed topics', [1, 2, 3, 4, 5].map(d => att(`2026-11-2${d}T10:00:00Z`, d % 2 ? { A: t(d === 5 ? 0 : 1, 1), B: t(1, 1) } : { B: t(0, 2) }))],
+].map(([name, attempts]) => ({ name, attempts, result: D.topicPerformance(attempts, 'c1') }));
+
 // ---------- sample content for the backend's no-AI fallback ----------
 const notesTopics = ['Variables', 'Functions', 'Arrays', 'DOM', 'Hierarchy', 'Accessibility', 'Research', 'Types', 'Control flow', 'Recall', 'Practice'];
 const toNotes = (n) => ({ summary: n.summary, keyConcepts: n.keyConcepts.map(({ term, definition }) => ({ term, definition })), takeaways: n.takeaways, revisionNotes: n.revisionNotes, practiceTasks: n.practiceTasks });
@@ -225,6 +268,6 @@ const sampleNotesOut = { byTopic: Object.fromEntries(notesTopics.map(k => [k, to
 writeFileSync(join(here, '..', 'app', 'data', 'sample_notes.json'), JSON.stringify({ _source: 'Exported from sampleNotes() in src/data.js by scripts/generate_parity_fixtures.mjs', ...sampleNotesOut }, null, 2) + '\n');
 writeFileSync(join(here, '..', 'app', 'data', 'question_banks.json'), JSON.stringify({ _source: 'Exported from banks in src/data.js by scripts/generate_parity_fixtures.mjs', ...banks }, null, 2) + '\n');
 
-const fixtures = { generatedFrom: 'src/domain.js', monday: MONDAY, progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases, plannerCases, healthCases, validationCases, pathCases, subjectCases, selectCases };
+const fixtures = { generatedFrom: 'src/domain.js', monday: MONDAY, progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases, plannerCases, healthCases, validationCases, pathCases, subjectCases, selectCases, prereqCases, estimateNoPracticeCases, sessionCases, streakEdgeCases, tieCases };
 writeFileSync(join(out, 'parity.json'), JSON.stringify(fixtures, null, 2) + '\n');
 console.log('wrote tests/fixtures/parity.json, app/data/sample_notes.json, app/data/question_banks.json');

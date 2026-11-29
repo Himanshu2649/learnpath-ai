@@ -18,8 +18,11 @@ from app.core.config import get_settings
 from app.db.base import Base
 
 config = context.config
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
-if config.config_file_name is not None:
+# A caller (e.g. the migration test) may pass its own URL; otherwise use the app's settings.
+config.set_main_option("sqlalchemy.url",
+                       config.attributes.get("database_url") or get_settings().database_url)
+# Logging setup from alembic.ini only when run from the command line (not from the app/tests).
+if config.config_file_name is not None and "database_url" not in config.attributes:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata

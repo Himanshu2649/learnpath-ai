@@ -5,6 +5,8 @@ Swagger UI:   http://localhost:8000/docs     ReDoc: http://localhost:8000/redoc
 """
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -27,13 +29,21 @@ from app.api.routes import (
 )
 from app.core.config import get_settings
 from app.core.errors import ApiError, error_body
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, install_redaction
 
 settings = get_settings()
 configure_logging(settings.log_level)
 logger = logging.getLogger("learnpath")
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # uvicorn may add its own log handlers after import; make sure they redact too.
+    install_redaction()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="LearnPath AI API",
     version="0.1.0",
     description="Backend for LearnPath AI (PRD PST_PD_168 v0.3): learning paths (F1), notes (F2), "

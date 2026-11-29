@@ -68,3 +68,20 @@ def test_suggested_pace(remaining, weekly, weeks):
 def test_suggested_pace_without_weekly_time():
     pace = suggested_pace(300, 0, date(2026, 11, 30))
     assert (pace.weeks, pace.estimated_finish_date) == (None, None)
+
+
+def test_template_topic_order_restores_the_frontends_topic_order():
+    from app.services.path_generator import template_topic_order
+
+    # design module 0 lists ["Hierarchy", "Accessibility"]; stored order is lost (sorted)
+    assert template_topic_order(None, "design", 0, ["Accessibility", "Hierarchy"]) == [
+        "Hierarchy", "Accessibility"]
+    # python module 1 lists ["Functions", "Types"]
+    assert template_topic_order(None, "python", 1, ["Types", "Functions"]) == [
+        "Functions", "Types"]
+    # hand-tagged lesson that doesn't match its module, or a module past the template
+    assert template_topic_order(None, "design", 0, ["Zeta", "Alpha"]) == ["Alpha", "Zeta"]
+    assert template_topic_order(None, "design", 9, ["B", "A"]) == ["A", "B"]
+    custom = {"modules": [{"topics": ["Setup", "Strings"]}]}
+    assert template_topic_order(custom, "general", 0, ["strings", "setup"]) == ["setup",
+                                                                                 "strings"]

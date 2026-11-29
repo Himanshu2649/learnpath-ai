@@ -7189,5 +7189,604 @@
         }
       ]
     }
+  ],
+  "prereqCases": [
+    {
+      "name": "in order: no violations",
+      "modules": [
+        [
+          {
+            "id": "a",
+            "prerequisites": []
+          },
+          {
+            "id": "b",
+            "prerequisites": [
+              "a"
+            ]
+          }
+        ],
+        [
+          {
+            "id": "c",
+            "prerequisites": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      ],
+      "violations": [],
+      "fixed": {
+        "a": [],
+        "b": [
+          "a"
+        ],
+        "c": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "prerequisite after the lesson",
+      "modules": [
+        [
+          {
+            "id": "b",
+            "prerequisites": [
+              "a"
+            ]
+          },
+          {
+            "id": "a",
+            "prerequisites": []
+          }
+        ]
+      ],
+      "violations": [
+        {
+          "lessonId": "b",
+          "prerequisiteId": "a"
+        }
+      ],
+      "fixed": {
+        "b": [],
+        "a": []
+      }
+    },
+    {
+      "name": "missing prerequisite",
+      "modules": [
+        [
+          {
+            "id": "a",
+            "prerequisites": [
+              "gone"
+            ]
+          }
+        ]
+      ],
+      "violations": [
+        {
+          "lessonId": "a",
+          "prerequisiteId": "gone"
+        }
+      ],
+      "fixed": {
+        "a": []
+      }
+    },
+    {
+      "name": "self prerequisite",
+      "modules": [
+        [
+          {
+            "id": "a",
+            "prerequisites": [
+              "a"
+            ]
+          }
+        ]
+      ],
+      "violations": [
+        {
+          "lessonId": "a",
+          "prerequisiteId": "a"
+        }
+      ],
+      "fixed": {
+        "a": []
+      }
+    },
+    {
+      "name": "several broken across modules",
+      "modules": [
+        [
+          {
+            "id": "c",
+            "prerequisites": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "prerequisites": []
+          },
+          {
+            "id": "b",
+            "prerequisites": [
+              "a",
+              "c"
+            ]
+          }
+        ]
+      ],
+      "violations": [
+        {
+          "lessonId": "c",
+          "prerequisiteId": "a"
+        },
+        {
+          "lessonId": "c",
+          "prerequisiteId": "b"
+        }
+      ],
+      "fixed": {
+        "c": [],
+        "a": [],
+        "b": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ],
+  "estimateNoPracticeCases": [
+    {
+      "videoMinutes": 10,
+      "level": "beginner",
+      "minutes": 15
+    },
+    {
+      "videoMinutes": 12,
+      "level": "intermediate",
+      "minutes": 15
+    },
+    {
+      "videoMinutes": null,
+      "level": "advanced",
+      "minutes": 11
+    }
+  ],
+  "sessionCases": [
+    {
+      "minutes": 1,
+      "dayOffset": 0,
+      "accepted": true
+    },
+    {
+      "minutes": 0.99,
+      "dayOffset": 0,
+      "accepted": false
+    },
+    {
+      "minutes": 0,
+      "dayOffset": 0,
+      "accepted": false
+    },
+    {
+      "minutes": 1440,
+      "dayOffset": 0,
+      "accepted": true
+    },
+    {
+      "minutes": 1440.5,
+      "dayOffset": 0,
+      "accepted": false
+    },
+    {
+      "minutes": 30,
+      "dayOffset": 1,
+      "accepted": false
+    },
+    {
+      "minutes": 30,
+      "dayOffset": -1,
+      "accepted": true
+    },
+    {
+      "minutes": -5,
+      "dayOffset": 0,
+      "accepted": false
+    },
+    {
+      "minutes": 12.5,
+      "dayOffset": 0,
+      "accepted": true
+    }
+  ],
+  "streakEdgeCases": [
+    {
+      "name": "across a month and year boundary",
+      "today": "2027-01-02",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-12-30",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-12-31",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2027-01-01",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2027-01-02",
+          "minutes": 10,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 4,
+      "longest": 4,
+      "dates": [
+        "2026-12-30",
+        "2026-12-31",
+        "2027-01-01",
+        "2027-01-02"
+      ]
+    },
+    {
+      "name": "across a leap day",
+      "today": "2028-03-01",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2028-02-28",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2028-02-29",
+          "minutes": 15,
+          "courseId": "c1"
+        },
+        {
+          "date": "2028-03-01",
+          "minutes": 20,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 3,
+      "longest": 3,
+      "dates": [
+        "2028-02-28",
+        "2028-02-29",
+        "2028-03-01"
+      ]
+    },
+    {
+      "name": "exactly 10 minutes from three sessions",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-29",
+          "minutes": 3,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 3,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 4,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 1,
+      "longest": 1,
+      "dates": [
+        "2026-11-29"
+      ]
+    },
+    {
+      "name": "9.99 minutes is not active",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-29",
+          "minutes": 9.99,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 0,
+      "longest": 0,
+      "dates": []
+    },
+    {
+      "name": "only future activity",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-12-05",
+          "minutes": 30,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 0,
+      "longest": 0,
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "name": "long ago only",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2025-01-01",
+          "minutes": 60,
+          "courseId": "c1"
+        },
+        {
+          "date": "2025-01-02",
+          "minutes": 60,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 0,
+      "longest": 2,
+      "dates": [
+        "2025-01-01",
+        "2025-01-02"
+      ]
+    },
+    {
+      "name": "two runs, the older is longer",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-01",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-02",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-03",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 10,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 2,
+      "longest": 3,
+      "dates": [
+        "2026-11-01",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-28",
+        "2026-11-29"
+      ]
+    }
+  ],
+  "tieCases": [
+    {
+      "name": "equal timestamps keep their order",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "B": {
+              "correct": 0,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-24T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 0,
+              "total": 3,
+              "answered": 3
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 1,
+          "total": 4,
+          "answered": 4,
+          "score": 25,
+          "status": "Weak"
+        },
+        {
+          "topic": "B",
+          "correct": 0,
+          "total": 1,
+          "answered": 1,
+          "score": 0,
+          "status": "Not enough data"
+        }
+      ]
+    },
+    {
+      "name": "zero-question topic",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 0,
+              "total": 0,
+              "answered": 0
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 0,
+          "total": 0,
+          "answered": 0,
+          "score": 0,
+          "status": "Not enough data"
+        }
+      ]
+    },
+    {
+      "name": "more than three attempts, mixed topics",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-21T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            },
+            "B": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-22T10:00:00Z",
+          "topics": {
+            "B": {
+              "correct": 0,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-23T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            },
+            "B": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-24T10:00:00Z",
+          "topics": {
+            "B": {
+              "correct": 0,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 0,
+              "total": 1,
+              "answered": 1
+            },
+            "B": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 2,
+          "total": 3,
+          "answered": 3,
+          "score": 66.7,
+          "status": "Needs review"
+        },
+        {
+          "topic": "B",
+          "correct": 2,
+          "total": 4,
+          "answered": 4,
+          "score": 50,
+          "status": "Weak"
+        }
+      ]
+    }
   ]
 }

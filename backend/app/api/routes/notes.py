@@ -46,15 +46,18 @@ from app.services.notes_generator import (
     replace_section,
     sample_notes,
 )
-from app.services.path_generator import subject_key
+from app.services.path_generator import subject_key, template_topic_order
 from app.services.transcript_service import get_transcript
 
 router = APIRouter(prefix="/api")
 ProviderDep = Depends(get_ai_provider)
 
 
-def lesson_topic_names(lesson: Lesson) -> list[str]:
-    return sorted(topic.name for topic in lesson.topics)
+def lesson_topic_names(course: Course, lesson: Lesson) -> list[str]:
+    """The lesson's topics, first topic first (it picks the sample notes, like topicIds[0])."""
+    module_index = next((i for i, m in enumerate(course.modules) if m.id == lesson.module_id), -1)
+    return template_topic_order(course.path_template, subject_key(course.subject, course.title),
+                                module_index, [t.name for t in lesson.topics])
 
 
 async def _own_notes(session: AsyncSession, user: User, lesson: Lesson) -> LessonNotes | None:
@@ -150,7 +153,7 @@ async def generate_notes(lesson_id: uuid.UUID, body: GenerateNotesRequest, user:
     # A template lesson without a transcript uses its pre-written sample notes (core demo).
     use_ai = provider if (has_transcript or low_confidence) else None
 
-    topics = lesson_topic_names(lesson)
+    topics = lesson_topic_names(course, lesson)
     outcome = await ai_or_fallback(
         use_ai, task="notes",
         data=ai_input(lesson.title, lesson.objectives, topics, course.level, transcript.text,
@@ -202,7 +205,7 @@ async def update_notes(lesson_id: uuid.UUID, body: NotesUpdate, user: CurrentUse
                                 takeaways=[], revision_notes="", practice_tasks=[])
             session.add(notes)
         changes = body.changes()
-        topics = lesson_topic_names(lesson)
+        topics = lesson_topic_names(course, lesson)
         content = _content(notes)
         edited = NotesContent(
             summary=clean_text(changes.get("summary", content.summary)),

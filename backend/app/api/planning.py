@@ -38,6 +38,11 @@ async def load_plan(session: AsyncSession, user: User, course_id: uuid.UUID) -> 
         .options(selectinload(StudyPlan.tasks)))
 
 
+async def plan_id_for(session: AsyncSession, user: User, course_id: uuid.UUID) -> uuid.UUID | None:
+    return await session.scalar(select(StudyPlan.id).where(
+        StudyPlan.user_id == user.id, StudyPlan.course_id == course_id))
+
+
 async def lesson_statuses(session: AsyncSession, user: User,
                           course: Course) -> dict[uuid.UUID, str]:
     ids = [lesson.id for lesson in ordered_lessons(course)]

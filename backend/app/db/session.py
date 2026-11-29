@@ -23,9 +23,11 @@ def build_engine(url: str) -> AsyncEngine:
     if not url.startswith("sqlite"):
         # pool_pre_ping: test each pooled connection before use, so a restarted database
         # produces a fresh connection instead of an error.
-        return create_async_engine(url, pool_pre_ping=True)
+        return create_async_engine(url, pool_pre_ping=True, hide_parameters=True)
 
-    engine = create_async_engine(url, connect_args={"check_same_thread": False})
+    # hide_parameters: SQL errors and logs show "[SQL parameters hidden]", never the values.
+    engine = create_async_engine(url, connect_args={"check_same_thread": False},
+                                 hide_parameters=True)
 
     @event.listens_for(engine.sync_engine, "connect")
     def _enable_sqlite_foreign_keys(dbapi_connection, _record) -> None:

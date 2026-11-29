@@ -8,7 +8,7 @@ to the Python version and compares outputs.
 
 import json
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -21,6 +21,7 @@ from app.services.path_generator import (
     recommended_prerequisites,
     subject_key,
 )
+from app.services.path_structure import prerequisite_violations, remove_violations
 from app.services.planner_service import (
     PlanLesson,
     RevisionRequest,
@@ -37,6 +38,7 @@ from app.services.progress_service import (
     progress,
     remaining,
     study_minutes,
+    study_session_problem,
     week_minutes,
 )
 from app.services.scoring_service import Question, score_quiz
@@ -249,3 +251,41 @@ def test_generate_path(case):
     modules = generate_path(key, case["goal"]["level"].lower(), known,
                             _old_modules(case["old"]), new_id=lambda: f"new-{next(counter)}")
     _compare_lessons(_shape(modules, case["old"]), case["result"])
+
+
+# ---------- Phase 7 additions ----------
+
+@pytest.mark.parametrize("case", FIXTURES["prereqCases"], ids=ids(FIXTURES["prereqCases"]))
+def test_prerequisite_violations_and_removal(case):
+    """prerequisiteViolations() / removeBrokenPrerequisites(): FR-1.4 + the reorder rule."""
+    order = [lesson["id"] for module in case["modules"] for lesson in module]
+    prereqs = {lesson["id"]: lesson["prerequisites"] for module in case["modules"]
+               for lesson in module}
+    violations = prerequisite_violations(order, prereqs)
+    assert [{"lessonId": v.lesson_id, "prerequisiteId": v.prerequisite_id}
+            for v in violations] == case["violations"]
+    assert remove_violations(prereqs, violations) == case["fixed"]
+
+
+@pytest.mark.parametrize("case", FIXTURES["estimateNoPracticeCases"])
+def test_duration_without_practice(case):
+    estimate = estimate_duration(case["videoMinutes"], case["level"], has_practice=False)
+    assert estimate.minutes == pytest.approx(case["minutes"], abs=0.005)
+
+
+@pytest.mark.parametrize("case", FIXTURES["sessionCases"])
+def test_study_session_rules(case):
+    today = date(2026, 11, 29)
+    day = today + timedelta(days=case["dayOffset"])
+    accepted = study_session_problem(case["minutes"], day, today) is None
+    assert accepted == case["accepted"], case
+
+
+@pytest.mark.parametrize("case", FIXTURES["streakEdgeCases"], ids=ids(FIXTURES["streakEdgeCases"]))
+def test_streak_edge_cases(case):
+    test_streaks(case)
+
+
+@pytest.mark.parametrize("case", FIXTURES["tieCases"], ids=ids(FIXTURES["tieCases"]))
+def test_topic_performance_ties_and_empty_topics(case):
+    test_topic_performance(case)

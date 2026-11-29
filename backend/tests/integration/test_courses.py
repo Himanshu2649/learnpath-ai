@@ -110,3 +110,45 @@ async def test_delete_course(client, register):
 async def test_courses_require_auth(client):
     assert (await client.get("/api/courses")).status_code == 401
     assert (await client.post("/api/courses", json=COURSE)).status_code == 401
+
+
+async def test_us01_list_shows_your_status_and_progress_and_filters_by_status(client, register,
+                                                                              build):
+    """US-01: the dashboard shows title, subject, status and progress, per viewer."""
+    user, other = await register(), await register()
+    started = await build(user, {"M": ["A", "B", "C"]}, title="Started")
+    await build(user, {"M": ["X"]}, title="Untouched")
+    await client.patch(f"/api/lessons/{started['A']}", json={"status": "completed"},
+                       headers=user["headers"])
+    listed = {c["title"]: c for c in (await client.get("/api/courses",
+                                                       headers=user["headers"])).json()}
+    assert (listed["Started"]["completion_percent"], listed["Started"]["status"]) == (
+        33, "in-progress")
+    assert (listed["Untouched"]["completion_percent"], listed["Untouched"]["status"]) == (
+        0, "not-started")
+    in_progress = (await client.get("/api/courses?status=in-progress",
+                                    headers=user["headers"])).json()
+    assert [c["title"] for c in in_progress] == ["Started"]
+    assert (await client.get("/api/courses", headers=other["headers"])).json() == []
+    bad = await client.get("/api/courses?status=finished", headers=user["headers"])
+    assert bad.status_code == 422
+
+
+async def test_us14_modules_show_total_time_without_skipped_lessons(client, register, build):
+    user = await register()
+    ids = await build(user, {"M1": ["A", "B"], "M2": ["C"]})          # 20 min each
+    await client.patch(f"/api/lessons/{ids['B']}", json={"status": "skipped"},
+                       headers=user["headers"])
+    detail = (await client.get(f"/api/courses/{ids['course']}", headers=user["headers"])).json()
+    assert [m["total_minutes"] for m in detail["modules"]] == [20.0, 20.0]
+    assert detail["status"] == "not-started" and detail["completion_percent"] == 0
+
+
+async def test_course_detail_tells_you_your_plan_after_a_reload(client, register, build):
+    user = await register()
+    ids = await build(user, {"M": ["A"]})
+    url = f"/api/courses/{ids['course']}"
+    assert (await client.get(url, headers=user["headers"])).json()["plan_id"] is None
+    plan = (await client.post(f"{url}/study-plan", headers=user["headers"], json={
+        "start_date": "2030-01-07", "deadline": "2030-01-20"})).json()
+    assert (await client.get(url, headers=user["headers"])).json()["plan_id"] == plan["id"]

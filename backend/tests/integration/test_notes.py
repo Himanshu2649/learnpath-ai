@@ -240,3 +240,26 @@ async def test_unknown_lesson(client, register):
     user = await register()
     response = await _generate(client, user, str(uuid.uuid4()))
     assert response.status_code == 404
+
+
+async def test_sample_notes_use_the_lessons_first_template_topic(client, register):
+    """Parity: the frontend picks sample notes by the lesson's *first* topic (topicIds[0]). A
+    design lesson is tagged [Hierarchy, Accessibility], so it gets the Hierarchy notes."""
+    import json
+    from pathlib import Path
+
+    samples = json.loads((Path(__file__).parents[2] / "app" / "data" / "sample_notes.json")
+                         .read_text())
+    user = await register()
+    course = (await client.post("/api/courses", headers=user["headers"], json={
+        "title": "Design thinking", "subject": "UX"})).json()
+    detail = (await client.post(f"/api/courses/{course['id']}/generate-path",
+                                json={"use_ai": False}, headers=user["headers"])).json()["course"]
+    lesson = detail["modules"][0]["lessons"][0]
+    assert sorted(lesson["topics"]) == ["Accessibility", "Hierarchy"]
+    notes = (await _generate(client, user, lesson["id"])).json()
+    assert notes["summary"] == samples["byTopic"]["Hierarchy"]["summary"]
+    assert {c["topic"] for c in notes["key_concepts"]} == {"Hierarchy"}
+    module2 = detail["modules"][1]["lessons"][0]           # Python-style check: single topic
+    assert (await _generate(client, user, module2["id"])).json()["summary"] == \
+        samples["byTopic"]["Research"]["summary"]

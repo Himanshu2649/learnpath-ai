@@ -265,3 +265,18 @@ def parse_ai_template(data: dict) -> dict:
         raise ValueError("; ".join(problems))
     return {"video": None, "modules": modules,
             "prerequisites": [clean_text(p) for p in data["prerequisites"]]}
+
+
+def template_topic_order(template: dict | None, key: str, module_index: int,
+                         topics: Sequence[str]) -> list[str]:
+    """A lesson's topics in the order its template module lists them (the frontend's
+    topicIds order, where topicIds[0] picks sample notes). Topics are stored without order, so
+    lessons that don't match their template module keep alphabetical order."""
+    template = template or SAMPLE_PATHS["subjects"][key]
+    modules = template["modules"]
+    if 0 <= module_index < len(modules):
+        wanted = list(modules[module_index]["topics"])
+        if {t.casefold() for t in wanted} == {t.casefold() for t in topics}:
+            by_name = {t.casefold(): t for t in topics}
+            return [by_name[t.casefold()] for t in wanted]
+    return sorted(topics)

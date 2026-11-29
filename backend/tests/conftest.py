@@ -192,3 +192,31 @@ def playlists(monkeypatch):
 
     monkeypatch.setattr(playlist_service, "fetch_playlist_entries", fake_fetch)
     return known
+
+
+@pytest.fixture(autouse=True)
+def _no_internet(monkeypatch):
+    """Tests must never reach Groq, YouTube or anything else on the internet: they'd cost API
+    credits and fail whenever the network does. Local database sockets are still allowed."""
+    import socket
+
+    real_connect, real_connect_ex = socket.socket.connect, socket.socket.connect_ex
+    local = {"127.0.0.1", "::1", "localhost"}
+
+    def allowed(sock, address) -> bool:
+        return sock.family == getattr(socket, "AF_UNIX", None) or (
+            isinstance(address, tuple) and address[0] in local)
+
+    def refuse(sock, address):
+        sock.close()      # don't leave a half-made socket behind (ResourceWarning)
+        raise RuntimeError(f"Tests must not use the network (tried {address!r})")
+
+    def connect(sock, address):
+        return real_connect(sock, address) if allowed(sock, address) else refuse(sock, address)
+
+    def connect_ex(sock, address):
+        return (real_connect_ex(sock, address) if allowed(sock, address)
+                else refuse(sock, address))
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)

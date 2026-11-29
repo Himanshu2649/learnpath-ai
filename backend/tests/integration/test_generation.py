@@ -306,3 +306,29 @@ async def test_generate_path_uses_ai_automatically_when_configured(client, regis
                                headers=user["headers"])).json()
     assert (rules["source"], rules["fallback_reason"]) == ("rule", None)
     assert len(fake_ai.calls) == 2                       # use_ai=false never calls the AI
+
+
+async def test_practice_quiz_works_for_weak_topics_of_an_ai_course(client, register, fake_ai):
+    """FR-4.5 / US-22: every weak topic links to a practice quiz that actually works, even when
+    the sample bank has no questions for the topic (AI-generated or playlist courses)."""
+    user = await register()
+    course = (await client.post("/api/courses", headers=user["headers"], json={
+        "title": "Home cooking", "subject": "Cooking"})).json()
+    fake_ai.responses["path"] = OUTLINE
+    detail = (await client.post(f"/api/courses/{course['id']}/generate-path", json={},
+                                headers=user["headers"])).json()["course"]
+    lesson = lessons_of(detail)[0]                                   # topic: Knives
+    await client.patch(f"/api/lessons/{lesson['id']}/notes", headers=user["headers"],
+                       json={"summary": "Hold the knife firmly."})
+    fake_ai.responses["quiz"] = {"questions": [ai_question(i, topic="Knives") for i in range(4)]}
+    quiz = (await client.post(f"/api/lessons/{lesson['id']}/generate-quiz", json={"count": 4},
+                              headers=user["headers"])).json()
+    await client.post(f"/api/quizzes/{quiz['id']}/attempts", headers=user["headers"], json={
+        "submission_key": str(uuid.uuid4()), "answers": {q["id"]: 0 for q in quiz["questions"]}})
+    [weak] = (await client.get(f"/api/courses/{course['id']}/recommendations",
+                               headers=user["headers"])).json()["recommendations"]
+    assert weak["topic"] == "Knives"
+    action = weak["practice_quiz"]
+    practice = await client.post(action["path"], json=action["body"], headers=user["headers"])
+    assert practice.status_code == 201, practice.text
+    assert {q["topic"] for q in practice.json()["questions"]} == {"Knives"}

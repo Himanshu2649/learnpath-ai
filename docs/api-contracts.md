@@ -12,6 +12,7 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 | 4 | Learning paths (F1 generate/regenerate), study planner (F5); lesson `suggested_skip` |
 | 5 | AI generation (Groq / mock), notes (F2), quiz generation + recommendations (F4), AI path outlines (F1) |
 | 6 | Playlist import, background tasks, `use_ai` auto mode, Swagger tags and error responses |
+| 7 | Course `completion_percent`/`status` + `?status=`, module `total_minutes`, course `plan_id`; topic practice uses generated questions too |
 
 ---
 
@@ -220,6 +221,7 @@ change first.
 | `q` | string ≤ 100 | Case-insensitive search in title and description (`%`, `_` are literal) |
 | `level` | level | Exact level |
 | `subject` | string ≤ 120 | Exact subject, case-insensitive |
+| `status` | `not-started` \| `in-progress` \| `completed` | **Your** derived status (Phase 7) |
 
 **Response `200`:** `CourseSummary[]`
 
@@ -229,9 +231,12 @@ change first.
   "description": "Learn JS from scratch", "level": "beginner",
   "prerequisites": ["Basic HTML"], "is_shared": false, "access": "owner",
   "module_count": 4, "lesson_count": 12,
+  "completion_percent": 25, "status": "in-progress",
   "created_at": "2026-11-29T10:15:00Z", "updated_at": "2026-11-29T10:20:00Z"
 }]
 ```
+`completion_percent` and `status` are **yours** (US-01): completed ÷ (total − skipped), and the
+derived course status (PRD §11). A tutor and each learner see their own values.
 
 ### `POST /api/courses`
 **Auth:** logged in (learner or tutor).
@@ -255,8 +260,10 @@ module's lessons in order, showing **your** lesson status:
 ```json
 {
   "...CourseSummary fields": "…",
+  "plan_id": null,
   "modules": [{
     "id": "…", "title": "The foundations", "position": 0, "locked": false,
+    "total_minutes": 70.5,
     "lessons": [{
       "id": "…", "course_id": "…", "module_id": "…", "title": "Variables & data types",
       "video_url": "https://www.youtube.com/watch?v=…", "video_minutes": 12,
@@ -271,6 +278,8 @@ module's lessons in order, showing **your** lesson status:
 }
 ```
 
+- `plan_id`: your study plan for this course (`null` if none), so a reloaded client can open it.
+- `total_minutes` (US-14): estimated minutes of the module's lessons you haven't skipped.
 - `position` is the lesson's place in its module; `path_position` is its place in the whole
   course (module order, then lesson order). Both are renumbered `0, 1, 2, …` after every change.
 - `duration_minutes` = `videoMinutes × paceFactor + practiceMinutes` (FR-1.3); paceFactor 1.5 /
@@ -420,7 +429,7 @@ links to it are removed; positions are renumbered.
 | Field | Type | Rules |
 |---|---|---|
 | `date` | date | Your local date; a future date → `422 date_in_future` |
-| `minutes` | number | `> 0` and `≤ 1440`; **under 1 minute → `422 session_too_short`** (FR-3.1 "discarded") |
+| `minutes` | number | **under 1 minute → `422 session_too_short`** (FR-3.1 "discarded"); over 1440 → `422` |
 | `source` | `"timer"` \| `"manual"` | |
 | `lesson_id` | UUID \| null | Must be a lesson you can read; sets `course_id` automatically |
 | `course_id` | UUID \| null | Must be a course you can read; must match the lesson's (`422 course_mismatch`) |
@@ -940,7 +949,9 @@ like the frontend's `selectQuestions()` (no AI).
 | `module_id` | UUID | **Module quiz** (FR-4.1) |
 | `count` | 3–10 | Default 10 |
 
-Send at most one of `topic_id` / `module_id`. Titles: `"<course> · Mixed practice"`,
+Send at most one of `topic_id` / `module_id`. The questions come from the sample bank first, then
+from questions already generated for this course (yours or the owner's, no repeats), so AI and
+playlist courses also get topic practice. Titles: `"<course> · Mixed practice"`,
 `"<topic> · Focused practice"`, `"<module> · Practice"`.
 
 **Response `201`:** `QuizOut` + `fallback_reason: null`. **Errors:** `404`,

@@ -127,3 +127,15 @@ def daily_goal_progress(today_minutes: float, goal_minutes: int) -> DailyGoalPro
     return DailyGoalProgress(
         goal_minutes=goal_minutes, today_minutes=today_minutes, percent=round(percent, 2),
         minutes_left=max(0, math.ceil(goal_minutes - today_minutes)), reached=percent >= 100)
+
+
+def study_session_problem(minutes: float, day: date, today: date) -> str | None:
+    """FR-3.1/3.2: why a study session can't be saved, or None. Same rules as the frontend's
+    logSession(): at least 1 minute, at most a day (1440), not in the future."""
+    if not math.isfinite(minutes) or minutes < 1:
+        return "session_too_short"
+    if minutes > 1440:
+        return "session_too_long"
+    if day > today:
+        return "date_in_future"
+    return None

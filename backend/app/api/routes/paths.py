@@ -19,7 +19,7 @@ from app.ai.client import JSONProvider, get_ai_provider
 from app.ai.generation import ai_or_fallback
 from app.api.access import get_course, get_lesson, get_module, progress_by_lesson
 from app.api.lesson_status import progress_row
-from app.api.planning import load_plan
+from app.api.planning import load_plan, plan_id_for
 from app.api.presenters import all_lesson_ids, course_detail, lesson_out, module_out
 from app.api.structure import (
     enforce_prerequisite_order,
@@ -298,7 +298,8 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
     pace = suggested_pace(ps.remaining(states), profile.weekly_minutes if profile else 0,
                           local_today(user.timezone))
     return GeneratePathResponse(
-        course=course_detail(course, access, progress),
+        course=course_detail(course, access, progress,
+                             await plan_id_for(session, user, course.id)),
         template=choice.label, source=choice.source, fallback_reason=choice.reason,
         recommended_prerequisites=course.prerequisites,
         suggested_pace=SuggestedPaceOut(**vars(pace)),

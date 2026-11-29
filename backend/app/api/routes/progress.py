@@ -46,7 +46,7 @@ from app.schemas.progress import (
     StudySessionOut,
 )
 from app.services import progress_service as ps
-from app.services.rules import RULES, format_number, js_round_1
+from app.services.rules import format_number, js_round_1
 from app.services.streak_service import DatedEvent, streaks
 
 router = APIRouter(prefix="/api")
@@ -63,11 +63,14 @@ def _field_error(field: str, message: str, kind: str) -> Unprocessable:
              status_code=status.HTTP_201_CREATED)
 async def log_session(body: StudySessionCreate, user: CurrentUser,
                       session: SessionDep) -> StudySessionOut:
-    # FR-3.1 "sessions under 1 minute are discarded" (same check as logSession() in domain.js)
-    if body.minutes < RULES["minimum_session_minutes"]:
-        raise _field_error("minutes", "Sessions under 1 minute aren't saved", "session_too_short")
-    if body.date > local_today(user.timezone):
-        raise _field_error("date", "A study session can't be in the future", "date_in_future")
+    # FR-3.1 "sessions under 1 minute are discarded": the pure rule mirrors logSession().
+    problem = ps.study_session_problem(body.minutes, body.date, local_today(user.timezone))
+    messages = {"session_too_short": ("minutes", "Sessions under 1 minute aren't saved"),
+                "session_too_long": ("minutes", "A session can't be longer than a day"),
+                "date_in_future": ("date", "A study session can't be in the future")}
+    if problem:
+        field, message = messages[problem]
+        raise _field_error(field, message, problem)
 
     course_id = body.course_id
     if body.lesson_id is not None:  # the lesson decides the course, and must be readable by you
