@@ -1,0 +1,57 @@
+Input #0, matroska,webm, from '/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/walkthrough.webm':
+  Metadata:
+    creation_time   : 2026-11-02T19:10:31.248000Z
+    ENCODER         : Lavf61.1.100
+  Duration: 00:03:03.48, start: 0.000000, bitrate: 1359 kb/s
+  Stream #0:0(eng): Video: vp9 (Profile 0), yuv420p(tv, progressive), 1920x1080, SAR 1:1 DAR 16:9, 25 fps, 25 tbr, 1k tbn (default)
+    Metadata:
+      ENCODER         : Lavc61.3.100 libvpx-vp9
+      DURATION        : 00:03:03.480000000
+Input #1, mp3, from '/Users/shubhmohta/Downloads/LearnPath-AI-Voiceover.mp3':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Duration: 00:03:00.08, start: 0.025057, bitrate: 128 kb/s
+  Stream #1:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 128 kb/s, start 0.025057
+Stream mapping:
+  Stream #0:0 -> #0:0 (vp9 (native) -> h264 (libx264))
+  Stream #1:0 -> #0:1 (mp3 (mp3float) -> aac (native))
+[libx264 @ 0x7ccec29180] using SAR=1/1
+[libx264 @ 0x7ccec29180] using cpu capabilities: ARMv8 NEON DotProd I8MM
+[libx264 @ 0x7ccec29180] profile High, level 4.0, 4:2:0, 8-bit
+[libx264 @ 0x7ccec29180] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=6 lookahead_threads=1 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=17.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to '/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/LearnPath-AI-Final-Submission.mp4':
+  Metadata:
+    comment         : Synchronized to the original voiceover using local word timestamps. Isolated Playwright recording; actual frontend interactions.
+    title           : LearnPath AI — Learning Atlas · Frontend Demonstration
+    encoder         : Lavf63.1.102
+  Stream #0:0(eng): Video: h264 (avc1 / 0x31637661), yuv420p(tv, progressive), 1920x1080 [SAR 1:1 DAR 16:9], q=2-31, 30 fps, 15360 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 libx264
+      DURATION        : 00:03:03.480000000
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+  Stream #0:1: Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 192 kb/s
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+frame=   97 fps=0.0 q=23.0 size=     256KiB time=00:00:03.16 bitrate= 662.4kbits/s speed=6.27x elapsed=0:00:00.50    frame=  264 fps=261 q=23.0 size=     512KiB time=00:00:08.98 bitrate= 466.8kbits/s speed=8.89x elapsed=0:00:01.01    frame=  442 fps=292 q=23.0 size=     768KiB time=00:00:14.69 bitrate= 428.1kbits/s speed=9.71x elapsed=0:00:01.51    frame=  613 fps=303 q=23.0 size=    1280KiB time=00:00:20.36 bitrate= 514.9kbits/s speed=10.1x elapsed=0:00:02.02    frame=  784 fps=309 q=23.0 size=    1536KiB time=00:00:26.19 bitrate= 480.4kbits/s speed=10.3x elapsed=0:00:02.54    frame=  970 fps=319 q=23.0 size=    1792KiB time=00:00:32.36 bitrate= 453.5kbits/s speed=10.6x elapsed=0:00:03.04    frame= 1132 fps=319 q=23.0 size=    2304KiB time=00:00:37.68 bitrate= 500.8kbits/s speed=10.6x elapsed=0:00:03.54    frame= 1297 fps=320 q=23.0 size=    2816KiB time=00:00:43.37 bitrate= 531.9kbits/s speed=10.7x elapsed=0:00:04.05    frame= 1498 fps=329 q=23.0 size=    3328KiB time=00:00:49.86 bitrate= 546.7kbits/s speed=10.9x elapsed=0:00:04.55    frame= 1702 fps=336 q=20.0 size=    3584KiB time=00:00:56.88 bitrate= 516.1kbits/s speed=11.2x elapsed=0:00:05.05    frame= 1820 fps=327 q=23.0 size=    4352KiB time=00:01:00.65 bitrate= 587.8kbits/s speed=10.9x elapsed=0:00:05.55    frame= 1962 fps=323 q=23.0 size=    4864KiB time=00:01:05.41 bitrate= 609.2kbits/s speed=10.8x elapsed=0:00:06.06    frame= 2075 fps=316 q=23.0 size=    5888KiB time=00:01:09.10 bitrate= 698.0kbits/s speed=10.5x elapsed=0:00:06.56    frame= 2204 fps=312 q=23.0 size=    6656KiB time=00:01:13.42 bitrate= 742.6kbits/s speed=10.4x elapsed=0:00:07.07    frame= 2360 fps=311 q=23.0 size=    7424KiB time=00:01:18.60 bitrate= 773.8kbits/s speed=10.4x elapsed=0:00:07.57    frame= 2523 fps=312 q=23.0 size=    7936KiB time=00:01:24.05 bitrate= 773.4kbits/s speed=10.4x elapsed=0:00:08.08    frame= 2708 fps=315 q=23.0 size=    8192KiB time=00:01:30.30 bitrate= 743.2kbits/s speed=10.5x elapsed=0:00:08.58    frame= 2821 fps=310 q=23.0 size=    8960KiB time=00:01:33.96 bitrate= 781.1kbits/s speed=10.3x elapsed=0:00:09.08    frame= 2961 fps=309 q=23.0 size=    9472KiB time=00:01:38.63 bitrate= 786.7kbits/s speed=10.3x elapsed=0:00:09.59    frame= 3087 fps=306 q=23.0 size=    9984KiB time=00:01:42.88 bitrate= 794.9kbits/s speed=10.2x elapsed=0:00:10.09    frame= 3215 fps=303 q=23.0 size=   10496KiB time=00:01:47.27 bitrate= 801.5kbits/s speed=10.1x elapsed=0:00:10.60    frame= 3365 fps=303 q=23.0 size=   11008KiB time=00:01:52.26 bitrate= 803.2kbits/s speed=10.1x elapsed=0:00:11.10    frame= 3521 fps=303 q=23.0 size=   11520KiB time=00:01:57.40 bitrate= 803.9kbits/s speed=10.1x elapsed=0:00:11.60    frame= 3697 fps=305 q=23.0 size=   11776KiB time=00:02:03.29 bitrate= 782.4kbits/s speed=10.2x elapsed=0:00:12.11    frame= 3869 fps=307 q=23.0 size=   12288KiB time=00:02:09.10 bitrate= 779.7kbits/s speed=10.2x elapsed=0:00:12.61    frame= 4043 fps=308 q=23.0 size=   12800KiB time=00:02:14.83 bitrate= 777.7kbits/s speed=10.3x elapsed=0:00:13.11    frame= 4224 fps=310 q=23.0 size=   13056KiB time=00:02:20.82 bitrate= 759.5kbits/s speed=10.3x elapsed=0:00:13.62    frame= 4430 fps=314 q=23.0 size=   13312KiB time=00:02:27.60 bitrate= 738.8kbits/s speed=10.4x elapsed=0:00:14.12    frame= 4598 fps=314 q=23.0 size=   13568KiB time=00:02:33.20 bitrate= 725.5kbits/s speed=10.5x elapsed=0:00:14.62    frame= 4779 fps=316 q=23.0 size=   13824KiB time=00:02:39.28 bitrate= 711.0kbits/s speed=10.5x elapsed=0:00:15.13    frame= 4967 fps=318 q=23.0 size=   14080KiB time=00:02:45.72 bitrate= 696.0kbits/s speed=10.6x elapsed=0:00:15.63    frame= 5151 fps=319 q=23.0 size=   14592KiB time=00:02:51.73 bitrate= 696.1kbits/s speed=10.6x elapsed=0:00:16.13    frame= 5322 fps=320 q=23.0 size=   14848KiB time=00:02:57.44 bitrate= 685.5kbits/s speed=10.7x elapsed=0:00:16.63    [mp4 @ 0x7ccec18500] Starting second pass: moving the moov atom to the beginning of the file
+[out#0/mp4 @ 0x7ccf024180] video:11841KiB audio:3440KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 1.256293%
+frame= 5402 fps=320 q=-1.0 Lsize=   15473KiB time=00:03:00.08 bitrate= 703.9kbits/s speed=10.7x elapsed=0:00:16.85    
+[libx264 @ 0x7ccec29180] frame I:26    Avg QP: 5.63  size:101893
+[libx264 @ 0x7ccec29180] frame P:1463  Avg QP:12.24  size:  5239
+[libx264 @ 0x7ccec29180] frame B:3913  Avg QP:11.92  size:   463
+[libx264 @ 0x7ccec29180] consecutive B-frames:  2.3%  2.6%  2.1% 93.0%
+[libx264 @ 0x7ccec29180] mb I  I16..4: 73.7% 13.2% 13.1%
+[libx264 @ 0x7ccec29180] mb P  I16..4:  2.3%  1.0%  0.4%  P16..4:  3.5%  0.3%  0.3%  0.0%  0.0%    skip:92.2%
+[libx264 @ 0x7ccec29180] mb B  I16..4:  0.1%  0.0%  0.0%  B16..8:  1.9%  0.1%  0.0%  direct: 0.3%  skip:97.6%  L0:43.0% L1:55.9% BI: 1.1%
+[libx264 @ 0x7ccec29180] 8x8 transform intra:21.6% inter:58.7%
+[libx264 @ 0x7ccec29180] coded y,uvDC,uvAC intra: 13.5% 14.3% 10.1% inter: 0.3% 0.7% 0.3%
+[libx264 @ 0x7ccec29180] i16 v,h,dc,p: 50% 48%  2%  0%
+[libx264 @ 0x7ccec29180] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 17% 51%  0%  1%  0%  1%  0%  1%
+[libx264 @ 0x7ccec29180] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 22% 30% 25%  3%  4%  4%  5%  3%  5%
+[libx264 @ 0x7ccec29180] i8c dc,h,v,p: 68% 26%  5%  0%
+[libx264 @ 0x7ccec29180] Weighted P-Frames: Y:0.1% UV:0.0%
+[libx264 @ 0x7ccec29180] ref P L0: 76.3%  1.6% 14.3%  7.8%  0.0%
+[libx264 @ 0x7ccec29180] ref B L0: 70.9% 27.6%  1.6%
+[libx264 @ 0x7ccec29180] ref B L1: 97.5%  2.5%
+[libx264 @ 0x7ccec29180] kb/s:538.67
+[aac @ 0x7ccec84380] Qavg: 64147.594

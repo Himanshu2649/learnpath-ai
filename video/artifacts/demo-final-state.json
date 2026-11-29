@@ -1,0 +1,2822 @@
+{
+  "version": 3,
+  "settings": {
+    "name": "Alex",
+    "dailyGoal": 30,
+    "weeklyHours": 5,
+    "level": "Intermediate",
+    "showPracticeTasks": true,
+    "availability": {
+      "0": 0,
+      "1": 75,
+      "2": 60,
+      "3": 60,
+      "4": 60,
+      "5": 60,
+      "6": 45
+    },
+    "objective": "Build interactive websites with confidence",
+    "knownTopics": "Variables"
+  },
+  "courses": [
+    {
+      "title": "JavaScript Essentials",
+      "subject": "Web development",
+      "difficulty": "Intermediate",
+      "description": "From your first variable to your first interactive experience. Build a practical foundation in the language of the web.",
+      "color": "sage",
+      "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk",
+      "prerequisites": [
+        "Basic HTML & CSS",
+        "Comfort with a code editor"
+      ],
+      "goal": {
+        "objective": "Build interactive websites with confidence",
+        "level": "Intermediate",
+        "knownTopics": "Variables",
+        "weeklyHours": 5,
+        "targetDate": "2026-12-01",
+        "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+        "path-source": "sample",
+        "resources": []
+      },
+      "id": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "createdAt": "2026-11-03",
+      "sample": true,
+      "modules": [
+        {
+          "id": "6adde48b-c908-48d0-b30f-1a0860cf35e7",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "6110fde6-0bd1-477d-9f2d-ed95ccaa3d88",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "completed",
+              "completedAt": "2026-10-29",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": true,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain meet javascript in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [],
+              "notes": {
+                "summary": "Variables give a name to values so that a program can remember and work with information. In modern JavaScript, use const when a binding will stay the same and let when you need to reassign it. Both declarations are block-scoped, so they are available inside the block in which they are declared. A value has a type, such as string, number, boolean, undefined, or object. JavaScript infers that type from the value rather than requiring a declaration. Remember that const protects the binding, not an object\u2019s contents. Try predicting a small program\u2019s output before running it, then explain any difference between your prediction and the result.",
+                "keyConcepts": [
+                  {
+                    "term": "Binding",
+                    "definition": "A named connection to a value, created by a variable declaration.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Block scope",
+                    "definition": "The region inside a pair of braces in which let and const bindings are available.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Primitive value",
+                    "definition": "A basic immutable value such as a string, number, or boolean.",
+                    "topicId": "Variables"
+                  }
+                ],
+                "takeaways": [
+                  "Prefer const unless you need to reassign the binding.",
+                  "A variable name should describe what its value means.",
+                  "const does not make an object immutable."
+                ],
+                "revisionNotes": "## Choose a declaration\n- Use **const** for bindings that stay the same.\n- Use **let** when reassignment is necessary.\n\n## Check your understanding\nExplain the difference between changing an object and rebinding a variable.",
+                "practiceTasks": [
+                  "Declare a name, an age, and a boolean using const.",
+                  "Use let to count three completed study sessions."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "31f25b2d-f1af-4cbb-8304-efba938e91e3",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "completed",
+              "completedAt": "2026-10-30",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": true,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain variables & data types in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "6110fde6-0bd1-477d-9f2d-ed95ccaa3d88"
+              ],
+              "notes": {
+                "summary": "Variables give a name to values so that a program can remember and work with information. In modern JavaScript, use const when a binding will stay the same and let when you need to reassign it. Both declarations are block-scoped, so they are available inside the block in which they are declared. A value has a type, such as string, number, boolean, undefined, or object. JavaScript infers that type from the value rather than requiring a declaration. Remember that const protects the binding, not an object\u2019s contents. Try predicting a small program\u2019s output before running it, then explain any difference between your prediction and the result.",
+                "keyConcepts": [
+                  {
+                    "term": "Binding",
+                    "definition": "A named connection to a value, created by a variable declaration.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Block scope",
+                    "definition": "The region inside a pair of braces in which let and const bindings are available.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Primitive value",
+                    "definition": "A basic immutable value such as a string, number, or boolean.",
+                    "topicId": "Variables"
+                  }
+                ],
+                "takeaways": [
+                  "Prefer const unless you need to reassign the binding.",
+                  "A variable name should describe what its value means.",
+                  "const does not make an object immutable."
+                ],
+                "revisionNotes": "## Choose a declaration\n- Use **const** for bindings that stay the same.\n- Use **let** when reassignment is necessary.\n\n## Check your understanding\nExplain the difference between changing an object and rebinding a variable.",
+                "practiceTasks": [
+                  "Declare a name, an age, and a boolean using const.",
+                  "Use let to count three completed study sessions."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "b76735c3-4912-4afa-acc1-aa81dffb40fb",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "completed",
+              "completedAt": "2026-10-31",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": true,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain operators & expressions in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "31f25b2d-f1af-4cbb-8304-efba938e91e3"
+              ],
+              "notes": {
+                "summary": "Variables give a name to values so that a program can remember and work with information. In modern JavaScript, use const when a binding will stay the same and let when you need to reassign it. Both declarations are block-scoped, so they are available inside the block in which they are declared. A value has a type, such as string, number, boolean, undefined, or object. JavaScript infers that type from the value rather than requiring a declaration. Remember that const protects the binding, not an object\u2019s contents. Try predicting a small program\u2019s output before running it, then explain any difference between your prediction and the result.",
+                "keyConcepts": [
+                  {
+                    "term": "Binding",
+                    "definition": "A named connection to a value, created by a variable declaration.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Block scope",
+                    "definition": "The region inside a pair of braces in which let and const bindings are available.",
+                    "topicId": "Variables"
+                  },
+                  {
+                    "term": "Primitive value",
+                    "definition": "A basic immutable value such as a string, number, or boolean.",
+                    "topicId": "Variables"
+                  }
+                ],
+                "takeaways": [
+                  "Prefer const unless you need to reassign the binding.",
+                  "A variable name should describe what its value means.",
+                  "const does not make an object immutable."
+                ],
+                "revisionNotes": "## Choose a declaration\n- Use **const** for bindings that stay the same.\n- Use **let** when reassignment is necessary.\n\n## Check your understanding\nExplain the difference between changing an object and rebinding a variable.",
+                "practiceTasks": [
+                  "Declare a name, an age, and a boolean using const.",
+                  "Use let to count three completed study sessions."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            }
+          ]
+        },
+        {
+          "id": "a48edcde-64fc-4571-949f-86c6b9ca98c5",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "289877be-2edc-4d01-a1e5-7fd95cfd3e01",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "completed",
+              "completedAt": "2026-11-01",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain conditionals & logic in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "b76735c3-4912-4afa-acc1-aa81dffb40fb"
+              ],
+              "notes": {
+                "summary": "A function packages a small piece of behavior into a reusable unit. Inputs arrive as parameters, and a return statement sends a result to the caller. Keep a function focused on one job and choose a name that describes its action. JavaScript supports function declarations, function expressions, and arrow functions. An arrow function with an expression body returns that expression implicitly. Scope determines which variables a function can access; inner functions can use bindings in their surrounding lexical environment. Practice by writing a function, calling it with several inputs, and checking its return value. Include an edge case so that you understand the behavior beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input declared in a function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "The result passed back to the caller by a return statement.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Lexical scope",
+                    "definition": "Variable access determined by where code is written in the source.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Give each function one clear responsibility.",
+                  "A function without an explicit return returns undefined.",
+                  "Expression-body arrow functions return their expression."
+                ],
+                "revisionNotes": "## Functions & scope\nA function connects **inputs**, behavior, and an output.\n- Name parameters clearly.\n- Return a result rather than relying on a global variable.\n- Test ordinary inputs and an edge case.\n\n## Recall prompt\nHow does lexical scope differ from the order in which functions are called?",
+                "practiceTasks": [
+                  "Write a function that converts minutes into seconds.",
+                  "Write an arrow function that doubles a number.",
+                  "Test a function with zero and a negative number."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "20878e53-3854-4f1f-934d-f76640fe41f5",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "completed",
+              "completedAt": "2026-11-02",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain loops & iteration in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "289877be-2edc-4d01-a1e5-7fd95cfd3e01"
+              ],
+              "notes": {
+                "summary": "A function packages a small piece of behavior into a reusable unit. Inputs arrive as parameters, and a return statement sends a result to the caller. Keep a function focused on one job and choose a name that describes its action. JavaScript supports function declarations, function expressions, and arrow functions. An arrow function with an expression body returns that expression implicitly. Scope determines which variables a function can access; inner functions can use bindings in their surrounding lexical environment. Practice by writing a function, calling it with several inputs, and checking its return value. Include an edge case so that you understand the behavior beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input declared in a function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "The result passed back to the caller by a return statement.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Lexical scope",
+                    "definition": "Variable access determined by where code is written in the source.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Give each function one clear responsibility.",
+                  "A function without an explicit return returns undefined.",
+                  "Expression-body arrow functions return their expression."
+                ],
+                "revisionNotes": "## Functions & scope\nA function connects **inputs**, behavior, and an output.\n- Name parameters clearly.\n- Return a result rather than relying on a global variable.\n- Test ordinary inputs and an edge case.\n\n## Recall prompt\nHow does lexical scope differ from the order in which functions are called?",
+                "practiceTasks": [
+                  "Write a function that converts minutes into seconds.",
+                  "Write an arrow function that doubles a number.",
+                  "Test a function with zero and a negative number."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "61c87436-4046-419f-a6b0-69fec7f7652f",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "completed",
+              "completedAt": "2026-11-03",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain functions & scope in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "20878e53-3854-4f1f-934d-f76640fe41f5"
+              ],
+              "notes": {
+                "summary": "A function packages a small piece of behavior into a reusable unit. Inputs arrive as parameters, and a return statement sends a result to the caller. Keep a function focused on one job and choose a name that describes its action. JavaScript supports function declarations, function expressions, and arrow functions. An arrow function with an expression body returns that expression implicitly. Scope determines which variables a function can access; inner functions can use bindings in their surrounding lexical environment. Practice by writing a function, calling it with several inputs, and checking its return value. Include an edge case so that you understand the behavior beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input declared in a function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "The result passed back to the caller by a return statement.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Lexical scope",
+                    "definition": "Variable access determined by where code is written in the source.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Give each function one clear responsibility.",
+                  "A function without an explicit return returns undefined.",
+                  "Expression-body arrow functions return their expression."
+                ],
+                "revisionNotes": "## Functions & scope\nA function connects **inputs**, behavior, and an output.\n- Name parameters clearly.\n- Return a result rather than relying on a global variable.\n- Test ordinary inputs and an edge case.\n\n## Recall prompt\nHow does lexical scope differ from the order in which functions are called?",
+                "practiceTasks": [
+                  "Write a function that converts minutes into seconds.",
+                  "Write an arrow function that doubles a number.",
+                  "Test a function with zero and a negative number."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            }
+          ]
+        },
+        {
+          "id": "ea9c2e05-46f9-407a-9918-18e8527e7803",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "eac3c603-53f0-4d0f-88b9-f815af28b419",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain arrays & their methods in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "61c87436-4046-419f-a6b0-69fec7f7652f"
+              ],
+              "notes": {
+                "summary": "An array stores an ordered collection of values. Its indexes start at zero, and its length tells you how many elements it contains. Choose an array method based on your goal: map transforms each element, filter selects elements that pass a test, and find returns the first matching element. These methods make data transformations easier to read when their callbacks stay small. Some operations, including push and splice, mutate the original array; map and filter create new arrays. Before choosing a method, decide whether the original collection should change. Practice with a list of lessons, using filter to select incomplete lessons and map to extract their titles.",
+                "keyConcepts": [
+                  {
+                    "term": "Index",
+                    "definition": "A zero-based position in an ordered array.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Callback",
+                    "definition": "A function passed to another function to perform an operation.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Mutation",
+                    "definition": "A change made directly to an existing value or collection.",
+                    "topicId": "Arrays"
+                  }
+                ],
+                "takeaways": [
+                  "The first array element has index zero.",
+                  "map transforms; filter selects; find returns one match.",
+                  "Know whether your chosen method mutates its input."
+                ],
+                "revisionNotes": "## Array method guide\n- **map**: one transformed result per element.\n- **filter**: elements that pass a test.\n- **find**: the first matching element.\n\nAsk yourself whether you need a new array or a single value.",
+                "practiceTasks": [
+                  "Filter an array of lessons to keep incomplete ones.",
+                  "Map a list of objects into a list of titles."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "4567f615-07e2-4d06-813e-74a08d661d7c",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain objects & destructuring in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "eac3c603-53f0-4d0f-88b9-f815af28b419"
+              ],
+              "notes": {
+                "summary": "An array stores an ordered collection of values. Its indexes start at zero, and its length tells you how many elements it contains. Choose an array method based on your goal: map transforms each element, filter selects elements that pass a test, and find returns the first matching element. These methods make data transformations easier to read when their callbacks stay small. Some operations, including push and splice, mutate the original array; map and filter create new arrays. Before choosing a method, decide whether the original collection should change. Practice with a list of lessons, using filter to select incomplete lessons and map to extract their titles.",
+                "keyConcepts": [
+                  {
+                    "term": "Index",
+                    "definition": "A zero-based position in an ordered array.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Callback",
+                    "definition": "A function passed to another function to perform an operation.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Mutation",
+                    "definition": "A change made directly to an existing value or collection.",
+                    "topicId": "Arrays"
+                  }
+                ],
+                "takeaways": [
+                  "The first array element has index zero.",
+                  "map transforms; filter selects; find returns one match.",
+                  "Know whether your chosen method mutates its input."
+                ],
+                "revisionNotes": "## Array method guide\n- **map**: one transformed result per element.\n- **filter**: elements that pass a test.\n- **find**: the first matching element.\n\nAsk yourself whether you need a new array or a single value.",
+                "practiceTasks": [
+                  "Filter an array of lessons to keep incomplete ones.",
+                  "Map a list of objects into a list of titles."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "02e7bd74-4c26-46e4-bd4c-2f7c16787d12",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain working with json in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "4567f615-07e2-4d06-813e-74a08d661d7c"
+              ],
+              "notes": {
+                "summary": "An array stores an ordered collection of values. Its indexes start at zero, and its length tells you how many elements it contains. Choose an array method based on your goal: map transforms each element, filter selects elements that pass a test, and find returns the first matching element. These methods make data transformations easier to read when their callbacks stay small. Some operations, including push and splice, mutate the original array; map and filter create new arrays. Before choosing a method, decide whether the original collection should change. Practice with a list of lessons, using filter to select incomplete lessons and map to extract their titles.",
+                "keyConcepts": [
+                  {
+                    "term": "Index",
+                    "definition": "A zero-based position in an ordered array.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Callback",
+                    "definition": "A function passed to another function to perform an operation.",
+                    "topicId": "Arrays"
+                  },
+                  {
+                    "term": "Mutation",
+                    "definition": "A change made directly to an existing value or collection.",
+                    "topicId": "Arrays"
+                  }
+                ],
+                "takeaways": [
+                  "The first array element has index zero.",
+                  "map transforms; filter selects; find returns one match.",
+                  "Know whether your chosen method mutates its input."
+                ],
+                "revisionNotes": "## Array method guide\n- **map**: one transformed result per element.\n- **filter**: elements that pass a test.\n- **find**: the first matching element.\n\nAsk yourself whether you need a new array or a single value.",
+                "practiceTasks": [
+                  "Filter an array of lessons to keep incomplete ones.",
+                  "Map a list of objects into a list of titles."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            }
+          ]
+        },
+        {
+          "id": "fb828770-bb42-4d16-bb6d-b7814c7d2cc2",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "c0e94606-0396-435a-b4ed-925a31b4d064",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain the document object model in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "02e7bd74-4c26-46e4-bd4c-2f7c16787d12"
+              ],
+              "notes": {
+                "summary": "The document object model represents a web page as a tree of nodes. JavaScript can select elements, read their properties, and respond to user events. Use querySelector to find the first element matching a CSS selector, and check for null before working with a result that may be absent. An event listener connects a user action to a function. For text fields, the input event responds when the value changes. Keep rendering and application data clearly connected so that the interface reflects the current state. When displaying untrusted text, prefer textContent to inserting raw HTML. Test interactions with both a pointer and a keyboard to make sure controls remain usable.",
+                "keyConcepts": [
+                  {
+                    "term": "DOM node",
+                    "definition": "An object representing part of a document, such as an element or text.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Selector",
+                    "definition": "A CSS pattern used to locate an element in the document.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Event listener",
+                    "definition": "A function registered to respond to an event on a target.",
+                    "topicId": "DOM"
+                  }
+                ],
+                "takeaways": [
+                  "querySelector can return null.",
+                  "Use semantic buttons for interactive actions.",
+                  "Render untrusted text safely."
+                ],
+                "revisionNotes": "## Select, listen, update\n1. Select the element.\n2. Register an event listener.\n3. Update application data.\n4. Reflect the data in the interface.\n\nUse **textContent** for untrusted text.",
+                "practiceTasks": [
+                  "Build a button that counts clicks.",
+                  "Filter a lesson list when a search input changes."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "d9532daf-5774-4dd2-8972-94fb4853c6b5",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain events & interaction in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "c0e94606-0396-435a-b4ed-925a31b4d064"
+              ],
+              "notes": {
+                "summary": "The document object model represents a web page as a tree of nodes. JavaScript can select elements, read their properties, and respond to user events. Use querySelector to find the first element matching a CSS selector, and check for null before working with a result that may be absent. An event listener connects a user action to a function. For text fields, the input event responds when the value changes. Keep rendering and application data clearly connected so that the interface reflects the current state. When displaying untrusted text, prefer textContent to inserting raw HTML. Test interactions with both a pointer and a keyboard to make sure controls remain usable.",
+                "keyConcepts": [
+                  {
+                    "term": "DOM node",
+                    "definition": "An object representing part of a document, such as an element or text.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Selector",
+                    "definition": "A CSS pattern used to locate an element in the document.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Event listener",
+                    "definition": "A function registered to respond to an event on a target.",
+                    "topicId": "DOM"
+                  }
+                ],
+                "takeaways": [
+                  "querySelector can return null.",
+                  "Use semantic buttons for interactive actions.",
+                  "Render untrusted text safely."
+                ],
+                "revisionNotes": "## Select, listen, update\n1. Select the element.\n2. Register an event listener.\n3. Update application data.\n4. Reflect the data in the interface.\n\nUse **textContent** for untrusted text.",
+                "practiceTasks": [
+                  "Build a button that counts clicks.",
+                  "Filter a lesson list when a search input changes."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            },
+            {
+              "id": "812aeada-fb60-4c47-954c-c90d99a2e60e",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "javascript",
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain build a habit tracker in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "d9532daf-5774-4dd2-8972-94fb4853c6b5"
+              ],
+              "notes": {
+                "summary": "The document object model represents a web page as a tree of nodes. JavaScript can select elements, read their properties, and respond to user events. Use querySelector to find the first element matching a CSS selector, and check for null before working with a result that may be absent. An event listener connects a user action to a function. For text fields, the input event responds when the value changes. Keep rendering and application data clearly connected so that the interface reflects the current state. When displaying untrusted text, prefer textContent to inserting raw HTML. Test interactions with both a pointer and a keyboard to make sure controls remain usable.",
+                "keyConcepts": [
+                  {
+                    "term": "DOM node",
+                    "definition": "An object representing part of a document, such as an element or text.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Selector",
+                    "definition": "A CSS pattern used to locate an element in the document.",
+                    "topicId": "DOM"
+                  },
+                  {
+                    "term": "Event listener",
+                    "definition": "A function registered to respond to an event on a target.",
+                    "topicId": "DOM"
+                  }
+                ],
+                "takeaways": [
+                  "querySelector can return null.",
+                  "Use semantic buttons for interactive actions.",
+                  "Render untrusted text safely."
+                ],
+                "revisionNotes": "## Select, listen, update\n1. Select the element.\n2. Register an event listener.\n3. Update application data.\n4. Reflect the data in the interface.\n\nUse **textContent** for untrusted text.",
+                "practiceTasks": [
+                  "Build a button that counts clicks.",
+                  "Filter a lesson list when a search input changes."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true
+            }
+          ]
+        }
+      ],
+      "resources": []
+    },
+    {
+      "title": "The Art of UI Design",
+      "subject": "Design",
+      "difficulty": "Intermediate",
+      "description": "Develop your eye for thoughtful interfaces. Explore visual hierarchy, understand your users, and turn ideas into experiences.",
+      "color": "lavender",
+      "video": "",
+      "prerequisites": [
+        "Curiosity about digital products"
+      ],
+      "goal": {
+        "objective": "Design clear, accessible digital products",
+        "level": "Intermediate",
+        "knownTopics": "",
+        "weeklyHours": 3,
+        "targetDate": "2026-12-15"
+      },
+      "id": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "createdAt": "2026-11-03",
+      "sample": true,
+      "modules": [
+        {
+          "id": "8bf89e65-472b-4607-a02d-6ddd17048788",
+          "title": "See with intention",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "6616da89-9f86-4294-aa4f-0bc984b5aa06",
+              "title": "What makes good design?",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=0s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "completed",
+              "completedAt": "2026-11-01",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain what makes good design? in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 What makes good design?. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            },
+            {
+              "id": "fe6f19f1-742b-4365-bd9d-44802ab95cc4",
+              "title": "The principles of hierarchy",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=600s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "completed",
+              "completedAt": "2026-11-02",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain the principles of hierarchy in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "6616da89-9f86-4294-aa4f-0bc984b5aa06"
+              ],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 The principles of hierarchy. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            },
+            {
+              "id": "7f0b727d-fe24-44ab-9f32-77ac14e1bda1",
+              "title": "Color & contrast",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=1200s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain color & contrast in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "fe6f19f1-742b-4365-bd9d-44802ab95cc4"
+              ],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Color & contrast. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            }
+          ]
+        },
+        {
+          "id": "f19575d3-18af-40d5-9fd6-175957b71731",
+          "title": "Understand your users",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "6d04a162-8680-4bb8-877d-1ecafd422e6e",
+              "title": "Research fundamentals",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=1800s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain research fundamentals in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "7f0b727d-fe24-44ab-9f32-77ac14e1bda1"
+              ],
+              "notes": {
+                "summary": "User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next.",
+                "keyConcepts": [
+                  {
+                    "term": "Research question",
+                    "definition": "The specific uncertainty that a study aims to resolve.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Usability test",
+                    "definition": "Observation of representative users attempting realistic tasks.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Leading question",
+                    "definition": "A question that suggests an expected answer and can bias a response.",
+                    "topicId": "Research"
+                  }
+                ],
+                "takeaways": [
+                  "Choose a method to match your research question.",
+                  "Ask neutral questions about real experiences.",
+                  "Distinguish observations from interpretations."
+                ],
+                "revisionNotes": "## Before a session\nDefine a question and a realistic task.\n## During a session\nObserve, listen, and avoid leading.\n## After a session\nGroup evidence and identify actionable patterns.",
+                "practiceTasks": [
+                  "Write three neutral interview questions.",
+                  "Create a usability task without naming the control to use."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Research fundamentals. User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next."
+            },
+            {
+              "id": "04534398-1f1c-45bf-9963-f3f3ef099b53",
+              "title": "User journeys & flows",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=2400s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain user journeys & flows in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "6d04a162-8680-4bb8-877d-1ecafd422e6e"
+              ],
+              "notes": {
+                "summary": "User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next.",
+                "keyConcepts": [
+                  {
+                    "term": "Research question",
+                    "definition": "The specific uncertainty that a study aims to resolve.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Usability test",
+                    "definition": "Observation of representative users attempting realistic tasks.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Leading question",
+                    "definition": "A question that suggests an expected answer and can bias a response.",
+                    "topicId": "Research"
+                  }
+                ],
+                "takeaways": [
+                  "Choose a method to match your research question.",
+                  "Ask neutral questions about real experiences.",
+                  "Distinguish observations from interpretations."
+                ],
+                "revisionNotes": "## Before a session\nDefine a question and a realistic task.\n## During a session\nObserve, listen, and avoid leading.\n## After a session\nGroup evidence and identify actionable patterns.",
+                "practiceTasks": [
+                  "Write three neutral interview questions.",
+                  "Create a usability task without naming the control to use."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 User journeys & flows. User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next."
+            },
+            {
+              "id": "91edd840-ea28-4bf3-96a6-afc62c647fc9",
+              "title": "Information architecture",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=3000s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain information architecture in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "04534398-1f1c-45bf-9963-f3f3ef099b53"
+              ],
+              "notes": {
+                "summary": "User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next.",
+                "keyConcepts": [
+                  {
+                    "term": "Research question",
+                    "definition": "The specific uncertainty that a study aims to resolve.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Usability test",
+                    "definition": "Observation of representative users attempting realistic tasks.",
+                    "topicId": "Research"
+                  },
+                  {
+                    "term": "Leading question",
+                    "definition": "A question that suggests an expected answer and can bias a response.",
+                    "topicId": "Research"
+                  }
+                ],
+                "takeaways": [
+                  "Choose a method to match your research question.",
+                  "Ask neutral questions about real experiences.",
+                  "Distinguish observations from interpretations."
+                ],
+                "revisionNotes": "## Before a session\nDefine a question and a realistic task.\n## During a session\nObserve, listen, and avoid leading.\n## After a session\nGroup evidence and identify actionable patterns.",
+                "practiceTasks": [
+                  "Write three neutral interview questions.",
+                  "Create a usability task without naming the control to use."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Information architecture. User research helps a team understand people\u2019s goals, contexts, and difficulties before choosing a solution. Start with a clear research question and choose a method that can provide evidence for it. Interviews explore experiences and motivations, while usability tests reveal how people attempt tasks with a product. Ask open, neutral questions and avoid implying the answer you expect. During a test, observe behavior and invite the participant to think aloud without steering them toward a control. Separate what you observed from your interpretation. Look for patterns across participants and use those findings to decide what to improve and what to investigate next."
+            }
+          ]
+        },
+        {
+          "id": "c8e7a44f-b7ab-43ec-84bf-091f8a21fe86",
+          "title": "From idea to interface",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "2ff84d57-ba2c-4fe6-8671-9d2843d0f0e7",
+              "title": "Wireframing essentials",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=3600s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 17.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain wireframing essentials in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "91edd840-ea28-4bf3-96a6-afc62c647fc9"
+              ],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Wireframing essentials. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            },
+            {
+              "id": "76a60ef5-2f65-4a10-b2b8-25deb216ffc5",
+              "title": "Prototyping interactions",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=4200s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain prototyping interactions in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "2ff84d57-ba2c-4fe6-8671-9d2843d0f0e7"
+              ],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Prototyping interactions. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            },
+            {
+              "id": "4aaefbda-0dee-488d-a384-94dbe50f21f3",
+              "title": "Usability testing",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=4800s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 23.75,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "design",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain usability testing in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "76a60ef5-2f65-4a10-b2b8-25deb216ffc5"
+              ],
+              "notes": {
+                "summary": "Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration.",
+                "keyConcepts": [
+                  {
+                    "term": "Hierarchy",
+                    "definition": "A visual ordering that communicates relative importance.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Proximity",
+                    "definition": "Grouping related elements by placing them near each other.",
+                    "topicId": "Hierarchy"
+                  },
+                  {
+                    "term": "Alignment",
+                    "definition": "Positioning elements along shared edges or axes.",
+                    "topicId": "Hierarchy"
+                  }
+                ],
+                "takeaways": [
+                  "Establish one clear primary action.",
+                  "Use whitespace to communicate relationships.",
+                  "A consistent type scale strengthens reading order."
+                ],
+                "revisionNotes": "## A hierarchy check\n- What do you see first?\n- What can you do next?\n- Which items belong together?\n\nUse **size**, weight, alignment, and space to answer these questions.",
+                "practiceTasks": [
+                  "Sketch a page with one primary action.",
+                  "Improve the spacing and reading order of a crowded form."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Usability testing. Visual hierarchy helps a reader understand what matters first and how the rest of a page relates to it. Establish a clear primary heading, use a consistent type scale, and group related information with space. Emphasis should serve a purpose: when every element is prominent, the reader has no useful starting point. A primary action should stand out while supporting actions remain easy to discover. Alignment creates order and makes a composition feel intentional. Test a layout by stepping back and describing its reading order. If the intended action is difficult to find, simplify the competing elements before adding more color, icons, or decoration."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Python, from the Ground Up",
+      "subject": "Python",
+      "difficulty": "Beginner",
+      "description": "Learn to think in Python. Discover the fundamentals through approachable examples and small, useful projects.",
+      "color": "peach",
+      "video": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "prerequisites": [
+        "Basic computer literacy"
+      ],
+      "goal": {
+        "objective": "Automate everyday tasks with Python",
+        "level": "Beginner",
+        "knownTopics": "",
+        "weeklyHours": 3,
+        "targetDate": "2027-01-02"
+      },
+      "id": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "createdAt": "2026-11-03",
+      "sample": true,
+      "modules": [
+        {
+          "id": "932b6c90-f540-4a5f-9d7e-9078af149bd4",
+          "title": "A new way to think",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "b0385ebf-6d2d-40d2-aa87-9466a5a76281",
+              "title": "Hello, Python",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=0s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain hello, python in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": [],
+              "notes": {
+                "summary": "Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type.",
+                "keyConcepts": [
+                  {
+                    "term": "List",
+                    "definition": "An ordered, mutable Python collection.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Dictionary",
+                    "definition": "A mapping from unique, hashable keys to values.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Type",
+                    "definition": "A category that determines the values and operations an object supports.",
+                    "topicId": "Types"
+                  }
+                ],
+                "takeaways": [
+                  "Lists can be changed after creation.",
+                  "Dictionaries hold key-value pairs.",
+                  "Choose data structures to match your operations."
+                ],
+                "revisionNotes": "## Core Python types\n- **str**: text\n- **int**: whole numbers\n- **bool**: true or false\n- **list**: ordered and mutable\n- **dict**: key-value pairs",
+                "practiceTasks": [
+                  "Create a dictionary describing a lesson.",
+                  "Store three lesson dictionaries in a list."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Hello, Python. Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type."
+            },
+            {
+              "id": "b6446b66-b436-48a4-844f-b54c29de28f8",
+              "title": "Variables & types",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=600s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 23,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain variables & types in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": [
+                "b0385ebf-6d2d-40d2-aa87-9466a5a76281"
+              ],
+              "notes": {
+                "summary": "Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type.",
+                "keyConcepts": [
+                  {
+                    "term": "List",
+                    "definition": "An ordered, mutable Python collection.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Dictionary",
+                    "definition": "A mapping from unique, hashable keys to values.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Type",
+                    "definition": "A category that determines the values and operations an object supports.",
+                    "topicId": "Types"
+                  }
+                ],
+                "takeaways": [
+                  "Lists can be changed after creation.",
+                  "Dictionaries hold key-value pairs.",
+                  "Choose data structures to match your operations."
+                ],
+                "revisionNotes": "## Core Python types\n- **str**: text\n- **int**: whole numbers\n- **bool**: true or false\n- **list**: ordered and mutable\n- **dict**: key-value pairs",
+                "practiceTasks": [
+                  "Create a dictionary describing a lesson.",
+                  "Store three lesson dictionaries in a list."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Variables & types. Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type."
+            },
+            {
+              "id": "d036a6c6-a562-4217-a399-98ddf0ede05d",
+              "title": "Control flow",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=1200s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 27.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain control flow in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": [
+                "b6446b66-b436-48a4-844f-b54c29de28f8"
+              ],
+              "notes": {
+                "summary": "Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type.",
+                "keyConcepts": [
+                  {
+                    "term": "List",
+                    "definition": "An ordered, mutable Python collection.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Dictionary",
+                    "definition": "A mapping from unique, hashable keys to values.",
+                    "topicId": "Types"
+                  },
+                  {
+                    "term": "Type",
+                    "definition": "A category that determines the values and operations an object supports.",
+                    "topicId": "Types"
+                  }
+                ],
+                "takeaways": [
+                  "Lists can be changed after creation.",
+                  "Dictionaries hold key-value pairs.",
+                  "Choose data structures to match your operations."
+                ],
+                "revisionNotes": "## Core Python types\n- **str**: text\n- **int**: whole numbers\n- **bool**: true or false\n- **list**: ordered and mutable\n- **dict**: key-value pairs",
+                "practiceTasks": [
+                  "Create a dictionary describing a lesson.",
+                  "Store three lesson dictionaries in a list."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Control flow. Python represents different kinds of information with different types. Strings store text, integers represent whole numbers, and booleans represent true or false conditions. Lists are ordered, mutable collections, while tuples are ordered and immutable. A dictionary connects unique keys to values, making it useful for structured records such as a lesson with a title and duration. Choose a type based on the operations you need to perform. Use type to inspect a value while exploring, and read error messages when an operation is unsupported. Practice by modeling a small collection of study tasks and explaining why each field uses its chosen type."
+            }
+          ]
+        },
+        {
+          "id": "92ddf733-1d81-4904-be3f-6106ba8feb81",
+          "title": "Structure your ideas",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "5728565d-33e2-4600-96bf-afb1d6fa418c",
+              "title": "Functions & modules",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=1800s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain functions & modules in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "d036a6c6-a562-4217-a399-98ddf0ede05d"
+              ],
+              "notes": {
+                "summary": "A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input in a Python function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "A result sent to the caller, or None when no explicit value is returned.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Tuple unpacking",
+                    "definition": "Assigning the elements of an ordered collection to separate names.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Define Python functions with def and an indented body.",
+                  "A function without an explicit return returns None.",
+                  "Multiple return values can be packed into a tuple."
+                ],
+                "revisionNotes": "## Define a function\nUse **def**, a descriptive name, and an indented body.\n## Return a result\n- Use return to pass a result to the caller.\n- No explicit return produces None.\n- A tuple can carry several results.",
+                "practiceTasks": [
+                  "Write a function that converts minutes to seconds.",
+                  "Return the smallest and largest values from a list as a tuple."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Functions & modules. A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example."
+            },
+            {
+              "id": "638907d2-9cb2-4b8d-b7fe-df8337df730a",
+              "title": "Lists & dictionaries",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=2400s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 23,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain lists & dictionaries in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "5728565d-33e2-4600-96bf-afb1d6fa418c"
+              ],
+              "notes": {
+                "summary": "A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input in a Python function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "A result sent to the caller, or None when no explicit value is returned.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Tuple unpacking",
+                    "definition": "Assigning the elements of an ordered collection to separate names.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Define Python functions with def and an indented body.",
+                  "A function without an explicit return returns None.",
+                  "Multiple return values can be packed into a tuple."
+                ],
+                "revisionNotes": "## Define a function\nUse **def**, a descriptive name, and an indented body.\n## Return a result\n- Use return to pass a result to the caller.\n- No explicit return produces None.\n- A tuple can carry several results.",
+                "practiceTasks": [
+                  "Write a function that converts minutes to seconds.",
+                  "Return the smallest and largest values from a list as a tuple."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Lists & dictionaries. A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example."
+            },
+            {
+              "id": "25833f74-03f0-4d53-8886-47391fd95145",
+              "title": "Working with files",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=3000s",
+              "videoMinutes": 15,
+              "unknownDuration": false,
+              "minutes": 27.5,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain working with files in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "638907d2-9cb2-4b8d-b7fe-df8337df730a"
+              ],
+              "notes": {
+                "summary": "A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example.",
+                "keyConcepts": [
+                  {
+                    "term": "Parameter",
+                    "definition": "A named input in a Python function definition.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Return value",
+                    "definition": "A result sent to the caller, or None when no explicit value is returned.",
+                    "topicId": "Functions"
+                  },
+                  {
+                    "term": "Tuple unpacking",
+                    "definition": "Assigning the elements of an ordered collection to separate names.",
+                    "topicId": "Functions"
+                  }
+                ],
+                "takeaways": [
+                  "Define Python functions with def and an indented body.",
+                  "A function without an explicit return returns None.",
+                  "Multiple return values can be packed into a tuple."
+                ],
+                "revisionNotes": "## Define a function\nUse **def**, a descriptive name, and an indented body.\n## Return a result\n- Use return to pass a result to the caller.\n- No explicit return produces None.\n- A tuple can carry several results.",
+                "practiceTasks": [
+                  "Write a function that converts minutes to seconds.",
+                  "Return the smallest and largest values from a list as a tuple."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Working with files. A Python function packages a specific behavior into a reusable unit. Define a function with the def keyword, name its inputs as parameters, and indent the statements that form its body. A return statement sends a result back to the caller; without one, the function returns None. Choose a clear name that describes the work and keep each function focused on one responsibility. Python can return a tuple of values, which the caller can unpack into separate variables. Practice by writing a short function, calling it with different arguments, and inspecting the output. Include a boundary case so that you understand how it behaves beyond a single example."
+            }
+          ]
+        },
+        {
+          "id": "615ed575-c6a2-48ca-a464-b1caa9d786f0",
+          "title": "Build something useful",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "1c76da13-a207-467d-943d-c32014ac0354",
+              "title": "Errors & debugging",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=3600s",
+              "videoMinutes": 10,
+              "unknownDuration": false,
+              "minutes": 20,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain errors & debugging in your own words",
+                "Apply control flow in a practical example"
+              ],
+              "prerequisites": [
+                "25833f74-03f0-4d53-8886-47391fd95145"
+              ],
+              "notes": {
+                "summary": "Control flow determines which statements a Python program executes and how often it executes them. An if statement chooses behavior based on a condition, and a for loop processes the items in an iterable. Python uses indentation to define the body of each block, so consistent spacing is part of the language\u2019s syntax. The range function produces a sequence of numbers; range of three yields zero, one, and two. Break a problem into small decisions and repeated steps before writing code. Trace the values through a short example and check boundary cases, such as an empty collection or a condition that is false.",
+                "keyConcepts": [
+                  {
+                    "term": "Condition",
+                    "definition": "An expression evaluated to decide which branch should run.",
+                    "topicId": "Control flow"
+                  },
+                  {
+                    "term": "Iteration",
+                    "definition": "Repeating an operation for items in a sequence or while a condition holds.",
+                    "topicId": "Control flow"
+                  },
+                  {
+                    "term": "Indentation",
+                    "definition": "Leading whitespace that defines Python statement blocks.",
+                    "topicId": "Control flow"
+                  }
+                ],
+                "takeaways": [
+                  "Indentation defines blocks in Python.",
+                  "range stops before its upper bound.",
+                  "Trace loops with small examples before scaling up."
+                ],
+                "revisionNotes": "## Think in steps\n- Use **if** to choose.\n- Use **for** to repeat over items.\n- Check indentation.\n- Test the empty and boundary cases.",
+                "practiceTasks": [
+                  "Print the numbers from zero to four.",
+                  "Count completed lessons in a list."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Errors & debugging. Control flow determines which statements a Python program executes and how often it executes them. An if statement chooses behavior based on a condition, and a for loop processes the items in an iterable. Python uses indentation to define the body of each block, so consistent spacing is part of the language\u2019s syntax. The range function produces a sequence of numbers; range of three yields zero, one, and two. Break a problem into small decisions and repeated steps before writing code. Trace the values through a short example and check boundary cases, such as an empty collection or a condition that is false."
+            },
+            {
+              "id": "7bc818b6-5121-41f1-8156-09c2f2718641",
+              "title": "Your first Python project",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=4200s",
+              "videoMinutes": 12,
+              "unknownDuration": false,
+              "minutes": 23,
+              "status": "not-started",
+              "locked": false,
+              "sampleSubject": "python",
+              "suggestedSkip": false,
+              "topicIds": [
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain your first python project in your own words",
+                "Apply control flow in a practical example"
+              ],
+              "prerequisites": [
+                "1c76da13-a207-467d-943d-c32014ac0354"
+              ],
+              "notes": {
+                "summary": "Control flow determines which statements a Python program executes and how often it executes them. An if statement chooses behavior based on a condition, and a for loop processes the items in an iterable. Python uses indentation to define the body of each block, so consistent spacing is part of the language\u2019s syntax. The range function produces a sequence of numbers; range of three yields zero, one, and two. Break a problem into small decisions and repeated steps before writing code. Trace the values through a short example and check boundary cases, such as an empty collection or a condition that is false.",
+                "keyConcepts": [
+                  {
+                    "term": "Condition",
+                    "definition": "An expression evaluated to decide which branch should run.",
+                    "topicId": "Control flow"
+                  },
+                  {
+                    "term": "Iteration",
+                    "definition": "Repeating an operation for items in a sequence or while a condition holds.",
+                    "topicId": "Control flow"
+                  },
+                  {
+                    "term": "Indentation",
+                    "definition": "Leading whitespace that defines Python statement blocks.",
+                    "topicId": "Control flow"
+                  }
+                ],
+                "takeaways": [
+                  "Indentation defines blocks in Python.",
+                  "range stops before its upper bound.",
+                  "Trace loops with small examples before scaling up."
+                ],
+                "revisionNotes": "## Think in steps\n- Use **if** to choose.\n- Use **for** to repeat over items.\n- Check indentation.\n- Test the empty and boundary cases.",
+                "practiceTasks": [
+                  "Print the numbers from zero to four.",
+                  "Count completed lessons in a list."
+                ],
+                "source": "sample",
+                "generatedAt": "2026-11-02T19:10:31.976Z",
+                "editedAt": null,
+                "lowerConfidence": false
+              },
+              "sample": true,
+              "transcript": "Sample transcript excerpt \u2014 Your first Python project. Control flow determines which statements a Python program executes and how often it executes them. An if statement chooses behavior based on a condition, and a for loop processes the items in an iterable. Python uses indentation to define the body of each block, so consistent spacing is part of the language\u2019s syntax. The range function produces a sequence of numbers; range of three yields zero, one, and two. Break a problem into small decisions and repeated steps before writing code. Trace the values through a short example and check boundary cases, such as an empty collection or a condition that is false."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "JavaScript Field Notes",
+      "subject": "Web development",
+      "description": "A practical notebook for building interactive websites with JavaScript.",
+      "difficulty": "Beginner",
+      "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk",
+      "id": "adb33161-664f-419a-a899-865cd26b00cf",
+      "createdAt": "2026-11-03",
+      "modules": [],
+      "prerequisites": [],
+      "color": "sage",
+      "goal": null
+    }
+  ],
+  "sessions": [
+    {
+      "id": "74007fa2-4019-4fb9-b30f-831c19df822e",
+      "date": "2026-11-03",
+      "minutes": 18,
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "6110fde6-0bd1-477d-9f2d-ed95ccaa3d88",
+      "title": "JavaScript practice",
+      "source": "sample"
+    },
+    {
+      "id": "dadf5c74-2f0a-4889-9b3f-bb26b432e55a",
+      "date": "2026-11-02",
+      "minutes": 42,
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "31f25b2d-f1af-4cbb-8304-efba938e91e3",
+      "title": "JavaScript practice",
+      "source": "sample"
+    },
+    {
+      "id": "13fa5445-8c04-4a56-bd64-f08b4238eedd",
+      "date": "2026-11-01",
+      "minutes": 35,
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "b76735c3-4912-4afa-acc1-aa81dffb40fb",
+      "title": "JavaScript practice",
+      "source": "sample"
+    },
+    {
+      "id": "025ed51c-d675-457a-897a-3f1b15b8cf2a",
+      "date": "2026-10-31",
+      "minutes": 25,
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "289877be-2edc-4d01-a1e5-7fd95cfd3e01",
+      "title": "JavaScript practice",
+      "source": "sample"
+    }
+  ],
+  "history": [
+    {
+      "id": "dcc52fd7-f748-4187-9e79-500e2eec2e70",
+      "type": "plan",
+      "title": "Study plan generated",
+      "date": "2026-11-03",
+      "timestamp": "2026-11-02T19:12:44.160Z"
+    },
+    {
+      "id": "451ded1e-db12-4f45-b169-eb7907726103",
+      "type": "plan",
+      "title": "Missed tasks rescheduled",
+      "date": "2026-11-03",
+      "timestamp": "2026-11-02T19:12:40.976Z"
+    },
+    {
+      "id": "d3172a78-0225-4e43-bf99-382b2b68ba97",
+      "type": "quiz",
+      "title": "DOM \u00b7 Focused practice \u00b7 60%",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "date": "2026-11-03",
+      "timestamp": "2026-11-02T19:12:15.060Z"
+    },
+    {
+      "id": "0dbc1ec0-74ea-47ef-a749-a9d2752c12e9",
+      "type": "lesson",
+      "title": "Functions & scope",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "date": "2026-11-03",
+      "timestamp": "2026-11-02T19:11:52.312Z"
+    },
+    {
+      "id": "3a6cf0a0-78c5-422d-bc76-425349fff9f8",
+      "type": "lesson",
+      "date": "2026-11-02",
+      "timestamp": "2026-11-02T12:00:00",
+      "title": "Loops & iteration",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd"
+    },
+    {
+      "id": "981c0525-ff34-4251-83c5-71152d2fd71a",
+      "type": "lesson",
+      "date": "2026-11-02",
+      "timestamp": "2026-11-02T12:00:00",
+      "title": "The principles of hierarchy",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9"
+    },
+    {
+      "id": "f1f6f7a6-6b1e-49a5-b46c-afa9ad954e64",
+      "type": "lesson",
+      "date": "2026-11-01",
+      "timestamp": "2026-11-01T12:00:00",
+      "title": "Conditionals & logic",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd"
+    },
+    {
+      "id": "9b5c61c1-36f0-45df-bb6c-5edc4617d68c",
+      "type": "lesson",
+      "date": "2026-11-01",
+      "timestamp": "2026-11-01T12:00:00",
+      "title": "What makes good design?",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9"
+    },
+    {
+      "id": "2548ff98-1f38-4f62-9045-01dd278434cb",
+      "type": "lesson",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00",
+      "title": "Operators & expressions",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd"
+    },
+    {
+      "id": "5d93cc10-7eeb-4dc9-b1ff-3fa3940aa962",
+      "type": "lesson",
+      "date": "2026-10-30",
+      "timestamp": "2026-10-30T12:00:00",
+      "title": "Variables & data types",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd"
+    },
+    {
+      "id": "f223e808-783f-435a-bd7b-0f31b4abdea9",
+      "type": "lesson",
+      "date": "2026-10-29",
+      "timestamp": "2026-10-29T12:00:00",
+      "title": "Meet JavaScript",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd"
+    }
+  ],
+  "attempts": [
+    {
+      "score": 60,
+      "correct": 3,
+      "total": 5,
+      "topics": {
+        "DOM": {
+          "correct": 3,
+          "total": 5,
+          "answered": 5
+        }
+      },
+      "review": [
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ",
+          "difficulty": 1,
+          "sourceLessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ",
+          "difficulty": 2,
+          "sourceLessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+          "selected": 2,
+          "isCorrect": true
+        },
+        {
+          "id": "js17",
+          "topic": "DOM",
+          "prompt": "Which property safely displays a string as text in an element?",
+          "options": [
+            "innerHTML",
+            "textContent",
+            "outerHTML",
+            "documentHTML"
+          ],
+          "answer": 1,
+          "explanation": "textContent treats the value as text instead of parsing it as HTML.",
+          "type": "MCQ",
+          "difficulty": 2,
+          "sourceLessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js18",
+          "topic": "DOM",
+          "prompt": "A semantic button can be activated from the keyboard without custom keyboard handlers.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "Native buttons support keyboard activation and expose their role to assistive technology.",
+          "type": "True / False",
+          "difficulty": 3,
+          "sourceLessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+          "selected": 1,
+          "isCorrect": false
+        },
+        {
+          "id": "js22",
+          "topic": "DOM",
+          "prompt": "What should code expect if querySelector finds no matching element?",
+          "options": [
+            "An empty array",
+            "false",
+            "null",
+            "An exception every time"
+          ],
+          "answer": 2,
+          "explanation": "querySelector returns null when no element matches. Check the result before accessing its properties.",
+          "type": "MCQ",
+          "difficulty": 1,
+          "sourceLessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+          "selected": 3,
+          "isCorrect": false
+        }
+      ],
+      "id": "video-dom-practice",
+      "quizId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd-DOM",
+      "title": "DOM \u00b7 Focused practice",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "answers": {
+        "js17": 1,
+        "js18": 1,
+        "js22": 3,
+        "js7": 1,
+        "js8": 2
+      },
+      "difficulty": 1,
+      "completedAt": "2026-11-02T19:12:15.060Z"
+    },
+    {
+      "score": 50,
+      "correct": 5,
+      "total": 10,
+      "topics": {
+        "Variables": {
+          "correct": 2,
+          "total": 3,
+          "answered": 3
+        },
+        "Functions": {
+          "correct": 2,
+          "total": 3,
+          "answered": 3
+        },
+        "Arrays": {
+          "correct": 1,
+          "total": 2,
+          "answered": 2
+        },
+        "DOM": {
+          "correct": 0,
+          "total": 2,
+          "answered": 2
+        }
+      },
+      "review": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False",
+          "selected": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ",
+          "selected": 2,
+          "isCorrect": true
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ",
+          "selected": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "js5",
+          "topic": "Arrays",
+          "prompt": "Which array method creates a new array by transforming every element?",
+          "options": [
+            "forEach()",
+            "push()",
+            "map()",
+            "find()"
+          ],
+          "answer": 2,
+          "explanation": "map() returns a new array containing the result of applying a function to each element.",
+          "type": "MCQ",
+          "selected": 2,
+          "isCorrect": true
+        },
+        {
+          "id": "js6",
+          "topic": "Arrays",
+          "prompt": "Array.filter() changes the original array.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 1,
+          "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+          "type": "True / False",
+          "selected": 0,
+          "isCorrect": false
+        },
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ",
+          "selected": 2,
+          "isCorrect": false
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ",
+          "selected": 3,
+          "isCorrect": false
+        },
+        {
+          "id": "js9",
+          "topic": "Functions",
+          "prompt": "What does lexical scope mean?",
+          "options": [
+            "Scope is based on where code is written",
+            "Scope changes with the caller",
+            "Every variable is global",
+            "Only functions can access variables"
+          ],
+          "answer": 0,
+          "explanation": "Lexical scope is determined by the location of declarations in the source code. Inner scopes can access bindings in enclosing scopes.",
+          "type": "MCQ",
+          "selected": 1,
+          "isCorrect": false
+        },
+        {
+          "id": "js10",
+          "topic": "Variables",
+          "prompt": "What is the result of typeof null?",
+          "options": [
+            "\"null\"",
+            "\"undefined\"",
+            "\"object\"",
+            "\"boolean\""
+          ],
+          "answer": 2,
+          "explanation": "typeof null returns \"object\", a long-standing JavaScript quirk. Use value === null to check for null.",
+          "type": "MCQ",
+          "selected": 3,
+          "isCorrect": false
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 0,
+        "js3": 2,
+        "js4": 0,
+        "js5": 2,
+        "js6": 0,
+        "js7": 2,
+        "js8": 3,
+        "js9": 1,
+        "js10": 3
+      },
+      "id": "17beb894-8269-4017-8aa2-0b0aa6ca9476",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "quizId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd-adaptive",
+      "title": "JavaScript \u00b7 Mixed practice",
+      "difficulty": 1,
+      "completedAt": "2026-10-31T12:00:00",
+      "sample": true
+    },
+    {
+      "score": 70,
+      "correct": 7,
+      "total": 10,
+      "topics": {
+        "Variables": {
+          "correct": 2,
+          "total": 3,
+          "answered": 3
+        },
+        "Functions": {
+          "correct": 2,
+          "total": 3,
+          "answered": 3
+        },
+        "Arrays": {
+          "correct": 2,
+          "total": 2,
+          "answered": 2
+        },
+        "DOM": {
+          "correct": 1,
+          "total": 2,
+          "answered": 2
+        }
+      },
+      "review": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False",
+          "selected": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ",
+          "selected": 2,
+          "isCorrect": true
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ",
+          "selected": 0,
+          "isCorrect": true
+        },
+        {
+          "id": "js5",
+          "topic": "Arrays",
+          "prompt": "Which array method creates a new array by transforming every element?",
+          "options": [
+            "forEach()",
+            "push()",
+            "map()",
+            "find()"
+          ],
+          "answer": 2,
+          "explanation": "map() returns a new array containing the result of applying a function to each element.",
+          "type": "MCQ",
+          "selected": 2,
+          "isCorrect": true
+        },
+        {
+          "id": "js6",
+          "topic": "Arrays",
+          "prompt": "Array.filter() changes the original array.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 1,
+          "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+          "type": "True / False",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ",
+          "selected": 1,
+          "isCorrect": true
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ",
+          "selected": 3,
+          "isCorrect": false
+        },
+        {
+          "id": "js9",
+          "topic": "Functions",
+          "prompt": "What does lexical scope mean?",
+          "options": [
+            "Scope is based on where code is written",
+            "Scope changes with the caller",
+            "Every variable is global",
+            "Only functions can access variables"
+          ],
+          "answer": 0,
+          "explanation": "Lexical scope is determined by the location of declarations in the source code. Inner scopes can access bindings in enclosing scopes.",
+          "type": "MCQ",
+          "selected": 1,
+          "isCorrect": false
+        },
+        {
+          "id": "js10",
+          "topic": "Variables",
+          "prompt": "What is the result of typeof null?",
+          "options": [
+            "\"null\"",
+            "\"undefined\"",
+            "\"object\"",
+            "\"boolean\""
+          ],
+          "answer": 2,
+          "explanation": "typeof null returns \"object\", a long-standing JavaScript quirk. Use value === null to check for null.",
+          "type": "MCQ",
+          "selected": 3,
+          "isCorrect": false
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 0,
+        "js3": 2,
+        "js4": 0,
+        "js5": 2,
+        "js6": 1,
+        "js7": 1,
+        "js8": 3,
+        "js9": 1,
+        "js10": 3
+      },
+      "id": "af380a9f-5578-4295-ae94-0f7593f29703",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "quizId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd-adaptive",
+      "title": "JavaScript \u00b7 Mixed practice",
+      "difficulty": 1,
+      "completedAt": "2026-11-02T12:00:00",
+      "sample": true
+    }
+  ],
+  "plan": [
+    {
+      "id": "task-61c87436-4046-419f-a6b0-69fec7f7652f",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "61c87436-4046-419f-a6b0-69fec7f7652f",
+      "title": "Functions & scope",
+      "minutes": 27.5,
+      "prerequisites": [
+        "20878e53-3854-4f1f-934d-f76640fe41f5"
+      ],
+      "date": "2026-11-03",
+      "status": "done",
+      "longSession": false
+    },
+    {
+      "id": "task-eac3c603-53f0-4d0f-88b9-f815af28b419",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "eac3c603-53f0-4d0f-88b9-f815af28b419",
+      "title": "Arrays & their methods",
+      "minutes": 17.5,
+      "prerequisites": [
+        "61c87436-4046-419f-a6b0-69fec7f7652f"
+      ],
+      "date": "2026-11-03",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-4567f615-07e2-4d06-813e-74a08d661d7c",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "4567f615-07e2-4d06-813e-74a08d661d7c",
+      "title": "Objects & destructuring",
+      "minutes": 20,
+      "prerequisites": [
+        "eac3c603-53f0-4d0f-88b9-f815af28b419"
+      ],
+      "date": "2026-11-04",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-02e7bd74-4c26-46e4-bd4c-2f7c16787d12",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "02e7bd74-4c26-46e4-bd4c-2f7c16787d12",
+      "title": "Working with JSON",
+      "minutes": 23.75,
+      "prerequisites": [
+        "4567f615-07e2-4d06-813e-74a08d661d7c"
+      ],
+      "date": "2026-11-04",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-c0e94606-0396-435a-b4ed-925a31b4d064",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "c0e94606-0396-435a-b4ed-925a31b4d064",
+      "title": "The document object model",
+      "minutes": 17.5,
+      "prerequisites": [
+        "02e7bd74-4c26-46e4-bd4c-2f7c16787d12"
+      ],
+      "date": "2026-11-05",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-d9532daf-5774-4dd2-8972-94fb4853c6b5",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "d9532daf-5774-4dd2-8972-94fb4853c6b5",
+      "title": "Events & interaction",
+      "minutes": 20,
+      "prerequisites": [
+        "c0e94606-0396-435a-b4ed-925a31b4d064"
+      ],
+      "date": "2026-11-05",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-812aeada-fb60-4c47-954c-c90d99a2e60e",
+      "courseId": "9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "lessonId": "812aeada-fb60-4c47-954c-c90d99a2e60e",
+      "title": "Build a habit tracker",
+      "minutes": 23.75,
+      "prerequisites": [
+        "d9532daf-5774-4dd2-8972-94fb4853c6b5"
+      ],
+      "date": "2026-11-06",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-7f0b727d-fe24-44ab-9f32-77ac14e1bda1",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "7f0b727d-fe24-44ab-9f32-77ac14e1bda1",
+      "title": "Color & contrast",
+      "minutes": 23.75,
+      "prerequisites": [
+        "fe6f19f1-742b-4365-bd9d-44802ab95cc4"
+      ],
+      "date": "2026-11-06",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-6d04a162-8680-4bb8-877d-1ecafd422e6e",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "6d04a162-8680-4bb8-877d-1ecafd422e6e",
+      "title": "Research fundamentals",
+      "minutes": 17.5,
+      "prerequisites": [
+        "7f0b727d-fe24-44ab-9f32-77ac14e1bda1"
+      ],
+      "date": "2026-11-07",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-04534398-1f1c-45bf-9963-f3f3ef099b53",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "04534398-1f1c-45bf-9963-f3f3ef099b53",
+      "title": "User journeys & flows",
+      "minutes": 20,
+      "prerequisites": [
+        "6d04a162-8680-4bb8-877d-1ecafd422e6e"
+      ],
+      "date": "2026-11-07",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-91edd840-ea28-4bf3-96a6-afc62c647fc9",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "91edd840-ea28-4bf3-96a6-afc62c647fc9",
+      "title": "Information architecture",
+      "minutes": 23.75,
+      "prerequisites": [
+        "04534398-1f1c-45bf-9963-f3f3ef099b53"
+      ],
+      "date": "2026-11-09",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-2ff84d57-ba2c-4fe6-8671-9d2843d0f0e7",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "2ff84d57-ba2c-4fe6-8671-9d2843d0f0e7",
+      "title": "Wireframing essentials",
+      "minutes": 17.5,
+      "prerequisites": [
+        "91edd840-ea28-4bf3-96a6-afc62c647fc9"
+      ],
+      "date": "2026-11-09",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-76a60ef5-2f65-4a10-b2b8-25deb216ffc5",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "76a60ef5-2f65-4a10-b2b8-25deb216ffc5",
+      "title": "Prototyping interactions",
+      "minutes": 20,
+      "prerequisites": [
+        "2ff84d57-ba2c-4fe6-8671-9d2843d0f0e7"
+      ],
+      "date": "2026-11-09",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-4aaefbda-0dee-488d-a384-94dbe50f21f3",
+      "courseId": "5ca2aadf-30c9-44ef-b17b-4eb824a45bc9",
+      "lessonId": "4aaefbda-0dee-488d-a384-94dbe50f21f3",
+      "title": "Usability testing",
+      "minutes": 23.75,
+      "prerequisites": [
+        "76a60ef5-2f65-4a10-b2b8-25deb216ffc5"
+      ],
+      "date": "2026-11-10",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-b0385ebf-6d2d-40d2-aa87-9466a5a76281",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "b0385ebf-6d2d-40d2-aa87-9466a5a76281",
+      "title": "Hello, Python",
+      "minutes": 20,
+      "prerequisites": [],
+      "date": "2026-11-10",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-b6446b66-b436-48a4-844f-b54c29de28f8",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "b6446b66-b436-48a4-844f-b54c29de28f8",
+      "title": "Variables & types",
+      "minutes": 23,
+      "prerequisites": [
+        "b0385ebf-6d2d-40d2-aa87-9466a5a76281"
+      ],
+      "date": "2026-11-11",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-d036a6c6-a562-4217-a399-98ddf0ede05d",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "d036a6c6-a562-4217-a399-98ddf0ede05d",
+      "title": "Control flow",
+      "minutes": 27.5,
+      "prerequisites": [
+        "b6446b66-b436-48a4-844f-b54c29de28f8"
+      ],
+      "date": "2026-11-11",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-5728565d-33e2-4600-96bf-afb1d6fa418c",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "5728565d-33e2-4600-96bf-afb1d6fa418c",
+      "title": "Functions & modules",
+      "minutes": 20,
+      "prerequisites": [
+        "d036a6c6-a562-4217-a399-98ddf0ede05d"
+      ],
+      "date": "2026-11-12",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-638907d2-9cb2-4b8d-b7fe-df8337df730a",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "638907d2-9cb2-4b8d-b7fe-df8337df730a",
+      "title": "Lists & dictionaries",
+      "minutes": 23,
+      "prerequisites": [
+        "5728565d-33e2-4600-96bf-afb1d6fa418c"
+      ],
+      "date": "2026-11-12",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-25833f74-03f0-4d53-8886-47391fd95145",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "25833f74-03f0-4d53-8886-47391fd95145",
+      "title": "Working with files",
+      "minutes": 27.5,
+      "prerequisites": [
+        "638907d2-9cb2-4b8d-b7fe-df8337df730a"
+      ],
+      "date": "2026-11-13",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-1c76da13-a207-467d-943d-c32014ac0354",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "1c76da13-a207-467d-943d-c32014ac0354",
+      "title": "Errors & debugging",
+      "minutes": 20,
+      "prerequisites": [
+        "25833f74-03f0-4d53-8886-47391fd95145"
+      ],
+      "date": "2026-11-13",
+      "status": "planned",
+      "longSession": false
+    },
+    {
+      "id": "task-7bc818b6-5121-41f1-8156-09c2f2718641",
+      "courseId": "40c4500b-d604-40e9-8f9f-fa9bd2fa7f8f",
+      "lessonId": "7bc818b6-5121-41f1-8156-09c2f2718641",
+      "title": "Your first Python project",
+      "minutes": 23,
+      "prerequisites": [
+        "1c76da13-a207-467d-943d-c32014ac0354"
+      ],
+      "date": "2026-11-14",
+      "status": "planned",
+      "longSession": false
+    }
+  ],
+  "revisions": [],
+  "timer": null,
+  "quizDraft": null,
+  "wizardDraft": null,
+  "planner": {
+    "startDate": "2026-11-03",
+    "deadline": "2026-12-15",
+    "courseId": "all",
+    "availability": {
+      "0": 0,
+      "1": 75,
+      "2": 60,
+      "3": 60,
+      "4": 60,
+      "5": 60,
+      "6": 45
+    }
+  }
+}
