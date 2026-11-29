@@ -107,7 +107,7 @@ this machine · ⨯ not in backend scope
 | API latency < 150 ms benchmarked | `scripts/benchmark.py` | run on PostgreSQL 16: 7 representative endpoints, p95 7–20 ms (Phase 8 report) | ✅ |
 | Production-safe configuration | `core/config.py` (placeholder JWT refused; production refuses SQLite, CORS `*`, non-localhost http) | `unit/test_security.py::test_*production*`, `test_env_example_documents_exactly_the_real_settings` | ✅ |
 | Docker image (non-root, health check, no secrets) | `backend/Dockerfile`, `.dockerignore` | CI `docker` job (run 46278996677): image built, migrated and started in production mode, health check passed, non-root and no `.env`/tests verified | ✅ (verified on GitHub's runner; Docker isn't available on this Mac) |
-| Docker Compose (db, migrate, backend, optional frontend, db-test) | `docker-compose.yml` | CI `compose` job: stack up, migrations succeed (0006), health check, data survives a full `down`/`up` | ⚠ until the first CI run of this job is green |
+| Docker Compose (db, migrate, backend, optional frontend, db-test) | `docker-compose.yml` | CI `compose` job, run 46296511113 on `df5d012`: stack up, migrations exit 0 at 0006, health check, account survives a full `down`/`up` | ✅ (verified on GitHub's runner) |
 | CI (ruff, migrations, PostgreSQL tests, ≥ 85 % coverage, Docker build) | `.github/workflows/backend-ci.yml` | GitHub Actions run 46278996677 on `cef0480` (Phase 8): both jobs, every step passed | ✅ |
 | Restart behaviour of background tasks | `routes/tasks.py`, `routes/playlists.py` stale handling | `test_an_interrupted_task_is_reported_as_failed`, `test_a_stale_running_import_no_longer_blocks` | ✅ |
 | React dashboard, UI states, responsiveness, accessibility | frontend | — | ⨯ not backend scope |

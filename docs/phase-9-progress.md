@@ -37,4 +37,4 @@ Last verified state is at the bottom of each item. Nothing here is committed unt
 - [x] Compose job added to CI (`compose`: stack up, migrate exit 0 at 0006, health, register → full restart → login)
 - [x] 856 passed on SQLite (99.54 %) and PostgreSQL 16.2 (99.40 %); services 100 %; Ruff clean; migrations round-trip on both
 - [x] Staged files scanned: no .env/db/coverage files, no key patterns, no real .env values; frontend unchanged
-- [ ] Commit + push feature/backend; GitHub Actions (test, docker, compose) green
+- [x] Committed `df5d012`, pushed feature/backend only (main still `77f97c7`); GitHub Actions run 46296511113: test, docker and compose jobs all green
