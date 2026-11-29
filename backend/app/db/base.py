@@ -7,7 +7,7 @@ Two portability helpers let the same models run on PostgreSQL (production, CI) a
 """
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
@@ -35,15 +35,25 @@ class UUIDPrimaryKey:
     id: Mapped[uuid.UUID] = mapped_column(sa.Uuid, primary_key=True, default=uuid.uuid4)
 
 
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
 class Timestamps:
-    """Mixin: created_at / updated_at, filled by the database server in UTC."""
+    """Mixin: created_at / updated_at in UTC.
+
+    Python fills the values (`default` / `onupdate`), so SQLAlchemy already knows them after a
+    save. If only the database filled them, SQLAlchemy would mark the field "unknown until
+    reloaded", and in async code an implicit reload raises `MissingGreenlet`.
+    `server_default` stays as a fallback for rows inserted outside the app (e.g. raw SQL).
+    """
 
     created_at: Mapped[datetime] = mapped_column(
-        sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False
+        sa.DateTime(timezone=True), default=utcnow, server_default=sa.func.now(), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now(),
-        nullable=False,
+        sa.DateTime(timezone=True), default=utcnow, onupdate=utcnow,
+        server_default=sa.func.now(), nullable=False,
     )
 
 

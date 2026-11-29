@@ -1,0 +1,112 @@
+import uuid
+
+import pytest
+
+COURSE = {"title": "JavaScript Foundations", "subject": "Web development",
+          "description": "Learn JS from scratch", "level": "beginner",
+          "prerequisites": ["Basic HTML", "basic html", "A code editor"]}
+
+
+async def _create(client, user, **overrides):
+    response = await client.post("/api/courses", json={**COURSE, **overrides},
+                                 headers=user["headers"])
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def test_create_and_get_course(client, register):
+    user = await register()
+    created = await _create(client, user)
+    assert created["access"] == "owner" and created["modules"] == []
+    assert created["prerequisites"] == ["Basic HTML", "A code editor"]   # FR-1.4, deduped
+    detail = (await client.get(f"/api/courses/{created['id']}", headers=user["headers"])).json()
+    assert detail["title"] == "JavaScript Foundations" and detail["lesson_count"] == 0
+
+
+async def test_list_only_own_and_shared_courses_with_filters(client, register):
+    alice, bob, tutor = await register(), await register(), await register(role="tutor")
+    await _create(client, alice, title="Alice JS")
+    await _create(client, alice, title="Alice Python", level="advanced", subject="Python")
+    await _create(client, bob, title="Bob private")
+    await _create(client, tutor, title="Tutor shared", is_shared=True)
+    await _create(client, tutor, title="Tutor draft")
+
+    titles = lambda r: sorted(c["title"] for c in r.json())  # noqa: E731
+    listed = await client.get("/api/courses", headers=alice["headers"])
+    assert titles(listed) == ["Alice JS", "Alice Python", "Tutor shared"]
+    shared = next(c for c in listed.json() if c["title"] == "Tutor shared")
+    assert shared["access"] == "shared"
+
+    h = alice["headers"]
+    assert titles(await client.get("/api/courses?q=python", headers=h)) == ["Alice Python"]
+    assert titles(await client.get("/api/courses?level=advanced", headers=h)) == ["Alice Python"]
+    assert titles(await client.get("/api/courses?subject=PYTHON", headers=h)) == ["Alice Python"]
+    assert titles(await client.get("/api/courses?q=%25", headers=h)) == []  # "%" is literal
+
+
+async def test_other_users_private_course_is_404_not_403(client, register):
+    owner, stranger = await register(), await register()
+    course = await _create(client, owner)
+    for method in ("get", "patch", "delete"):
+        kwargs = {"json": {"title": "Hacked"}} if method == "patch" else {}
+        response = await getattr(client, method)(f"/api/courses/{course['id']}",
+                                                 headers=stranger["headers"], **kwargs)
+        assert response.status_code == 404, method
+    missing = await client.get(f"/api/courses/{uuid.uuid4()}", headers=owner["headers"])
+    assert missing.status_code == 404
+
+
+async def test_shared_course_is_read_only_for_others(client, register):
+    tutor, learner = await register(role="tutor"), await register()
+    course = await _create(client, tutor, is_shared=True)
+    url = f"/api/courses/{course['id']}"
+    assert (await client.get(url, headers=learner["headers"])).json()["access"] == "shared"
+    patch = await client.patch(url, json={"title": "Mine now"}, headers=learner["headers"])
+    delete = await client.delete(url, headers=learner["headers"])
+    assert patch.status_code == delete.status_code == 403
+
+
+async def test_only_tutors_can_share(client, register):
+    learner, tutor = await register(), await register(role="tutor")
+    response = await client.post("/api/courses", json={**COURSE, "is_shared": True},
+                                 headers=learner["headers"])
+    assert response.status_code == 403
+    own = await _create(client, learner)
+    patch = await client.patch(f"/api/courses/{own['id']}", json={"is_shared": True},
+                               headers=learner["headers"])
+    assert patch.status_code == 403
+    assert (await _create(client, tutor, is_shared=True))["is_shared"] is True
+
+
+async def test_patch_course_partial_update(client, register):
+    user = await register()
+    course = await _create(client, user)
+    response = await client.patch(f"/api/courses/{course['id']}",
+                                  json={"description": "New text"}, headers=user["headers"])
+    assert response.status_code == 200
+    assert response.json()["description"] == "New text"
+    assert response.json()["title"] == COURSE["title"]          # untouched
+
+
+@pytest.mark.parametrize("body", [{"title": None}, {"title": ""}, {"level": "expert"},
+                                  {"owner_id": str(uuid.uuid4())}])
+async def test_patch_course_validation(client, register, body):
+    user = await register()
+    course = await _create(client, user)
+    response = await client.patch(f"/api/courses/{course['id']}", json=body,
+                                  headers=user["headers"])
+    assert response.status_code == 422
+
+
+async def test_delete_course(client, register):
+    user = await register()
+    course = await _create(client, user)
+    assert (await client.delete(f"/api/courses/{course['id']}",
+                                headers=user["headers"])).status_code == 204
+    assert (await client.get(f"/api/courses/{course['id']}",
+                             headers=user["headers"])).status_code == 404
+
+
+async def test_courses_require_auth(client):
+    assert (await client.get("/api/courses")).status_code == 401
+    assert (await client.post("/api/courses", json=COURSE)).status_code == 401

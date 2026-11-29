@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import auth
+from app.api.routes import auth, courses, lessons, profile
 from app.core.config import get_settings
 from app.core.errors import ApiError, error_body
 from app.core.logging import configure_logging
@@ -64,3 +64,6 @@ async def health() -> dict[str, str]:
 
 
 app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(courses.router)
+app.include_router(lessons.router)

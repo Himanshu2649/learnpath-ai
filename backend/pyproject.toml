@@ -39,6 +39,8 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source = ["app"]
+# async SQLAlchemy runs DB calls in greenlets; without this, coverage misses lines after awaits
+concurrency = ["greenlet", "thread"]
 omit = ["app/workers/*"]
 
 [tool.ruff]

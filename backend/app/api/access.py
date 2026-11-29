@@ -1,0 +1,95 @@
+"""Ownership and sharing rules for courses and everything inside them.
+
+The rule (enforced here, on the server, for every course/module/lesson endpoint):
+
+| Who                                 | Read | Edit content | Track own progress |
+|-------------------------------------|------|--------------|--------------------|
+| Course owner (learner or tutor)     | yes  | yes          | yes                |
+| Anyone, if a tutor shared the course| yes  | no (403)     | yes                |
+| Anyone else                         | 404  | 404          | 404                |
+
+"Anyone else" gets 404, not 403: a 403 would confirm that the course ID exists.
+Only tutors can share a course (checked in the course routes).
+"""
+
+import uuid
+from enum import StrEnum
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.core.errors import Forbidden, NotFound
+from app.models import Course, Lesson, LessonProgress, Module, User
+
+
+class AccessLevel(StrEnum):
+    OWNER = "owner"
+    SHARED = "shared"  # read-only course content; own progress only
+
+
+def _structure_options():
+    """Load modules → lessons → topics/path node in a few batched queries, up front.
+
+    In async SQLAlchemy you can't lazy-load (touching `course.modules` later would need a
+    hidden database call, which raises MissingGreenlet). So anything a route reads is loaded
+    here, explicitly, with selectinload: one extra SELECT ... WHERE id IN (...) per level.
+    """
+    return [
+        selectinload(Course.modules)
+        .selectinload(Module.lessons)
+        .options(selectinload(Lesson.topics), selectinload(Lesson.path_node))
+    ]
+
+
+async def get_course(session: AsyncSession, user: User, course_id: uuid.UUID, *,
+                     write: bool = False, structure: bool = False) -> tuple[Course, AccessLevel]:
+    query = select(Course).where(Course.id == course_id)
+    if structure:
+        query = query.options(*_structure_options())
+    course = await session.scalar(query)
+    if course is None:
+        raise NotFound("Course not found")
+    if course.owner_id == user.id:
+        return course, AccessLevel.OWNER
+    if course.is_shared:
+        if write:
+            raise Forbidden("This shared course is read-only for you")
+        return course, AccessLevel.SHARED
+    raise NotFound("Course not found")
+
+
+async def get_module(session: AsyncSession, user: User, module_id: uuid.UUID, *,
+                     write: bool = False) -> tuple[Course, Module]:
+    course_id = await session.scalar(select(Module.course_id).where(Module.id == module_id))
+    if course_id is None:
+        raise NotFound("Module not found")
+    try:
+        course, _ = await get_course(session, user, course_id, write=write, structure=True)
+    except NotFound:
+        raise NotFound("Module not found") from None
+    module = next(m for m in course.modules if m.id == module_id)
+    return course, module
+
+
+async def get_lesson(session: AsyncSession, user: User, lesson_id: uuid.UUID, *,
+                     write: bool = False) -> tuple[Course, Lesson, AccessLevel]:
+    course_id = await session.scalar(select(Lesson.course_id).where(Lesson.id == lesson_id))
+    if course_id is None:
+        raise NotFound("Lesson not found")
+    try:
+        course, access = await get_course(session, user, course_id, write=write, structure=True)
+    except NotFound:
+        raise NotFound("Lesson not found") from None
+    lesson = next(lesson for m in course.modules for lesson in m.lessons if lesson.id == lesson_id)
+    return course, lesson, access
+
+
+async def progress_by_lesson(session: AsyncSession, user_id: uuid.UUID,
+                             lesson_ids: list[uuid.UUID]) -> dict[uuid.UUID, LessonProgress]:
+    """This user's progress rows for these lessons (a missing row means 'not-started')."""
+    if not lesson_ids:
+        return {}
+    rows = await session.scalars(select(LessonProgress).where(
+        LessonProgress.user_id == user_id, LessonProgress.lesson_id.in_(lesson_ids)))
+    return {row.lesson_id: row for row in rows}
