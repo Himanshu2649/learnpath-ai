@@ -19,6 +19,9 @@ class StudySession(UUIDPrimaryKey, Timestamps, Base):
     __table_args__ = (
         sa.CheckConstraint("minutes >= 1 AND minutes <= 1440", name="minutes_range"),
         sa.Index("ix_study_sessions_user_date", "user_id", "date"),
+        # Idempotency (Phase 10E, migration 0008): resending the same session (a retry after a
+        # timeout) can't save it twice. NULL keys (older clients, manual logs) don't clash.
+        sa.UniqueConstraint("user_id", "submission_key", name="uq_study_sessions_submission"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id", ondelete="CASCADE"))
@@ -31,3 +34,4 @@ class StudySession(UUIDPrimaryKey, Timestamps, Base):
     date: Mapped[dt.date] = mapped_column(sa.Date)
     minutes: Mapped[float] = mapped_column(sa.Float)
     source: Mapped[str] = mapped_column(enum_column(*values(SessionSource), name="session_source"))
+    submission_key: Mapped[uuid.UUID | None] = mapped_column(sa.Uuid)

@@ -83,7 +83,7 @@ test('A course detail becomes the nested course the views already render', () =>
   const [lesson] = module.lessons;
   assert.deepEqual(lesson, {
     id: 'l1', title: 'Meet JavaScript', video: LESSON.video_url, videoMinutes: 10, unknownDuration: true,
-    minutes: 15, status: 'completed', completedAt: '2026-11-30', locked: false, suggestedSkip: false,
+    minutes: 15, status: 'completed', previousStatus: null, completedAt: '2026-11-30', locked: false, suggestedSkip: false,
     topicIds: ['Variables'], objectives: ['Explain JS'], prerequisites: [], description: '',
     hasPractice: true, sample: false, notes: null });
   const state = { ...createSeed(), courses: [course] };

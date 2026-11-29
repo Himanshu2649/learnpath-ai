@@ -16,6 +16,9 @@ class StudySessionCreate(StrictModel):
     course_id: uuid.UUID | None = None
     lesson_id: uuid.UUID | None = Field(default=None,
                                         description="If set, course_id is taken from the lesson")
+    submission_key: uuid.UUID | None = Field(
+        default=None, description="Optional idempotency key (a UUID the client makes per session): "
+        "resending the same key returns the session already saved (200) instead of a duplicate")
 
 
 class StudySessionOut(BaseModel):
@@ -83,6 +86,8 @@ class ProgressSummary(BaseModel):
 class DayMinutes(BaseModel):
     date: dt.date
     minutes: float
+    active: bool = Field(default=False, description="An active day (PRD F3): ≥ 10 study minutes, "
+                         "a completed lesson or a quiz attempt; same rule as the streak")
 
 
 class ActivityEventOut(BaseModel):

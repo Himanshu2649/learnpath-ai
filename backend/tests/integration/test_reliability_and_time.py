@@ -63,5 +63,5 @@ async def test_today_follows_the_learners_time_zone(client, register, build, fro
     assert summary["study_minutes"]["today"] == 15
     activity = (await client.get("/api/progress/activity?days=1",
                                  headers=honolulu["headers"])).json()
-    assert activity["days"] == [{"date": "2026-11-29", "minutes": 15}]
+    assert activity["days"] == [{"date": "2026-11-29", "minutes": 15, "active": True}]
     assert {e["local_date"] for e in activity["recent"]} == {"2026-11-29"}

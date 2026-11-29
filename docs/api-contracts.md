@@ -469,6 +469,8 @@ earlier in the path. Errors are `422` with `details[0].type` = `self_prerequisit
 | → `skipped` | "Skip — I already know this" (FR-5.5); reversible by sending any other status. Skipped lessons are excluded from completion %. If you have a study plan for the course, it is **re-planned from today** (done tasks kept); un-skipping re-plans too. |
 | `completed` → other | Clears `completed_at`. |
 
+While a lesson is skipped, `LessonOut.previous_status` (Phase 10E) is the status to send to un-skip it (null otherwise).
+
 **Response `200`:** `LessonOut` (with your status). **Errors:** `403`, `404`, `409`, `422`.
 
 ### `DELETE /api/lessons/{lesson_id}`
@@ -501,8 +503,9 @@ links to it are removed; positions are renumbered.
 | `source` | `"timer"` \| `"manual"` | |
 | `lesson_id` | UUID \| null | Must be a lesson you can read; sets `course_id` automatically |
 | `course_id` | UUID \| null | Must be a course you can read; must match the lesson's (`422 course_mismatch`) |
+| `submission_key` | UUID \| null | Optional idempotency key (Phase 10E, migration 0008): one per session, reused for retries. The same key again → **`200`** with the session already saved (nothing added); the same key with different content → `409 submission_key_reused`. Keys are per learner; omitting it keeps the old behaviour |
 
-**Response `201`:** `StudySessionOut`
+**Response `201`** (saved now) or **`200`** (a retry of a session already saved): `StudySessionOut`
 ```json
 { "id": "…", "date": "2026-11-29", "minutes": 25, "source": "timer",
   "course_id": "…", "lesson_id": "…", "created_at": "2026-11-29T10:15:00Z" }
@@ -579,7 +582,7 @@ attempts (sessions without a course don't count); the daily goal still uses all 
                "created_at": "2026-11-29T10:15:00Z" }]
 }
 ```
-- `days`: study minutes per local day, **oldest → today**, including zero days (weekly chart + accessible table).
+- `days`: study minutes per local day, **oldest → today**, including zero days (weekly chart + accessible table), each with `active` (Phase 10E): the PRD's active day (≥ 10 minutes, a completed lesson or a quiz attempt), the same set the streak uses.
 - `recent`: your **last 10** events, newest first. `type` is `lesson_completed`,
   `quiz_submitted` (title `"<quiz title> · 60%"`), `session_logged`, or `plan_rescheduled`
   (Phase 4). `ref_id` points at the lesson, attempt, session or plan.

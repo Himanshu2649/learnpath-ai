@@ -207,6 +207,8 @@ class LessonOut(BaseModel):
     sample: bool
     # this user's progress
     status: LessonStatus
+    previous_status: LessonStatus | None = Field(
+        default=None, description="While skipped: the status to restore when you un-skip")
     suggested_skip: bool
     completed_at: datetime | None
 

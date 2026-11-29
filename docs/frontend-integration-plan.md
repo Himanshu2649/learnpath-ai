@@ -101,6 +101,17 @@ one previous version). Labels follow `source` + `low_confidence` only — sample
 never shown as AI. Revision notes are rendered from Markdown by the existing escape-first
 `markdown()`; the server's `revision_notes_html` is not inserted.
 
+## 5c. Progress, timer and streaks (implemented in Phase 10E)
+
+`src/api/progress.js` + `src/progress-actions.js` + `src/server-metrics.js`: every dashboard and
+progress number comes from `GET /api/progress/summary` / `activity` (cached per scope, refreshed
+after each change, "—" until loaded); the browser computes no F3 metric in connected mode. The
+timer counts `elapsed + (now − startedAt)` (no drift), pauses bank time, a 30 s local checkpoint
+and `pagehide` freeze keep a refreshed timer honest (restored paused), and saves send a
+`submission_key` so a retry can't double-count; an unsaved session stays in a banner with
+Try again / Discard. Completion and skip use `PATCH /api/lessons/{id}` (un-skip restores
+`previous_status`).
+
 ## 6. Data shape differences (frontend → backend)
 
 | Frontend field | Backend field | Notes |

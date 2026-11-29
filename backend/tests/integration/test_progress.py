@@ -237,3 +237,82 @@ async def test_list_sessions_filtered_by_course(client, register, build):
     listed = (await client.get(f"/api/study-sessions?course_id={ids['course']}&limit=5",
                                headers=user["headers"])).json()
     assert [s["minutes"] for s in listed] == [20]
+
+
+# ---------- Phase 10E: idempotent session saves and active days in the activity chart ----------
+
+async def test_resending_a_session_with_its_key_saves_it_once(client, register, build, session):
+    """A retry after a timeout (the first save may have succeeded) must not double-count."""
+    user = await register()
+    ids = await build(user, {"M1": ["A"]})
+    key = str(uuid.uuid4())
+    body = {"lesson_id": ids["A"], "source": "timer", "submission_key": key}
+    first = await _log(client, user, 25, **body)
+    again = await _log(client, user, 25, **body)
+    assert (first.status_code, again.status_code) == (201, 200)
+    assert again.json()["id"] == first.json()["id"]
+    summary = await _summary(client, user)
+    assert summary["study_minutes"]["all_time"] == 25                 # not 50
+    events = list(await session.scalars(select(ActivityEvent).where(
+        ActivityEvent.ref_id == uuid.UUID(first.json()["id"]))))
+    assert len(events) == 1                                           # one history entry
+
+
+async def test_a_reused_key_for_a_different_session_is_refused(client, register):
+    user = await register()
+    key = str(uuid.uuid4())
+    assert (await _log(client, user, 25, submission_key=key)).status_code == 201
+    reused = await _log(client, user, 40, submission_key=key)
+    assert reused.status_code == 409
+    assert reused.json()["error"]["code"] == "submission_key_reused"
+    assert (await _summary(client, user))["study_minutes"]["all_time"] == 25
+
+
+async def test_keys_are_per_learner_and_optional(client, register):
+    a, b = await register(), await register()
+    key = str(uuid.uuid4())
+    assert (await _log(client, a, 10, submission_key=key)).status_code == 201
+    assert (await _log(client, b, 10, submission_key=key)).status_code == 201   # someone else's
+    for _ in range(2):                                                 # manual logs, no key
+        assert (await _log(client, a, 10)).status_code == 201
+    assert (await _summary(client, a))["study_minutes"]["all_time"] == 30
+
+
+async def test_two_simultaneous_saves_with_one_key_store_one_session(client, register):
+    import asyncio
+
+    user = await register()
+    key = str(uuid.uuid4())
+    responses = await asyncio.gather(*(_log(client, user, 15, submission_key=key)
+                                       for _ in range(3)))
+    assert sorted(r.status_code for r in responses) == [200, 200, 201]
+    assert len({r.json()["id"] for r in responses}) == 1
+    assert (await _summary(client, user))["study_minutes"]["all_time"] == 15
+
+
+async def test_activity_days_say_which_days_were_active(client, register, build):
+    """Same rule as the streak: ≥ 10 minutes (added up), a completed lesson or a quiz attempt."""
+    user = await register()
+    ids = await build(user, {"M1": ["A", "B"]})
+    await _log(client, user, 5, day=today() - timedelta(days=3))       # 5 min: not active
+    await _log(client, user, 6, day=today() - timedelta(days=2))       # 6 + 6 = 12: active
+    await _log(client, user, 6, day=today() - timedelta(days=2))
+    await _complete(client, user, ids["A"])                            # today: a completion
+    days = (await client.get("/api/progress/activity", headers=user["headers"])).json()["days"]
+    assert [(d["minutes"], d["active"]) for d in days][-4:] == [(5, False), (12, True),
+                                                                (0, False), (0, True)]
+    other = (await client.get(f"/api/progress/activity?course_id={ids['course']}",
+                              headers=user["headers"])).json()["days"]
+    assert [d["active"] for d in other][-4:] == [False, False, False, True]   # course filter
+
+
+async def test_skipping_remembers_the_status_to_restore(client, register, build):
+    user = await register()
+    ids = await build(user, {"M1": ["A"]})
+    patch = lambda status: client.patch(f"/api/lessons/{ids['A']}", json={"status": status},  # noqa: E731
+                                        headers=user["headers"])
+    await patch("in-progress")
+    skipped = (await patch("skipped")).json()
+    assert (skipped["status"], skipped["previous_status"]) == ("skipped", "in-progress")
+    restored = (await patch(skipped["previous_status"])).json()
+    assert (restored["status"], restored["previous_status"]) == ("in-progress", None)

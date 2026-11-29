@@ -14,11 +14,12 @@ import uuid
 
 from fastapi import APIRouter, Query, Response, status
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.api.access import get_course, get_lesson, my_course_ids
 from app.core.deps import CurrentUser, SessionDep
-from app.core.errors import NotFound, Unprocessable
+from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.time import local_today
 from app.models import (
     ActivityEvent,
@@ -60,8 +61,8 @@ def _field_error(field: str, message: str, kind: str) -> Unprocessable:
 
 @router.post("/study-sessions", response_model=StudySessionOut,
              status_code=status.HTTP_201_CREATED)
-async def log_session(body: StudySessionCreate, user: CurrentUser,
-                      session: SessionDep) -> StudySessionOut:
+async def log_session(body: StudySessionCreate, user: CurrentUser, session: SessionDep,
+                      response: Response) -> StudySessionOut:
     # FR-3.1 "sessions under 1 minute are discarded": the pure rule mirrors logSession().
     problem = ps.study_session_problem(body.minutes, body.date, local_today(user.timezone))
     messages = {"session_too_short": ("minutes", "Sessions under 1 minute aren't saved"),
@@ -70,6 +71,13 @@ async def log_session(body: StudySessionCreate, user: CurrentUser,
     if problem:
         field, message = messages[problem]
         raise _field_error(field, message, problem)
+    # Read now: a rollback below expires `user`, and re-reading it would trigger an autoflush.
+    user_id = user.id
+    if body.submission_key is not None:          # a retry of a session already saved?
+        saved = await _replayed(session, user_id, body)
+        if saved is not None:
+            response.status_code = status.HTTP_200_OK
+            return saved
 
     course_id = body.course_id
     if body.lesson_id is not None:  # the lesson decides the course, and must be readable by you
@@ -82,14 +90,41 @@ async def log_session(body: StudySessionCreate, user: CurrentUser,
         await get_course(session, user, course_id)
 
     row = StudySession(user_id=user.id, course_id=course_id, lesson_id=body.lesson_id,
-                       date=body.date, minutes=body.minutes, source=body.source)
+                       date=body.date, minutes=body.minutes, source=body.source,
+                       submission_key=body.submission_key)
     session.add(row)
-    await session.flush()  # assigns row.id, which the activity event points to
-    session.add(ActivityEvent(  # F3 recent history; same title as the frontend's addEvent()
-        user_id=user.id, course_id=course_id, type=ActivityType.SESSION_LOGGED, ref_id=row.id,
-        title=f"{format_number(js_round_1(body.minutes))} min study session",
-        local_date=body.date))
-    await session.commit()
+    try:
+        await session.flush()  # assigns row.id; a duplicate key is refused right here
+        session.add(ActivityEvent(  # F3 recent history; same title as the frontend's addEvent()
+            user_id=user.id, course_id=course_id, type=ActivityType.SESSION_LOGGED,
+            ref_id=row.id, title=f"{format_number(js_round_1(body.minutes))} min study session",
+            local_date=body.date))
+        await session.commit()
+    except IntegrityError:          # the same key arrived twice at the same moment: one wins
+        await session.rollback()
+        if row in session:          # drop the refused row so nothing tries to insert it again
+            session.expunge(row)
+        saved = await _replayed(session, user_id, body)
+        if saved is None:           # pragma: no cover - only if the winner was deleted meanwhile
+            raise
+        response.status_code = status.HTTP_200_OK
+        return saved
+    return StudySessionOut.model_validate(row)
+
+
+async def _replayed(session, user_id: uuid.UUID,
+                    body: StudySessionCreate) -> StudySessionOut | None:
+    """The session already saved with this key, if any. The same key with different content is
+    a client bug, not a retry: refuse it instead of silently returning the other session."""
+    with session.no_autoflush:             # a read-only lookup: never write pending state here
+        row = await session.scalar(select(StudySession).where(
+            StudySession.user_id == user_id, StudySession.submission_key == body.submission_key))
+    if row is None:
+        return None
+    if (row.date, row.minutes, row.source, row.lesson_id) != (body.date, body.minutes,
+                                                               body.source, body.lesson_id):
+        raise Conflict("This submission key was already used for a different session",
+                       code="submission_key_reused")
     return StudySessionOut.model_validate(row)
 
 
@@ -222,12 +257,14 @@ async def progress_activity(user: CurrentUser, session: SessionDep,
         await get_course(session, user, course_id)
     today = local_today(user.timezone)
     sessions = await _sessions(session, user)
+    lesson_events, attempts = await _streak_inputs(session, user)
+    active = streaks(sessions, lesson_events, attempts, today, course_id).dates   # same rule
     events = select(ActivityEvent).where(ActivityEvent.user_id == user.id)
     if course_id is not None:
         events = events.where(ActivityEvent.course_id == course_id)
     recent = await session.scalars(events.order_by(ActivityEvent.created_at.desc())
                                    .limit(RECENT_EVENTS))
     return ActivityOut(
-        days=[DayMinutes(date=d, minutes=m)
+        days=[DayMinutes(date=d, minutes=m, active=d in active)
               for d, m in ps.weekly_activity(sessions, today, days, course_id)],
         recent=[ActivityEventOut.model_validate(e) for e in recent])

@@ -96,3 +96,44 @@ def test_active_days_course_filter_ignores_unassigned_sessions():
     days = active_days([Session(TODAY, 30, None)], [], [DatedEvent(TODAY, course)],
                        course_id=uuid.uuid4())
     assert days == set()
+
+
+# ---------- Phase 10E: streak edge cases on fixed dates ----------
+
+def test_many_activities_on_one_day_count_once():
+    from datetime import date
+
+    from app.services.progress_service import Session
+    from app.services.streak_service import DatedEvent, streaks
+
+    d = date(2026, 11, 30)
+    sessions = [Session(date=d, minutes=10, course_id=None)] * 3
+    result = streaks(sessions, [DatedEvent(d)] * 4, [DatedEvent(d)] * 2, d, None)
+    assert (result.current, result.longest, sorted(result.dates)) == (1, 1, [d])
+
+
+def test_streak_runs_across_month_and_year_boundaries():
+    from datetime import date, timedelta
+
+    from app.services.streak_service import DatedEvent, streaks
+
+    days = [date(2026, 12, 30) + timedelta(days=i) for i in range(4)]   # Dec 30 → Jan 2
+    result = streaks([], [DatedEvent(d) for d in days], [], days[-1], None)
+    assert (result.current, result.longest) == (4, 4)
+
+
+def test_local_day_follows_the_learners_zone_around_midnight_and_dst():
+    from datetime import UTC, datetime
+
+    from app.core.time import local_today
+
+    late = datetime(2026, 11, 29, 19, 0, tzinfo=UTC)                   # 00:30 next day in India
+    assert str(local_today("Asia/Kolkata", late)) == "2026-11-30"
+    assert str(local_today("America/New_York", late)) == "2026-11-29"
+    # US daylight saving ends 1 Nov 2026 at 02:00 (UTC-4 → UTC-5): 04:30 UTC is still 1 Nov.
+    def ny(*parts):
+        return str(local_today("America/New_York", datetime(*parts, tzinfo=UTC)))
+
+    assert ny(2026, 11, 1, 4, 30) == "2026-11-01"
+    assert ny(2026, 11, 2, 4, 30) == "2026-11-01"                       # 23:30 EST, 1 Nov
+    assert ny(2026, 11, 2, 5, 30) == "2026-11-02"                       # 00:30 EST, 2 Nov

@@ -91,6 +91,7 @@ export function toFrontendLesson(lesson, timeZone = 'UTC') {
     unknownDuration: Boolean(lesson.duration_unknown),
     minutes: lesson.duration_minutes,
     status: lesson.status,
+    previousStatus: lesson.previous_status ?? null,     // while skipped: what un-skipping restores
     completedAt: lesson.status === 'completed' ? localDateKey(lesson.completed_at, timeZone) : null,
     locked: Boolean(lesson.locked),
     suggestedSkip: Boolean(lesson.suggested_skip),

@@ -25,6 +25,7 @@ def lesson_out(lesson: Lesson, progress: LessonProgress | None) -> LessonOut:
         position=lesson.position, path_position=node.path_position if node else 0,
         locked=lesson.locked, sample=lesson.sample,
         status=progress.status if progress else LessonStatus.NOT_STARTED,
+        previous_status=progress.previous_status if progress else None,
         suggested_skip=progress.suggested_skip if progress else False,
         completed_at=progress.completed_at if progress else None,
     )
