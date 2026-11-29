@@ -40,9 +40,10 @@ from app.models import (
     Lesson,
     LessonProgress,
     Module,
+    Playlist,
     User,
 )
-from app.models.enums import LessonStatus
+from app.models.enums import ImportStatus, LessonStatus
 from app.schemas.path import (
     GeneratePathRequest,
     GeneratePathResponse,
@@ -64,8 +65,13 @@ from app.services.path_generator import (
     subject_key,
     suggested_pace,
 )
+from app.services.playlist_service import (
+    PlaylistVideo,
+    parse_ai_grouping,
+    template_from_videos,
+)
 
-router = APIRouter(prefix="/api", tags=["paths"])
+router = APIRouter(prefix="/api")
 
 
 def old_structure(course: Course) -> list[OldModule]:
@@ -157,6 +163,102 @@ async def _finish(session: AsyncSession, user: User, course: Course,
             row.suggested_skip = False
 
 
+@dataclass(frozen=True)
+class TemplateChoice:
+    template: dict | None      # None = the sample template for the course subject
+    source: str                # "ai" or "rule"
+    label: str                 # javascript | design | python | general | playlist | ai
+    reason: str | None         # fallback_reason
+
+
+async def latest_playlist(session: AsyncSession, course: Course) -> Playlist | None:
+    return await session.scalar(
+        select(Playlist).where(Playlist.course_id == course.id,
+                               Playlist.import_status == ImportStatus.COMPLETED)
+        .order_by(Playlist.created_at.desc()).limit(1))
+
+
+async def choose_template(session: AsyncSession, user: User, course: Course, known: list[str],
+                          provider: JSONProvider | None, use_ai: bool | None) -> TemplateChoice:
+    """Which template builds the path (F1 extended):
+
+    - course with an imported playlist → its own videos, grouped by the AI or split evenly;
+    - otherwise → an AI-designed outline, or the sample template for the subject.
+    `use_ai=None` means auto: AI whenever Groq is configured, rules otherwise.
+    """
+    want_ai = (provider is not None) if use_ai is None else use_ai
+    playlist = await latest_playlist(session, course)
+    videos = [PlaylistVideo(**v) for v in playlist.videos] if playlist else []
+    rule = (template_from_videos(videos, playlist.title) if playlist else None)
+    rule_label = "playlist" if playlist else subject_key(course.subject, course.title)
+    if not want_ai:
+        return TemplateChoice(rule, "rule", rule_label, None)
+    if provider is None:
+        return TemplateChoice(rule, "rule", rule_label, "ai_not_configured")
+
+    profile = await _profile(session, user)
+    about = {"course_title": course.title, "subject": course.subject,
+             "description": course.description,
+             "learner_goal": profile.goal if profile else "", "learner_level": course.level,
+             "known_topics": known}
+    if playlist:
+        outcome = await ai_or_fallback(
+            provider, task="playlist_path",
+            data={**about, "playlist_title": playlist.title,
+                  "videos": [{"index": i, "title": v.title, "minutes": v.minutes}
+                             for i, v in enumerate(videos)]},
+            parse=lambda data: template_from_videos(videos, playlist.title,
+                                                    *parse_ai_grouping(data, videos)),
+            fallback=lambda: rule)
+    else:
+        outcome = await ai_or_fallback(provider, task="path", data=about,
+                                       parse=parse_ai_template, fallback=lambda: None)
+    if outcome.source == "ai":
+        return TemplateChoice(outcome.value, "ai", "ai", None)
+    return TemplateChoice(rule, "rule", rule_label, outcome.fallback_reason)
+
+
+def set_course_prerequisites(course: Course, choice: TemplateChoice) -> None:
+    """FR-1.4 course-level prerequisites: the AI's, the sample template's, or (for a playlist
+    split by rules) whatever the course already had."""
+    if choice.source == "ai":
+        course.prerequisites = choice.template["prerequisites"]
+    elif choice.template is None:
+        course.prerequisites = recommended_prerequisites(subject_key(course.subject,
+                                                                     course.title))
+
+
+async def apply_path(session: AsyncSession, user: User, course: Course,
+                     generated: list[PathModule]) -> tuple[_Counts, set[uuid.UUID]]:
+    """Write a generated path into the course (shared by generate-path and playlist import).
+    Returns the counts and the IDs of lessons that are gone."""
+    old_modules = {m.id: m for m in course.modules}
+    old_lessons = {x.id: x for x in ordered_lessons(course)}
+    counts, reset, specs = _Counts(), set(), {}
+    topics = await course_topics(session, course.id)
+    new_modules = []
+    # no_autoflush: don't let a query save half-built rows while the new path is assembled.
+    with session.no_autoflush:
+        for spec in generated:
+            module = old_modules.get(uuid.UUID(spec.id)) or Module(
+                id=uuid.UUID(spec.id), course_id=course.id, lessons=[])
+            if not spec.kept:
+                module.title, module.locked = spec.title, False
+            lessons = []
+            for lesson_spec in spec.lessons:
+                lesson_id = uuid.UUID(lesson_spec.id)
+                lessons.append(await _apply_lesson(session, course, lesson_spec,
+                                                   old_lessons.get(lesson_id), reset, counts,
+                                                   topics))
+                specs[lesson_id] = lesson_spec
+            module.lessons = lessons
+            new_modules.append(module)
+        course.modules = new_modules      # modules/lessons left out are deleted (orphans)
+    removed = set(old_lessons) - set(specs)
+    await _finish(session, user, course, specs, reset, removed)
+    return counts, removed
+
+
 @router.post("/courses/{course_id}/generate-path", response_model=GeneratePathResponse)
 async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
                                user: GenerationUser, session: SessionDep,
@@ -181,50 +283,12 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
     profile = await _profile(session, user)
     known = body.known_topics if body.known_topics is not None else (
         profile.known_topics if profile else [])
-    # Extended F1: the AI may design the outline. Our schema + rules decide whether it's used.
-    outline = None
-    reason = None
-    if body.use_ai:
-        if provider is None:
-            reason = "ai_not_configured"
-        else:
-            result = await ai_or_fallback(
-                provider, task="path",
-                data={"course_title": course.title, "subject": course.subject,
-                      "description": course.description, "learner_goal":
-                      profile.goal if profile else "", "learner_level": course.level,
-                      "known_topics": known},
-                parse=parse_ai_template, fallback=lambda: None)
-            outline, reason = result.value, result.fallback_reason
-    course.path_template = outline
+    choice = await choose_template(session, user, course, known, provider, body.use_ai)
     generated = generate_path(subject_key(course.subject, course.title), course.level, known,
-                              old_structure(course), template=outline)
-    old_modules = {m.id: m for m in course.modules}
-    old_lessons = {x.id: x for x in existing_lessons}
-    counts, reset, specs = _Counts(), set(), {}
-    topics = await course_topics(session, course.id)
-    new_modules = []
-    # no_autoflush: don't let a query save half-built rows while the new path is assembled.
-    with session.no_autoflush:
-        for spec in generated:
-            module = old_modules.get(uuid.UUID(spec.id)) or Module(
-                id=uuid.UUID(spec.id), course_id=course.id, lessons=[])
-            if not spec.kept:
-                module.title, module.locked = spec.title, False
-            lessons = []
-            for lesson_spec in spec.lessons:
-                lesson_id = uuid.UUID(lesson_spec.id)
-                lessons.append(await _apply_lesson(session, course, lesson_spec,
-                                                   old_lessons.get(lesson_id), reset, counts,
-                                                   topics))
-                specs[lesson_id] = lesson_spec
-            module.lessons = lessons
-            new_modules.append(module)
-        course.modules = new_modules      # modules/lessons left out are deleted (orphans)
-    removed = set(old_lessons) - set(specs)
-    course.prerequisites = (outline["prerequisites"] if outline else
-                            recommended_prerequisites(subject_key(course.subject, course.title)))
-    await _finish(session, user, course, specs, reset, removed)
+                              old_structure(course), template=choice.template)
+    course.path_template = choice.template
+    counts, removed = await apply_path(session, user, course, generated)
+    set_course_prerequisites(course, choice)
     await session.commit()
 
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
@@ -235,8 +299,7 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
                           local_today(user.timezone))
     return GeneratePathResponse(
         course=course_detail(course, access, progress),
-        template="ai" if outline else subject_key(course.subject, course.title),
-        source="ai" if outline else "rule", fallback_reason=reason,
+        template=choice.label, source=choice.source, fallback_reason=choice.reason,
         recommended_prerequisites=course.prerequisites,
         suggested_pace=SuggestedPaceOut(**vars(pace)),
         summary=GenerationSummary(**vars(counts), removed=len(removed)),

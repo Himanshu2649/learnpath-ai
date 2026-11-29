@@ -72,7 +72,7 @@ from app.services.scoring_service import Question, score_quiz
 from app.services.topic_performance import AttemptTopics, TopicStatus, topic_performance
 from app.services.transcript_service import get_transcript
 
-router = APIRouter(prefix="/api", tags=["quizzes"])
+router = APIRouter(prefix="/api")
 CHOICE_TYPES = {QuestionType.MCQ, QuestionType.TRUE_FALSE}
 
 

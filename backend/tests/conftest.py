@@ -173,3 +173,22 @@ def _reset_rate_limits():
     limiter.reset()
     yield
     limiter.reset()
+
+
+@pytest.fixture(autouse=True)
+def playlists(monkeypatch):
+    """No YouTube in tests: `playlists["PL…"] = ("Title", [entries])`, or an Exception to
+    raise. Unknown playlists behave like a missing one."""
+    from app.services import playlist_service
+
+    known: dict = {}
+
+    def fake_fetch(list_id: str, max_videos: int, timeout: float):
+        value = known.get(list_id, Exception("ERROR: The playlist does not exist."))
+        if isinstance(value, Exception):
+            raise value
+        title, entries = value
+        return title, list(entries)[:max_videos]
+
+    monkeypatch.setattr(playlist_service, "fetch_playlist_entries", fake_fetch)
+    return known

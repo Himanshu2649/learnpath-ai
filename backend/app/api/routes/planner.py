@@ -61,7 +61,7 @@ from app.services.planner_service import (
     week_summary,
 )
 
-router = APIRouter(prefix="/api", tags=["planner"])
+router = APIRouter(prefix="/api")
 
 
 def _plan_event(user: User, plan: StudyPlan, title: str) -> ActivityEvent:

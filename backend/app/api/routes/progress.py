@@ -49,7 +49,7 @@ from app.services import progress_service as ps
 from app.services.rules import RULES, format_number, js_round_1
 from app.services.streak_service import DatedEvent, streaks
 
-router = APIRouter(prefix="/api", tags=["progress"])
+router = APIRouter(prefix="/api")
 RECENT_EVENTS = 10
 
 

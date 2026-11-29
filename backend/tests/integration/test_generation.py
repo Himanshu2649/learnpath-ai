@@ -22,8 +22,9 @@ def course_with_path(client):
     async def _make(user, **extra):
         course = (await client.post("/api/courses", headers=user["headers"],
                                     json={**JS, **extra})).json()
-        detail = (await client.post(f"/api/courses/{course['id']}/generate-path", json={},
-                                    headers=user["headers"])).json()["course"]
+        detail = (await client.post(f"/api/courses/{course['id']}/generate-path",
+                                    json={"use_ai": False},   # sample path: these tests are
+                                    headers=user["headers"])).json()["course"]   # about quizzes
         return course["id"], detail
 
     return _make
@@ -284,3 +285,24 @@ async def test_topic_quiz_with_no_bank_questions(client, register, course_with_p
     mixed = (await client.post(f"/api/courses/{course_id}/adaptive-quiz", json={},
                                headers=user["headers"])).json()
     assert "Knitting" not in {q["topic"] for q in mixed["questions"]}
+
+
+async def test_generate_path_uses_ai_automatically_when_configured(client, register, fake_ai):
+    """use_ai omitted = auto: Groq configured → AI outline (rule template on failure)."""
+    user = await register()
+    course = (await client.post("/api/courses", headers=user["headers"], json={
+        "title": "Home cooking", "subject": "Cooking"})).json()
+    fake_ai.responses["path"] = OUTLINE
+    auto = (await client.post(f"/api/courses/{course['id']}/generate-path", json={},
+                              headers=user["headers"])).json()
+    assert (auto["source"], auto["template"]) == ("ai", "ai")
+    fake_ai.responses["path"] = AIError("timeout")
+    fallback = (await client.post(f"/api/courses/{course['id']}/generate-path",
+                                  json={"confirm": True}, headers=user["headers"])).json()
+    assert (fallback["source"], fallback["template"], fallback["fallback_reason"]) == (
+        "rule", "general", "timeout")
+    rules = (await client.post(f"/api/courses/{course['id']}/generate-path",
+                               json={"confirm": True, "use_ai": False},
+                               headers=user["headers"])).json()
+    assert (rules["source"], rules["fallback_reason"]) == ("rule", None)
+    assert len(fake_ai.calls) == 2                       # use_ai=false never calls the AI

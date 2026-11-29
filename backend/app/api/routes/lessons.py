@@ -31,7 +31,7 @@ from app.schemas.course import LessonCreate, LessonOut, LessonUpdate
 from app.services.path_generator import estimate_duration
 from app.services.path_structure import move, prerequisite_violations
 
-router = APIRouter(prefix="/api", tags=["lessons"])
+router = APIRouter(prefix="/api")
 
 
 def _field_error(field: str, message: str, kind: str) -> Unprocessable:

@@ -153,9 +153,14 @@ def generate_path(key: str, level: str, known_topics: Sequence[str] = (),
             modules.append(_keep_module(previous))
             continue
         lessons = []
-        for i, title in enumerate(spec["lessons"]):
+        for i, item in enumerate(spec["lessons"]):
+            # A lesson is a title (sample/AI templates) or a video entry (imported playlists).
+            entry = item if isinstance(item, dict) else None
+            title = entry["title"] if entry else item
             slot = index * 3 + i       # the frontend numbers slots as if modules had 3 lessons
-            if slot < len(resources) and resources[slot]:
+            if entry is not None:
+                video = entry.get("video_url")
+            elif slot < len(resources) and resources[slot]:
                 video = resources[slot]
             elif template["video"]:
                 video = f"{template['video']}&t={slot * SAMPLE_PATHS['seconds_per_lesson_offset']}s"
@@ -175,7 +180,8 @@ def generate_path(key: str, level: str, known_topics: Sequence[str] = (),
                     lessons.append(_keep_lesson(existing))
                     continue
             topics = list(spec["topics"]) or ["Practice"]
-            video_minutes = minutes_cycle[i % len(minutes_cycle)]
+            video_minutes = (entry.get("video_minutes") if entry
+                             else minutes_cycle[i % len(minutes_cycle)])
             estimate = estimate_duration(video_minutes, level)
             lessons.append(PathLesson(
                 id=existing.id if existing else new_id(), kept=False, title=title,

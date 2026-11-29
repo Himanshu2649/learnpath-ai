@@ -16,8 +16,10 @@ class GeneratePathRequest(StrictModel):
                                 "sent, the course level is updated (sets the paceFactor).")
     known_topics: list[TopicName] | None = Field(default=None, max_length=50,
                                                  description="Default: your profile's")
-    use_ai: bool = Field(default=False, description="Let the AI design the outline (modules, "
-                         "topics, lesson titles); falls back to the sample template")
+    use_ai: bool | None = Field(
+        default=None, description="null (default) = use the AI when Groq is configured; true = "
+        "ask for AI (reports ai_not_configured in mock mode); false = rules only. Falls back to "
+        "the sample template / even playlist split on any AI failure")
 
     @field_validator("known_topics")
     @classmethod
@@ -42,7 +44,7 @@ class GenerationSummary(BaseModel):
 
 class GeneratePathResponse(BaseModel):
     course: CourseDetail
-    template: str = Field(description="javascript | design | python | general | ai")
+    template: str = Field(description="javascript | design | python | general | playlist | ai")
     source: str = Field(description='"ai" or "rule"')
     fallback_reason: str | None = Field(description="Why an AI outline wasn't used, e.g. "
                                         "ai_not_configured, timeout, schema_mismatch")

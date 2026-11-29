@@ -1,0 +1,181 @@
+"""YouTube playlist import (PRD §15: "Validate playlist URLs and restrict processing to supported
+sources"). Pure rules + one network function.
+
+Library: yt-dlp in "flat" mode. It reads the playlist page and returns each video's ID, title and
+(usually) duration without downloading anything and without an API key.
+Limits, honestly:
+- It scrapes YouTube's public pages (no official API), so a YouTube change can break it until
+  yt-dlp is updated (`uv lock --upgrade-package yt-dlp`).
+- Only public and unlisted playlists work; private ones need a login we don't have.
+- Durations are sometimes missing; those lessons get the "unknown length" estimate (FR-1.3).
+- YouTube may rate-limit or block a server's IP; the import then fails with a clear error.
+- We read at most PLAYLIST_MAX_VIDEOS videos (default 100).
+The official YouTube Data API v3 would be more stable but needs a separate Google API key.
+"""
+
+import math
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from urllib.parse import parse_qs, urlparse
+
+from app.services.notes_generator import clean_text
+
+_LIST_ID = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
+_VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
+                 "youtu.be"}
+UNAVAILABLE_TITLES = {"[private video]": "private", "[deleted video]": "deleted",
+                      "[unavailable video]": "unavailable"}
+UNAVAILABLE_STATES = {"private": "private", "needs_auth": "private",
+                      "subscriber_only": "members_only", "premium_only": "premium_only"}
+MAX_LESSONS_PER_MODULE = 8   # FR-1.2
+
+
+class InvalidPlaylistUrl(ValueError):
+    pass
+
+
+def playlist_id(url: str) -> str:
+    """A supported YouTube playlist link → its list ID, or InvalidPlaylistUrl.
+
+    Accepts youtube.com/playlist?list=…, watch?v=…&list=… and youtu.be/…?list=…, over https.
+    Rejects other sites and YouTube "Mix" lists (IDs starting with RD), which are generated
+    on the fly and never end.
+    """
+    parsed = urlparse(url.strip())
+    if parsed.scheme != "https" or (parsed.hostname or "").lower() not in YOUTUBE_HOSTS:
+        raise InvalidPlaylistUrl("Only https YouTube playlist links are supported")
+    list_id = parse_qs(parsed.query).get("list", [""])[0]
+    if not _LIST_ID.match(list_id):
+        raise InvalidPlaylistUrl("The link has no valid YouTube playlist ID (list=…)")
+    if list_id.startswith("RD"):
+        raise InvalidPlaylistUrl("YouTube Mix playlists can't be imported")
+    return list_id
+
+
+def canonical_url(list_id: str) -> str:
+    return f"https://www.youtube.com/playlist?list={list_id}"
+
+
+@dataclass(frozen=True)
+class PlaylistVideo:
+    video_id: str
+    title: str
+    url: str
+    minutes: float | None   # None = unknown length
+
+
+@dataclass(frozen=True)
+class SkippedVideo:
+    position: int           # 1-based position in the playlist
+    video_id: str | None
+    title: str
+    reason: str             # private, deleted, unavailable, members_only, upcoming, ...
+
+
+@dataclass(frozen=True)
+class PlaylistContents:
+    title: str
+    videos: list[PlaylistVideo]
+    skipped: list[SkippedVideo]
+
+
+def sort_entries(raw_title: str, entries: Sequence[dict]) -> PlaylistContents:
+    """yt-dlp's flat entries → importable videos + what was skipped and why."""
+    videos, skipped, seen = [], [], set()
+    for position, entry in enumerate(entries, start=1):
+        entry = entry or {}
+        video_id = entry.get("id")
+        title = " ".join(clean_text(str(entry.get("title") or "")).split())[:200]
+        reason = (UNAVAILABLE_TITLES.get(title.casefold())
+                  or UNAVAILABLE_STATES.get(entry.get("availability") or "")
+                  or ("upcoming" if entry.get("live_status") == "is_upcoming" else None)
+                  or ("live" if entry.get("live_status") == "is_live" else None))
+        if reason is None and (not isinstance(video_id, str) or not _VIDEO_ID.match(video_id)):
+            reason = "unavailable"
+        if reason is None and video_id in seen:
+            reason = "duplicate"
+        if reason is not None:
+            skipped.append(SkippedVideo(position, video_id if isinstance(video_id, str) else None,
+                                        title or "(no title)", reason))
+            continue
+        seen.add(video_id)
+        duration = entry.get("duration")
+        minutes = round(duration / 60, 2) if isinstance(duration, int | float) and duration > 0 \
+            else None
+        videos.append(PlaylistVideo(video_id, title or f"Video {position}",
+                                    f"https://www.youtube.com/watch?v={video_id}", minutes))
+    title = " ".join(clean_text(raw_title or "").split())[:200]
+    return PlaylistContents(title or "Imported playlist", videos, skipped)
+
+
+def module_sizes(count: int) -> list[int]:
+    """Split `count` lessons, in order, into as few modules as possible with at most 8 each and
+    sizes as even as possible (17 → 6, 6, 5), so every module has 2–8 lessons (FR-1.2) whenever
+    there are at least 2 videos."""
+    if count <= 0:
+        return []
+    modules = math.ceil(count / MAX_LESSONS_PER_MODULE)
+    base, extra = divmod(count, modules)
+    return [base + 1 if i < extra else base for i in range(modules)]
+
+
+def template_from_videos(videos: Sequence[PlaylistVideo], playlist_title: str,
+                         groups: Sequence[dict] | None = None,
+                         prerequisites: Sequence[str] = ()) -> dict:
+    """A generate_path() template whose lessons are the playlist's videos.
+
+    `groups` (from the AI) are [{"title", "topics", "count"}] in playlist order; without them the
+    videos are split evenly into "Part 1", "Part 2", ... with the playlist title as topic.
+    """
+    if groups is None:
+        sizes = module_sizes(len(videos))
+        topic = playlist_title[:60] or "Practice"
+        groups = [{"title": f"Part {i + 1}" if len(sizes) > 1 else playlist_title[:100],
+                   "topics": [topic], "count": size} for i, size in enumerate(sizes)]
+    modules, start = [], 0
+    for group in groups:
+        chunk = videos[start:start + group["count"]]
+        start += group["count"]
+        modules.append({"title": group["title"], "topics": list(group["topics"]),
+                        "lessons": [{"title": v.title, "video_url": v.url,
+                                     "video_minutes": v.minutes} for v in chunk]})
+    return {"video": None, "modules": modules, "prerequisites": list(prerequisites),
+            "playlist": True}
+
+
+def parse_ai_grouping(data: dict, videos: Sequence[PlaylistVideo]) -> tuple[list[dict], list[str]]:
+    """AI "playlist_path" output → module groups, or ValueError. The AI may only choose module
+    boundaries, titles and topics: every video exactly once, in playlist order."""
+    groups, problems, expected = [], [], 0
+    for index, module in enumerate(data["modules"]):
+        positions = list(module["videos"])
+        if positions != list(range(expected, expected + len(positions))):
+            problems.append(f"module {index + 1} must continue the playlist in order")
+        expected += len(positions)
+        if len(videos) >= 2 and not 2 <= len(positions) <= MAX_LESSONS_PER_MODULE:
+            problems.append(f"module {index + 1} needs 2-8 videos")
+        topics = []
+        for topic in (clean_text(t) for t in module["topics"]):
+            if topic and topic.casefold() not in {t.casefold() for t in topics}:
+                topics.append(topic)
+        groups.append({"title": clean_text(module["title"]) or f"Part {index + 1}",
+                       "topics": topics or ["Practice"], "count": len(positions)})
+    if expected != len(videos):
+        problems.append(f"covers {expected} of {len(videos)} videos")
+    if problems:
+        raise ValueError("; ".join(problems))
+    return groups, [clean_text(p) for p in data["prerequisites"]]
+
+
+def fetch_playlist_entries(list_id: str, max_videos: int, timeout: float) -> tuple[str, list]:
+    """Blocking yt-dlp call (no downloads). Tests replace this function."""
+    import yt_dlp
+
+    options = {"extract_flat": "in_playlist", "skip_download": True, "quiet": True,
+               "no_warnings": True, "playlistend": max_videos, "socket_timeout": timeout,
+               "noplaylist": False}
+    with yt_dlp.YoutubeDL(options) as client:
+        info = client.extract_info(canonical_url(list_id), download=False)
+    return info.get("title") or "", list(info.get("entries") or [])[:max_videos]

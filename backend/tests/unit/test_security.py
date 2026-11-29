@@ -98,3 +98,7 @@ def test_redaction_filter_applies_to_formatted_log_args():
                                ("Bearer secret.jwt.value",), None)
     RedactSecretsFilter().filter(record)
     assert "secret.jwt.value" not in record.getMessage()
+
+
+def test_cors_origins_accept_a_list():
+    assert Settings(cors_origins=["http://a.test"]).cors_origins == ["http://a.test"]

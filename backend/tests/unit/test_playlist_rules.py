@@ -1,0 +1,183 @@
+"""Playlist URL validation, entry sorting, module split, templates and AI grouping rules."""
+
+import pytest
+
+from app.services import playlist_service
+from app.services.path_generator import generate_path
+from app.services.path_structure import prerequisite_violations
+from app.services.playlist_service import (
+    InvalidPlaylistUrl,
+    PlaylistVideo,
+    canonical_url,
+    module_sizes,
+    parse_ai_grouping,
+    playlist_id,
+    sort_entries,
+    template_from_videos,
+)
+
+# The autouse `playlists` fixture swaps the fetcher out; keep the real one for its own test.
+REAL_FETCH = playlist_service.fetch_playlist_entries
+LIST = "PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU"
+
+
+@pytest.mark.parametrize("url", [
+    f"https://www.youtube.com/playlist?list={LIST}",
+    f"https://youtube.com/playlist?list={LIST}&si=abc",
+    f"https://m.youtube.com/playlist?list={LIST}",
+    f"https://www.youtube.com/watch?v=YYXdXT2l-Gg&list={LIST}&index=2",
+    f"https://youtu.be/YYXdXT2l-Gg?list={LIST}",
+    f"  https://music.youtube.com/playlist?list={LIST}  ",
+])
+def test_supported_playlist_urls(url):
+    assert playlist_id(url) == LIST
+    assert canonical_url(LIST) == f"https://www.youtube.com/playlist?list={LIST}"
+
+
+@pytest.mark.parametrize("url, message", [
+    (f"http://www.youtube.com/playlist?list={LIST}", "https"),
+    (f"https://vimeo.com/showcase/1?list={LIST}", "https YouTube"),
+    (f"https://evil.example/playlist?list={LIST}", "https YouTube"),
+    ("https://www.youtube.com/watch?v=YYXdXT2l-Gg", "no valid"),
+    ("https://www.youtube.com/playlist?list=bad id!", "no valid"),
+    ("https://www.youtube.com/playlist?list=RDYYXdXT2l-Gg", "Mix"),
+    ("javascript:alert(1)", "https"),
+])
+def test_unsupported_playlist_urls(url, message):
+    with pytest.raises(InvalidPlaylistUrl, match=message):
+        playlist_id(url)
+
+
+def entry(video_id, title="A video", duration=600, **extra):
+    return {"id": video_id, "title": title, "duration": duration, **extra}
+
+
+def test_sort_entries_keeps_available_and_explains_skips():
+    contents = sort_entries("  My   course ", [
+        entry("aaaaaaaaaaa", "Intro", 615),
+        entry("bbbbbbbbbbb", "[Private video]", None),
+        entry("ccccccccccc", "[Deleted video]", None),
+        entry("ddddddddddd", "Premiere", None, live_status="is_upcoming"),
+        entry("eeeeeeeeeee", "Members", 300, availability="subscriber_only"),
+        entry("aaaaaaaaaaa", "Intro again", 615),          # duplicate
+        entry("not-an-id", "Broken"),
+        None,
+        entry("fffffffffff", "No duration", None),
+        entry("ggggggggggg", "", 60),
+    ])
+    assert contents.title == "My course"
+    assert [(v.video_id, v.minutes) for v in contents.videos] == [
+        ("aaaaaaaaaaa", 10.25), ("fffffffffff", None), ("ggggggggggg", 1.0)]
+    assert contents.videos[2].title == "Video 10"              # untitled → numbered
+    assert contents.videos[0].url == "https://www.youtube.com/watch?v=aaaaaaaaaaa"
+    assert [(s.position, s.reason) for s in contents.skipped] == [
+        (2, "private"), (3, "deleted"), (4, "upcoming"), (5, "members_only"), (6, "duplicate"),
+        (7, "unavailable"), (8, "unavailable")]
+
+
+def test_empty_playlist_title():
+    assert sort_entries("", []).title == "Imported playlist"
+
+
+@pytest.mark.parametrize("count, sizes", [
+    (0, []), (1, [1]), (2, [2]), (8, [8]), (9, [5, 4]), (10, [5, 5]), (17, [6, 6, 5]),
+    (100, [8] * 9 + [7] * 4),
+])
+def test_module_sizes_even_and_within_2_to_8(count, sizes):
+    assert module_sizes(count) == sizes and sum(sizes) == count
+    if count >= 2:
+        assert all(2 <= size <= 8 for size in sizes)          # FR-1.2
+
+
+def videos(n, minutes=10.0):
+    return [PlaylistVideo(f"v{i:010d}", f"Video {i}", f"https://www.youtube.com/watch?v={i}",
+                          minutes) for i in range(n)]
+
+
+def test_template_from_videos_builds_a_path_with_every_rule():
+    template = template_from_videos(videos(10, 12.0), "Python Tutorials")
+    assert [m["title"] for m in template["modules"]] == ["Part 1", "Part 2"]
+    assert template["modules"][0]["topics"] == ["Python Tutorials"]
+    modules = generate_path("general", "beginner", template=template)
+    lessons = [x for m in modules for x in m.lessons]
+    assert [x.title for x in lessons] == [f"Video {i}" for i in range(10)]
+    assert {x.minutes for x in lessons} == {23.0}               # 12 × 1.5 + 5
+    order = [x.id for x in lessons]
+    assert prerequisite_violations(order, {x.id: x.prerequisites for x in lessons}) == []
+
+
+def test_single_module_uses_the_playlist_title_and_unknown_lengths_are_flagged():
+    template = template_from_videos(videos(3, None), "Short course")
+    assert [m["title"] for m in template["modules"]] == ["Short course"]
+    lessons = generate_path("general", "advanced", template=template)[0].lessons
+    assert all(x.duration_unknown and x.minutes == 16.0 for x in lessons)  # 10 × 1.1 + 5
+
+
+def test_regenerating_from_the_template_matches_lessons_by_video():
+    from app.services.path_generator import OldLesson, OldModule
+
+    template = template_from_videos(videos(4), "P")
+    first = generate_path("general", "beginner", template=template)
+    old = [OldModule(m.id, m.title, False, tuple(OldLesson(x.id, x.title, x.video_url, False)
+                                                  for x in m.lessons)) for m in first]
+    again = generate_path("general", "beginner", old_modules=old, template=template)
+    assert [x.id for m in again for x in m.lessons] == [x.id for m in first for x in m.lessons]
+    assert all(x.keep_status for m in again for x in m.lessons)
+
+
+def grouping(*sizes, start=0):
+    modules, index = [], start
+    for i, size in enumerate(sizes):
+        modules.append({"title": f"Module {i}", "topics": ["Loops", "loops"],
+                        "videos": list(range(index, index + size))})
+        index += size
+    return {"modules": modules, "prerequisites": ["Basic typing"]}
+
+
+def test_ai_grouping_accepted():
+    groups, prerequisites = parse_ai_grouping(grouping(3, 4), videos(7))
+    assert [(g["title"], g["count"], g["topics"]) for g in groups] == [
+        ("Module 0", 3, ["Loops"]), ("Module 1", 4, ["Loops"])]
+    assert prerequisites == ["Basic typing"]
+    template = template_from_videos(videos(7), "P", groups, prerequisites)
+    assert [len(m["lessons"]) for m in template["modules"]] == [3, 4]
+
+
+@pytest.mark.parametrize("data, problem", [
+    (grouping(3, 3), "covers 6 of 7"),
+    (grouping(1, 6), "needs 2-8 videos"),
+    (grouping(3, 4, start=1), "continue the playlist in order"),
+    ({"modules": [{"title": "M", "topics": ["T"], "videos": [0, 2, 1, 3, 4, 5, 6]}],
+      "prerequisites": []}, "in order"),
+])
+def test_ai_grouping_rule_violations(data, problem):
+    with pytest.raises(ValueError, match=problem):
+        parse_ai_grouping(data, videos(7))
+
+
+def test_real_fetcher_calls_yt_dlp_in_flat_mode(monkeypatch):
+    """The real fetch_playlist_entries with a fake yt_dlp.YoutubeDL (no network)."""
+    import yt_dlp
+
+    seen = {}
+
+    class FakeYDL:
+        def __init__(self, options):
+            seen["options"] = options
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def extract_info(self, url, download):
+            seen["url"], seen["download"] = url, download
+            return {"title": "T", "entries": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}
+
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
+    title, found = REAL_FETCH(LIST, 2, 10.0)
+    assert (title, found) == ("T", [{"id": "a"}, {"id": "b"}])          # capped at max_videos
+    assert seen["url"] == canonical_url(LIST) and seen["download"] is False
+    assert seen["options"]["extract_flat"] == "in_playlist"
+    assert seen["options"]["playlistend"] == 2 and seen["options"]["skip_download"] is True

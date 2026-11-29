@@ -6,11 +6,12 @@ Swagger UI:   http://localhost:8000/docs     ReDoc: http://localhost:8000/redoc
 
 import logging
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.openapi_meta import TAGS, apply_metadata
 from app.api.routes import (
     auth,
     courses,
@@ -18,9 +19,11 @@ from app.api.routes import (
     notes,
     paths,
     planner,
+    playlists,
     profile,
     progress,
     quizzes,
+    tasks,
 )
 from app.core.config import get_settings
 from app.core.errors import ApiError, error_body
@@ -34,7 +37,10 @@ app = FastAPI(
     title="LearnPath AI API",
     version="0.1.0",
     description="Backend for LearnPath AI (PRD PST_PD_168 v0.3): learning paths (F1), notes (F2), "
-    "progress and streaks (F3), quizzes (F4) and the study planner (F5).",
+    "progress and streaks (F3), quizzes (F4) and the study planner (F5).\n\n"
+    "Authenticate with **Authorize**: paste the `access_token` from `POST /api/auth/login`.\n"
+    "Every error has the shape `{\"error\": {\"code\", \"message\", \"details\"}}`.",
+    openapi_tags=TAGS,
 )
 
 # CORS: only the listed frontend origins may call the API from a browser.
@@ -68,17 +74,17 @@ async def unhandled_error_handler(_: Request, exc: Exception) -> JSONResponse:
                         content=error_body("internal_error", "Something went wrong"))
 
 
-@app.get("/api/health", tags=["meta"])
+meta = APIRouter()
+
+
+@meta.get("/api/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-app.include_router(auth.router)
-app.include_router(profile.router)
-app.include_router(courses.router)
-app.include_router(lessons.router)
-app.include_router(progress.router)
-app.include_router(quizzes.router)
-app.include_router(paths.router)
-app.include_router(planner.router)
-app.include_router(notes.router)
+# Swagger metadata (tag, summary, description, error responses) comes from one table.
+for router in (meta, auth.router, profile.router, courses.router, lessons.router, paths.router,
+               playlists.router, tasks.router, notes.router, progress.router, quizzes.router,
+               planner.router):
+    apply_metadata(router)
+    app.include_router(router)

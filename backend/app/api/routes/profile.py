@@ -13,7 +13,7 @@ from app.core.time import local_today
 from app.models import LearnerProfile, User
 from app.schemas.profile import ProfileOut, ProfileUpdate
 
-router = APIRouter(prefix="/api/me", tags=["profile"])
+router = APIRouter(prefix="/api/me")
 
 
 async def _get_or_create_profile(session, user: User) -> LearnerProfile:

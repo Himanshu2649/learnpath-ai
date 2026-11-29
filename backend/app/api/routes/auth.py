@@ -10,7 +10,7 @@ from app.core.security import DUMMY_HASH, create_access_token, hash_password, ve
 from app.models import LearnerProfile, User
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
+router = APIRouter(prefix="/api/auth")
 
 
 def _token_response(user: User) -> TokenResponse:

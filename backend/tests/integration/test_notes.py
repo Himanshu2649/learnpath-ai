@@ -27,7 +27,8 @@ def js_course(client):
     async def _make(user, **extra):
         course = (await client.post("/api/courses", headers=user["headers"], json={
             "title": "JavaScript Foundations", "subject": "Web development", **extra})).json()
-        detail = (await client.post(f"/api/courses/{course['id']}/generate-path", json={},
+        detail = (await client.post(f"/api/courses/{course['id']}/generate-path",
+                                    json={"use_ai": False},   # the sample JavaScript path
                                     headers=user["headers"])).json()["course"]
         return course["id"], [x for m in detail["modules"] for x in m["lessons"]]
 

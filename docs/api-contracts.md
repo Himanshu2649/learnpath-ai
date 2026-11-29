@@ -11,11 +11,15 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 | 3 | Study sessions, progress summary & activity (F3); quizzes, attempts, topic performance (F4) |
 | 4 | Learning paths (F1 generate/regenerate), study planner (F5); lesson `suggested_skip` |
 | 5 | AI generation (Groq / mock), notes (F2), quiz generation + recommendations (F4), AI path outlines (F1) |
-| 6 | *(added when it's built)* |
+| 6 | Playlist import, background tasks, `use_ai` auto mode, Swagger tags and error responses |
 
 ---
 
 ## Conventions
+
+- **Swagger groups** endpoints by feature tag: Auth, Courses, F1-Paths, F2-Notes, F3-Progress,
+  F4-Quizzes, F5-Planner (plus Meta). Every endpoint shows its summary, description, success
+  model and the error responses it can return, all in the error format below.
 
 - **Base URL:** `http://localhost:8000` in development. All endpoints start with `/api`.
 - **Format:** JSON request and response bodies (`Content-Type: application/json`).
@@ -53,7 +57,7 @@ Every error response, whatever the status code, has the same shape:
 | 401 | `unauthorized` | Missing, malformed, or expired token; wrong login credentials |
 | 403 | `forbidden` | Logged in, but the role or ownership check failed |
 | 404 | `not_found` | The resource doesn't exist *or* belongs to someone else (no existence leak) |
-| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted`, `confirmation_required`, `locked`, `plan_not_possible`, `revision_exists`, `source_lesson_incomplete`, `no_transcript`, `nothing_to_undo` | Duplicate resource, double submission, or a state rule (see each endpoint) |
+| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted`, `confirmation_required`, `locked`, `plan_not_possible`, `revision_exists`, `source_lesson_incomplete`, `no_transcript`, `nothing_to_undo`, `import_in_progress` | Duplicate resource, double submission, or a state rule (see each endpoint) |
 | 422 | `validation_error` | Body or query failed validation; `details` lists each problem |
 | 429 | `rate_limited` | Too many generation requests (`details.retry_after_seconds`) |
 | 500 | `internal_error` | Unexpected server error (details are logged, never returned) |
@@ -656,7 +660,7 @@ Rule-based, from the sample templates in `backend/app/data/sample_paths.json` (p
 | `confirm` | bool | Default `false`. If the course already has lessons → **`409 confirmation_required`** with `details: {lessons, locked_lessons, locked_modules}`; resend with `true` (FR-1.9) |
 | `level` | level \| null | Default: course level. If sent, **updates the course level** and re-estimates every lesson |
 | `known_topics` | string[] \| null | Default: your profile's `known_topics` |
-| `use_ai` | bool | Default `false`. Let the AI design the outline (see **AI path outlines** below) |
+| `use_ai` | bool \| null | Default `null` = **auto**: use the AI when Groq is configured, rules otherwise. `true` = ask for AI (`fallback_reason: "ai_not_configured"` in mock mode). `false` = rules only. See **AI path outlines** and **Playlist import** below |
 
 **Response `200`:** `GeneratePathResponse`
 ```json
@@ -960,7 +964,8 @@ until you have a study plan for the course (FR-4.8).
 
 ## AI path outlines (F1 extended)
 
-`POST /api/courses/{course_id}/generate-path` with `"use_ai": true`: the AI proposes the
+`POST /api/courses/{course_id}/generate-path` with `use_ai` auto (default, Groq configured)
+or `true`: the AI proposes the
 **outline only** (2–6 modules, each with 1–3 topics and 2–8 unique lesson titles, plus up to 5
 course prerequisites), from the course title/subject/description, your goal, level and known
 topics. The outline then goes through the **same generator** as the sample templates, so
@@ -969,5 +974,70 @@ apply unchanged. AI lessons have no videos and `sample: false` (they get AI note
 pre-written samples).
 
 The outline is saved on the course, so `POST /api/modules/{id}/regenerate` and
-`/lessons/{id}/regenerate` keep using it. Generating again without `use_ai` returns to the sample
-template. On any failure: the sample template, `source: "rule"` and a `fallback_reason`.
+`/lessons/{id}/regenerate` keep using it. Generating with `use_ai: false` returns to the
+sample template. On any failure: the sample template, `source: "rule"` and a `fallback_reason`.
+
+**Courses with an imported playlist** never use the sample template: `generate-path` rebuilds the
+path from the playlist's own videos (`template: "playlist"`), grouped by the AI when it's used,
+otherwise split evenly. Lessons keep their IDs because they're matched by video URL.
+
+---
+
+## Playlist import (F1, Phase 6)
+
+**Library:** `yt-dlp` in flat mode reads a public playlist's video IDs, titles and durations
+without downloading anything and without an API key. Limits: it scrapes YouTube's public pages
+(a YouTube change can break it until yt-dlp is updated), private playlists can't be read,
+durations are sometimes missing (→ unknown-length estimate), YouTube can rate-limit the server,
+and at most `PLAYLIST_MAX_VIDEOS` (default 100) videos are read.
+
+### `POST /api/courses/{course_id}/import-playlist`
+**Auth:** course owner. **Rate-limited.**
+
+| Field | Type | Rules |
+|---|---|---|
+| `url` | string | `https` YouTube playlist link: `youtube.com/playlist?list=…`, `watch?v=…&list=…` or `youtu.be/…?list=…` (`www.`, `m.`, `music.` too). Anything else, or a YouTube Mix (`list=RD…`) → `422 invalid_playlist_url` |
+| `confirm` | bool | Required when the course already has lessons (`409 confirmation_required`): the playlist rebuilds the path; locked items and completion matched by video URL are kept |
+
+Only one import per course runs at a time: another one → **`409 import_in_progress`**,
+`details: {"task_id": …}` (enforced by a database unique index, so simultaneous requests can't
+both start). An import still unfinished after `TASK_STALE_MINUTES` (default 30) counts as
+interrupted and no longer blocks.
+
+**Response `202`:**
+```json
+{ "task_id": "…", "playlist_id": "…", "status_url": "/api/tasks/…" }
+```
+
+**What the background job does:**
+1. Reads the playlist. Videos that are **private, deleted, unavailable, members-only, upcoming,
+   live or duplicated** are skipped and reported; everything else is imported.
+2. Builds the path from the videos, in playlist order: with Groq, the AI chooses module
+   boundaries, titles and topics (it must use every video once, in order, 2–8 per module);
+   otherwise (or if the AI result fails validation) the videos are split evenly into modules of
+   at most 8 ("Part 1", "Part 2", …; one module named after the playlist if it fits).
+3. Runs the same generator as `generate-path`: durations from the real video lengths
+   (FR-1.3), prerequisites chained (FR-1.4), skip suggestions from your known topics (FR-1.5),
+   locked items kept, completion kept for videos already in the course (FR-1.9).
+
+### `GET /api/tasks/{task_id}`
+**Auth:** the task's owner only (`404` otherwise). Poll until `state` is `succeeded` or `failed`.
+
+**Response `200`:** `TaskOut`
+```json
+{
+  "id": "…", "kind": "import_playlist", "state": "succeeded",
+  "result": {
+    "playlist_id": "…", "course_id": "…", "title": "Python Tutorials",
+    "imported": 10, "modules": 2, "source": "rule", "fallback_reason": null,
+    "skipped": [{ "position": 10, "video_id": "…", "title": "[Private video]", "reason": "private" }],
+    "summary": { "created": 10, "updated": 0, "kept_locked": 0, "completion_kept": 0, "removed": 0 }
+  },
+  "error": null, "created_at": "…", "finished_at": "…"
+}
+```
+`state`: `queued` → `running` → `succeeded` | `failed`. On failure `error` is a readable message
+and `result.error_code` one of `playlist_unavailable` (doesn't exist or isn't public),
+`no_available_videos`, `timeout`, `fetch_failed`, `import_failed`; nothing is half-imported. A
+task that stopped without finishing (for example, a server restart) is reported as `failed` with
+`error: "Interrupted"`.

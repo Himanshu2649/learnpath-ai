@@ -36,7 +36,7 @@ def _check_can_share(user: User, wants_shared: bool | None) -> None:
         raise Forbidden("Only tutors can share a course with learners")
 
 
-@router.get("/courses", response_model=list[CourseSummary], tags=["courses"])
+@router.get("/courses", response_model=list[CourseSummary])
 async def list_courses(
     user: CurrentUser,
     session: SessionDep,
@@ -68,8 +68,7 @@ async def list_courses(
             for course, modules, lessons in rows]
 
 
-@router.post("/courses", response_model=CourseDetail, status_code=status.HTTP_201_CREATED,
-             tags=["courses"])
+@router.post("/courses", response_model=CourseDetail, status_code=status.HTTP_201_CREATED)
 async def create_course(body: CourseCreate, user: CurrentUser,
                         session: SessionDep) -> CourseDetail:
     _check_can_share(user, body.is_shared)
@@ -80,7 +79,7 @@ async def create_course(body: CourseCreate, user: CurrentUser,
     return course_detail(course, AccessLevel.OWNER, {})
 
 
-@router.get("/courses/{course_id}", response_model=CourseDetail, tags=["courses"])
+@router.get("/courses/{course_id}", response_model=CourseDetail)
 async def get_course_detail(course_id: uuid.UUID, user: CurrentUser,
                             session: SessionDep) -> CourseDetail:
     """Course details with modules and lessons, showing *your* lesson status."""
@@ -89,7 +88,7 @@ async def get_course_detail(course_id: uuid.UUID, user: CurrentUser,
     return course_detail(course, access, progress)
 
 
-@router.patch("/courses/{course_id}", response_model=CourseDetail, tags=["courses"])
+@router.patch("/courses/{course_id}", response_model=CourseDetail)
 async def update_course(course_id: uuid.UUID, body: CourseUpdate, user: CurrentUser,
                         session: SessionDep) -> CourseDetail:
     course, access = await get_course(session, user, course_id, write=True, structure=True)
@@ -110,7 +109,7 @@ async def update_course(course_id: uuid.UUID, body: CourseUpdate, user: CurrentU
     return course_detail(course, access, progress)
 
 
-@router.delete("/courses/{course_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["courses"])
+@router.delete("/courses/{course_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_course(course_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
     """Deletes the course with its modules, lessons, notes, quizzes and plans (ON DELETE
     CASCADE). Study sessions are kept with course_id set to NULL, so study time history
@@ -126,7 +125,7 @@ async def delete_course(course_id: uuid.UUID, user: CurrentUser, session: Sessio
 # ---------- Modules (FR-1.7 edit/reorder/remove, FR-1.8 locks) ----------
 
 @router.post("/courses/{course_id}/modules", response_model=ModuleOut,
-             status_code=status.HTTP_201_CREATED, tags=["modules"])
+             status_code=status.HTTP_201_CREATED)
 async def create_module(course_id: uuid.UUID, body: ModuleCreate, user: CurrentUser,
                         session: SessionDep) -> ModuleOut:
     course, _ = await get_course(session, user, course_id, write=True, structure=True)
@@ -139,7 +138,7 @@ async def create_module(course_id: uuid.UUID, body: ModuleCreate, user: CurrentU
     return module_out(module, {})
 
 
-@router.patch("/modules/{module_id}", response_model=ModuleOut, tags=["modules"])
+@router.patch("/modules/{module_id}", response_model=ModuleOut)
 async def update_module(module_id: uuid.UUID, body: ModuleUpdate, user: CurrentUser,
                         session: SessionDep) -> ModuleOut:
     """Rename, lock/unlock, or reorder a module. Renaming locks it unless `locked` is sent."""
@@ -165,7 +164,7 @@ async def update_module(module_id: uuid.UUID, body: ModuleUpdate, user: CurrentU
     return module_out(module, progress)
 
 
-@router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["modules"])
+@router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_module(module_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Response:
     """Remove a module and its lessons (FR-1.7). Not in the PRD §15 table, but FR-1.7 needs it.
     Links from other lessons to the removed lessons are dropped."""

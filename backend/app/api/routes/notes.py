@@ -49,7 +49,7 @@ from app.services.notes_generator import (
 from app.services.path_generator import subject_key
 from app.services.transcript_service import get_transcript
 
-router = APIRouter(prefix="/api", tags=["notes"])
+router = APIRouter(prefix="/api")
 ProviderDep = Depends(get_ai_provider)
 
 

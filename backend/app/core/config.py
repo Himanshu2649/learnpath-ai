@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     ai_max_output_tokens: int = Field(default=2048, ge=256, le=8192)
     ai_rate_limit_per_minute: int = Field(default=10, ge=1)   # per user, costly operations
 
+    # ---- Playlist import (yt-dlp) and background tasks ----
+    playlist_max_videos: int = Field(default=100, ge=1, le=500)
+    playlist_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    task_stale_minutes: int = Field(default=30, ge=1)   # unfinished after this → interrupted
+
     # ---- Transcripts (youtube-transcript-api) ----
     transcript_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     transcript_max_chars: int = Field(default=12000, ge=1000)   # excerpt sent to the AI
