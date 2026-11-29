@@ -1,0 +1,2899 @@
+{
+  "audio": "/Users/shubhmohta/Downloads/LearnPath-AI-Voiceover.mp3",
+  "sha256": "736b8789ae33f95e1ebe7a0617c03c2c36c5ef5fab470640cd6a11caa8605246",
+  "duration": 180.08,
+  "language": "en",
+  "model": "base.en",
+  "method": "faster-whisper local CPU int8, beam 5, word timestamps",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 29.86,
+      "text": "Hello, everyone, and welcome to LearnPath AI, a personalized learning and study management platform. Today, there are thousands of educational videos available online, but finding the right learning sequence, staying consistent, and tracking progress can still be challenging. That's the problem we're trying to solve with LearnPath AI. Our platform brings everything together in one place, making learning more organized, structured, and personalized. Starting with the dashboard, users can get an overview of their courses.",
+      "words": [
+        {
+          "start": 0.0,
+          "end": 0.18,
+          "word": " Hello,",
+          "probability": 0.910456657409668
+        },
+        {
+          "start": 0.26,
+          "end": 0.52,
+          "word": " everyone,",
+          "probability": 0.9932768940925598
+        },
+        {
+          "start": 0.92,
+          "end": 1.08,
+          "word": " and",
+          "probability": 0.9948315024375916
+        },
+        {
+          "start": 1.08,
+          "end": 1.48,
+          "word": " welcome",
+          "probability": 0.9911426305770874
+        },
+        {
+          "start": 1.48,
+          "end": 1.7,
+          "word": " to",
+          "probability": 0.9988340735435486
+        },
+        {
+          "start": 1.7,
+          "end": 2.22,
+          "word": " LearnPath",
+          "probability": 0.8184908032417297
+        },
+        {
+          "start": 2.22,
+          "end": 2.6,
+          "word": " AI,",
+          "probability": 0.5579158067703247
+        },
+        {
+          "start": 3.18,
+          "end": 3.28,
+          "word": " a",
+          "probability": 0.9941480159759521
+        },
+        {
+          "start": 3.28,
+          "end": 3.6,
+          "word": " personalized",
+          "probability": 0.9920058846473694
+        },
+        {
+          "start": 3.6,
+          "end": 4.24,
+          "word": " learning",
+          "probability": 0.9571052193641663
+        },
+        {
+          "start": 4.24,
+          "end": 4.52,
+          "word": " and",
+          "probability": 0.9879778623580933
+        },
+        {
+          "start": 4.52,
+          "end": 4.8,
+          "word": " study",
+          "probability": 0.9894521236419678
+        },
+        {
+          "start": 4.8,
+          "end": 5.18,
+          "word": " management",
+          "probability": 0.9934919476509094
+        },
+        {
+          "start": 5.18,
+          "end": 5.58,
+          "word": " platform.",
+          "probability": 0.9979134202003479
+        },
+        {
+          "start": 6.22,
+          "end": 6.6,
+          "word": " Today,",
+          "probability": 0.997007429599762
+        },
+        {
+          "start": 6.7,
+          "end": 7.1,
+          "word": " there",
+          "probability": 0.9990266561508179
+        },
+        {
+          "start": 7.1,
+          "end": 7.22,
+          "word": " are",
+          "probability": 0.9993671774864197
+        },
+        {
+          "start": 7.22,
+          "end": 7.68,
+          "word": " thousands",
+          "probability": 0.9896134734153748
+        },
+        {
+          "start": 7.68,
+          "end": 7.98,
+          "word": " of",
+          "probability": 0.9997518658638
+        },
+        {
+          "start": 7.98,
+          "end": 8.2,
+          "word": " educational",
+          "probability": 0.9972053170204163
+        },
+        {
+          "start": 8.2,
+          "end": 8.82,
+          "word": " videos",
+          "probability": 0.9967303276062012
+        },
+        {
+          "start": 8.82,
+          "end": 9.12,
+          "word": " available",
+          "probability": 0.9990031123161316
+        },
+        {
+          "start": 9.12,
+          "end": 9.64,
+          "word": " online,",
+          "probability": 0.9969713687896729
+        },
+        {
+          "start": 10.16,
+          "end": 10.32,
+          "word": " but",
+          "probability": 0.9975084066390991
+        },
+        {
+          "start": 10.32,
+          "end": 10.58,
+          "word": " finding",
+          "probability": 0.9982739686965942
+        },
+        {
+          "start": 10.58,
+          "end": 10.82,
+          "word": " the",
+          "probability": 0.999468982219696
+        },
+        {
+          "start": 10.82,
+          "end": 11.08,
+          "word": " right",
+          "probability": 0.9967517852783203
+        },
+        {
+          "start": 11.08,
+          "end": 11.4,
+          "word": " learning",
+          "probability": 0.9939970970153809
+        },
+        {
+          "start": 11.4,
+          "end": 11.88,
+          "word": " sequence,",
+          "probability": 0.9968010187149048
+        },
+        {
+          "start": 12.14,
+          "end": 12.4,
+          "word": " staying",
+          "probability": 0.9928969740867615
+        },
+        {
+          "start": 12.4,
+          "end": 12.92,
+          "word": " consistent,",
+          "probability": 0.9994741082191467
+        },
+        {
+          "start": 13.32,
+          "end": 13.58,
+          "word": " and",
+          "probability": 0.9991959929466248
+        },
+        {
+          "start": 13.58,
+          "end": 13.88,
+          "word": " tracking",
+          "probability": 0.9990798234939575
+        },
+        {
+          "start": 13.88,
+          "end": 14.44,
+          "word": " progress",
+          "probability": 0.9995936751365662
+        },
+        {
+          "start": 14.44,
+          "end": 14.82,
+          "word": " can",
+          "probability": 0.9564487934112549
+        },
+        {
+          "start": 14.82,
+          "end": 15.12,
+          "word": " still",
+          "probability": 0.9963986873626709
+        },
+        {
+          "start": 15.12,
+          "end": 15.32,
+          "word": " be",
+          "probability": 0.9998601675033569
+        },
+        {
+          "start": 15.32,
+          "end": 15.66,
+          "word": " challenging.",
+          "probability": 0.9996459484100342
+        },
+        {
+          "start": 16.32,
+          "end": 16.64,
+          "word": " That's",
+          "probability": 0.9980128705501556
+        },
+        {
+          "start": 16.64,
+          "end": 16.74,
+          "word": " the",
+          "probability": 0.9993277788162231
+        },
+        {
+          "start": 16.74,
+          "end": 17.06,
+          "word": " problem",
+          "probability": 0.9994561076164246
+        },
+        {
+          "start": 17.06,
+          "end": 17.44,
+          "word": " we're",
+          "probability": 0.9860992431640625
+        },
+        {
+          "start": 17.44,
+          "end": 17.7,
+          "word": " trying",
+          "probability": 0.9988866448402405
+        },
+        {
+          "start": 17.7,
+          "end": 17.84,
+          "word": " to",
+          "probability": 0.9997026324272156
+        },
+        {
+          "start": 17.84,
+          "end": 18.12,
+          "word": " solve",
+          "probability": 0.9997305274009705
+        },
+        {
+          "start": 18.12,
+          "end": 18.34,
+          "word": " with",
+          "probability": 0.9978455305099487
+        },
+        {
+          "start": 18.34,
+          "end": 18.8,
+          "word": " LearnPath",
+          "probability": 0.9924727380275726
+        },
+        {
+          "start": 18.8,
+          "end": 19.22,
+          "word": " AI.",
+          "probability": 0.993601381778717
+        },
+        {
+          "start": 19.74,
+          "end": 19.96,
+          "word": " Our",
+          "probability": 0.9979274272918701
+        },
+        {
+          "start": 19.96,
+          "end": 20.3,
+          "word": " platform",
+          "probability": 0.9970880150794983
+        },
+        {
+          "start": 20.3,
+          "end": 20.7,
+          "word": " brings",
+          "probability": 0.9989249110221863
+        },
+        {
+          "start": 20.7,
+          "end": 21.12,
+          "word": " everything",
+          "probability": 0.9995564818382263
+        },
+        {
+          "start": 21.12,
+          "end": 21.6,
+          "word": " together",
+          "probability": 0.999536395072937
+        },
+        {
+          "start": 21.6,
+          "end": 21.88,
+          "word": " in",
+          "probability": 0.9992440938949585
+        },
+        {
+          "start": 21.88,
+          "end": 22.14,
+          "word": " one",
+          "probability": 0.9984636306762695
+        },
+        {
+          "start": 22.14,
+          "end": 22.54,
+          "word": " place,",
+          "probability": 0.9990454316139221
+        },
+        {
+          "start": 22.9,
+          "end": 23.16,
+          "word": " making",
+          "probability": 0.9990328550338745
+        },
+        {
+          "start": 23.16,
+          "end": 23.36,
+          "word": " learning",
+          "probability": 0.9881888628005981
+        },
+        {
+          "start": 23.36,
+          "end": 23.66,
+          "word": " more",
+          "probability": 0.999639630317688
+        },
+        {
+          "start": 23.66,
+          "end": 24.02,
+          "word": " organized,",
+          "probability": 0.9976376295089722
+        },
+        {
+          "start": 24.6,
+          "end": 24.76,
+          "word": " structured,",
+          "probability": 0.9993343949317932
+        },
+        {
+          "start": 25.32,
+          "end": 25.46,
+          "word": " and",
+          "probability": 0.9991278052330017
+        },
+        {
+          "start": 25.46,
+          "end": 25.76,
+          "word": " personalized.",
+          "probability": 0.998456597328186
+        },
+        {
+          "start": 26.76,
+          "end": 26.96,
+          "word": " Starting",
+          "probability": 0.9906101822853088
+        },
+        {
+          "start": 26.96,
+          "end": 27.2,
+          "word": " with",
+          "probability": 0.9995909333229065
+        },
+        {
+          "start": 27.2,
+          "end": 27.3,
+          "word": " the",
+          "probability": 0.9916696548461914
+        },
+        {
+          "start": 27.3,
+          "end": 27.64,
+          "word": " dashboard,",
+          "probability": 0.6965494155883789
+        },
+        {
+          "start": 28.04,
+          "end": 28.36,
+          "word": " users",
+          "probability": 0.998202919960022
+        },
+        {
+          "start": 28.36,
+          "end": 28.64,
+          "word": " can",
+          "probability": 0.9997627139091492
+        },
+        {
+          "start": 28.64,
+          "end": 28.82,
+          "word": " get",
+          "probability": 0.9996237754821777
+        },
+        {
+          "start": 28.82,
+          "end": 28.9,
+          "word": " an",
+          "probability": 0.9992420673370361
+        },
+        {
+          "start": 28.9,
+          "end": 29.22,
+          "word": " overview",
+          "probability": 0.9985684156417847
+        },
+        {
+          "start": 29.22,
+          "end": 29.56,
+          "word": " of",
+          "probability": 0.9995585083961487
+        },
+        {
+          "start": 29.56,
+          "end": 29.68,
+          "word": " their",
+          "probability": 0.9989018440246582
+        },
+        {
+          "start": 29.68,
+          "end": 29.86,
+          "word": " courses.",
+          "probability": 0.1152096539735794
+        }
+      ]
+    },
+    {
+      "start": 29.86,
+      "end": 59.68,
+      "text": "Track their learning progress, check their study goals, and quickly continue from where they left off. Users can also create their own courses, add learning resources, and organize lessons into structured modules. One of the main features of LearnPath AI is personalized learning path generation. Instead of following the same learning sequence as everyone else, users can select their current knowledge level, define their learning goals, and specify how much time they can dedicate to studying. Based on this information, the platform",
+      "words": [
+        {
+          "start": 29.86,
+          "end": 30.66,
+          "word": " Track",
+          "probability": 0.012238560244441032
+        },
+        {
+          "start": 30.66,
+          "end": 30.88,
+          "word": " their",
+          "probability": 0.9853288531303406
+        },
+        {
+          "start": 30.88,
+          "end": 31.04,
+          "word": " learning",
+          "probability": 0.9909035563468933
+        },
+        {
+          "start": 31.04,
+          "end": 31.4,
+          "word": " progress,",
+          "probability": 0.9981098175048828
+        },
+        {
+          "start": 31.94,
+          "end": 32.2,
+          "word": " check",
+          "probability": 0.994783341884613
+        },
+        {
+          "start": 32.2,
+          "end": 32.38,
+          "word": " their",
+          "probability": 0.9939490556716919
+        },
+        {
+          "start": 32.38,
+          "end": 32.62,
+          "word": " study",
+          "probability": 0.9818029403686523
+        },
+        {
+          "start": 32.62,
+          "end": 32.88,
+          "word": " goals,",
+          "probability": 0.9985104203224182
+        },
+        {
+          "start": 33.22,
+          "end": 33.42,
+          "word": " and",
+          "probability": 0.997896671295166
+        },
+        {
+          "start": 33.42,
+          "end": 33.68,
+          "word": " quickly",
+          "probability": 0.9969780445098877
+        },
+        {
+          "start": 33.68,
+          "end": 34.28,
+          "word": " continue",
+          "probability": 0.9963861703872681
+        },
+        {
+          "start": 34.28,
+          "end": 34.5,
+          "word": " from",
+          "probability": 0.9961536526679993
+        },
+        {
+          "start": 34.5,
+          "end": 34.68,
+          "word": " where",
+          "probability": 0.9990206956863403
+        },
+        {
+          "start": 34.68,
+          "end": 34.8,
+          "word": " they",
+          "probability": 0.9983015060424805
+        },
+        {
+          "start": 34.8,
+          "end": 34.96,
+          "word": " left",
+          "probability": 0.9892282485961914
+        },
+        {
+          "start": 34.96,
+          "end": 35.26,
+          "word": " off.",
+          "probability": 0.9982765913009644
+        },
+        {
+          "start": 35.82,
+          "end": 36.02,
+          "word": " Users",
+          "probability": 0.978894054889679
+        },
+        {
+          "start": 36.02,
+          "end": 36.28,
+          "word": " can",
+          "probability": 0.9983199238777161
+        },
+        {
+          "start": 36.28,
+          "end": 36.52,
+          "word": " also",
+          "probability": 0.9976189732551575
+        },
+        {
+          "start": 36.52,
+          "end": 36.96,
+          "word": " create",
+          "probability": 0.9991286396980286
+        },
+        {
+          "start": 36.96,
+          "end": 37.14,
+          "word": " their",
+          "probability": 0.9989727735519409
+        },
+        {
+          "start": 37.14,
+          "end": 37.34,
+          "word": " own",
+          "probability": 0.9994056224822998
+        },
+        {
+          "start": 37.34,
+          "end": 37.72,
+          "word": " courses,",
+          "probability": 0.9979217648506165
+        },
+        {
+          "start": 38.24,
+          "end": 38.38,
+          "word": " add",
+          "probability": 0.9918278455734253
+        },
+        {
+          "start": 38.38,
+          "end": 38.62,
+          "word": " learning",
+          "probability": 0.9851893782615662
+        },
+        {
+          "start": 38.62,
+          "end": 39.0,
+          "word": " resources,",
+          "probability": 0.9989591836929321
+        },
+        {
+          "start": 39.6,
+          "end": 39.82,
+          "word": " and",
+          "probability": 0.9985723495483398
+        },
+        {
+          "start": 39.82,
+          "end": 40.14,
+          "word": " organize",
+          "probability": 0.9715105891227722
+        },
+        {
+          "start": 40.14,
+          "end": 40.64,
+          "word": " lessons",
+          "probability": 0.9971185922622681
+        },
+        {
+          "start": 40.64,
+          "end": 40.98,
+          "word": " into",
+          "probability": 0.9971764087677002
+        },
+        {
+          "start": 40.98,
+          "end": 41.32,
+          "word": " structured",
+          "probability": 0.98895263671875
+        },
+        {
+          "start": 41.32,
+          "end": 41.66,
+          "word": " modules.",
+          "probability": 0.996391236782074
+        },
+        {
+          "start": 42.54,
+          "end": 42.76,
+          "word": " One",
+          "probability": 0.9960442781448364
+        },
+        {
+          "start": 42.76,
+          "end": 42.88,
+          "word": " of",
+          "probability": 0.9992276430130005
+        },
+        {
+          "start": 42.88,
+          "end": 42.96,
+          "word": " the",
+          "probability": 0.9982751607894897
+        },
+        {
+          "start": 42.96,
+          "end": 43.18,
+          "word": " main",
+          "probability": 0.9990389347076416
+        },
+        {
+          "start": 43.18,
+          "end": 43.64,
+          "word": " features",
+          "probability": 0.9994335770606995
+        },
+        {
+          "start": 43.64,
+          "end": 43.84,
+          "word": " of",
+          "probability": 0.9979324340820312
+        },
+        {
+          "start": 43.84,
+          "end": 44.26,
+          "word": " LearnPath",
+          "probability": 0.8551173210144043
+        },
+        {
+          "start": 44.26,
+          "end": 44.56,
+          "word": " AI",
+          "probability": 0.8294767737388611
+        },
+        {
+          "start": 44.56,
+          "end": 45.06,
+          "word": " is",
+          "probability": 0.9902633428573608
+        },
+        {
+          "start": 45.06,
+          "end": 45.46,
+          "word": " personalized",
+          "probability": 0.986741840839386
+        },
+        {
+          "start": 45.46,
+          "end": 46.06,
+          "word": " learning",
+          "probability": 0.9526334404945374
+        },
+        {
+          "start": 46.06,
+          "end": 46.36,
+          "word": " path",
+          "probability": 0.9734851121902466
+        },
+        {
+          "start": 46.36,
+          "end": 46.72,
+          "word": " generation.",
+          "probability": 0.9955192804336548
+        },
+        {
+          "start": 47.48,
+          "end": 47.78,
+          "word": " Instead",
+          "probability": 0.9988376498222351
+        },
+        {
+          "start": 47.78,
+          "end": 47.94,
+          "word": " of",
+          "probability": 0.999656081199646
+        },
+        {
+          "start": 47.94,
+          "end": 48.26,
+          "word": " following",
+          "probability": 0.999092698097229
+        },
+        {
+          "start": 48.26,
+          "end": 48.48,
+          "word": " the",
+          "probability": 0.9993221759796143
+        },
+        {
+          "start": 48.48,
+          "end": 48.7,
+          "word": " same",
+          "probability": 0.9994207620620728
+        },
+        {
+          "start": 48.7,
+          "end": 49.06,
+          "word": " learning",
+          "probability": 0.9973364472389221
+        },
+        {
+          "start": 49.06,
+          "end": 49.38,
+          "word": " sequence",
+          "probability": 0.35966041684150696
+        },
+        {
+          "start": 49.38,
+          "end": 49.66,
+          "word": " as",
+          "probability": 0.9967221617698669
+        },
+        {
+          "start": 49.66,
+          "end": 49.9,
+          "word": " everyone",
+          "probability": 0.9976831674575806
+        },
+        {
+          "start": 49.9,
+          "end": 50.24,
+          "word": " else,",
+          "probability": 0.9988662004470825
+        },
+        {
+          "start": 50.6,
+          "end": 50.94,
+          "word": " users",
+          "probability": 0.9949931502342224
+        },
+        {
+          "start": 50.94,
+          "end": 51.18,
+          "word": " can",
+          "probability": 0.9996659755706787
+        },
+        {
+          "start": 51.18,
+          "end": 51.5,
+          "word": " select",
+          "probability": 0.9975335597991943
+        },
+        {
+          "start": 51.5,
+          "end": 51.74,
+          "word": " their",
+          "probability": 0.9969509840011597
+        },
+        {
+          "start": 51.74,
+          "end": 52.04,
+          "word": " current",
+          "probability": 0.9992076754570007
+        },
+        {
+          "start": 52.04,
+          "end": 52.28,
+          "word": " knowledge",
+          "probability": 0.9950626492500305
+        },
+        {
+          "start": 52.28,
+          "end": 52.72,
+          "word": " level,",
+          "probability": 0.9986276626586914
+        },
+        {
+          "start": 53.04,
+          "end": 53.28,
+          "word": " define",
+          "probability": 0.9748879671096802
+        },
+        {
+          "start": 53.28,
+          "end": 53.54,
+          "word": " their",
+          "probability": 0.99845290184021
+        },
+        {
+          "start": 53.54,
+          "end": 53.82,
+          "word": " learning",
+          "probability": 0.9971405267715454
+        },
+        {
+          "start": 53.82,
+          "end": 54.08,
+          "word": " goals,",
+          "probability": 0.9986861348152161
+        },
+        {
+          "start": 54.44,
+          "end": 54.7,
+          "word": " and",
+          "probability": 0.9992259740829468
+        },
+        {
+          "start": 54.7,
+          "end": 55.02,
+          "word": " specify",
+          "probability": 0.9949625730514526
+        },
+        {
+          "start": 55.02,
+          "end": 55.56,
+          "word": " how",
+          "probability": 0.9993632435798645
+        },
+        {
+          "start": 55.56,
+          "end": 55.74,
+          "word": " much",
+          "probability": 0.9982467889785767
+        },
+        {
+          "start": 55.74,
+          "end": 56.04,
+          "word": " time",
+          "probability": 0.995444655418396
+        },
+        {
+          "start": 56.04,
+          "end": 56.22,
+          "word": " they",
+          "probability": 0.9982323050498962
+        },
+        {
+          "start": 56.22,
+          "end": 56.34,
+          "word": " can",
+          "probability": 0.9987713694572449
+        },
+        {
+          "start": 56.34,
+          "end": 56.54,
+          "word": " dedicate",
+          "probability": 0.9967271089553833
+        },
+        {
+          "start": 56.54,
+          "end": 56.9,
+          "word": " to",
+          "probability": 0.999249279499054
+        },
+        {
+          "start": 56.9,
+          "end": 57.22,
+          "word": " studying.",
+          "probability": 0.9973485469818115
+        },
+        {
+          "start": 57.78,
+          "end": 57.94,
+          "word": " Based",
+          "probability": 0.9967669248580933
+        },
+        {
+          "start": 57.94,
+          "end": 58.18,
+          "word": " on",
+          "probability": 0.9995251893997192
+        },
+        {
+          "start": 58.18,
+          "end": 58.32,
+          "word": " this",
+          "probability": 0.9982469081878662
+        },
+        {
+          "start": 58.32,
+          "end": 58.9,
+          "word": " information,",
+          "probability": 0.9992806315422058
+        },
+        {
+          "start": 59.22,
+          "end": 59.42,
+          "word": " the",
+          "probability": 0.9991045594215393
+        },
+        {
+          "start": 59.42,
+          "end": 59.68,
+          "word": " platform",
+          "probability": 0.9177519679069519
+        }
+      ]
+    },
+    {
+      "start": 59.68,
+      "end": 89.66,
+      "text": "creates a structured learning pathway using rule-based logic, helping users understand what they should learn next. Moving to the lesson workspace, each lesson includes learning objectives, summaries, important concepts, and revision notes. We've also included a study timer that allows learners to track the time they spend studying. Once a lesson is completed, the progress is updated automatically. Another important feature is the progress dashboard. Here, users can monitor completed lessons, total study time, daily, and",
+      "words": [
+        {
+          "start": 59.68,
+          "end": 60.18,
+          "word": " creates",
+          "probability": 0.00027154601411893964
+        },
+        {
+          "start": 60.18,
+          "end": 60.4,
+          "word": " a",
+          "probability": 0.9802989363670349
+        },
+        {
+          "start": 60.4,
+          "end": 60.7,
+          "word": " structured",
+          "probability": 0.9844308495521545
+        },
+        {
+          "start": 60.7,
+          "end": 61.12,
+          "word": " learning",
+          "probability": 0.9833025336265564
+        },
+        {
+          "start": 61.12,
+          "end": 61.48,
+          "word": " pathway",
+          "probability": 0.9910962581634521
+        },
+        {
+          "start": 61.48,
+          "end": 62.0,
+          "word": " using",
+          "probability": 0.9930838346481323
+        },
+        {
+          "start": 62.0,
+          "end": 62.28,
+          "word": " rule",
+          "probability": 0.9545047879219055
+        },
+        {
+          "start": 62.28,
+          "end": 62.64,
+          "word": "-based",
+          "probability": 0.8896779119968414
+        },
+        {
+          "start": 62.64,
+          "end": 62.96,
+          "word": " logic,",
+          "probability": 0.9966277480125427
+        },
+        {
+          "start": 63.36,
+          "end": 63.7,
+          "word": " helping",
+          "probability": 0.996924102306366
+        },
+        {
+          "start": 63.7,
+          "end": 64.06,
+          "word": " users",
+          "probability": 0.9978494644165039
+        },
+        {
+          "start": 64.06,
+          "end": 64.54,
+          "word": " understand",
+          "probability": 0.9972575306892395
+        },
+        {
+          "start": 64.54,
+          "end": 64.96,
+          "word": " what",
+          "probability": 0.9985020160675049
+        },
+        {
+          "start": 64.96,
+          "end": 65.14,
+          "word": " they",
+          "probability": 0.9977381229400635
+        },
+        {
+          "start": 65.14,
+          "end": 65.28,
+          "word": " should",
+          "probability": 0.9989705085754395
+        },
+        {
+          "start": 65.28,
+          "end": 65.52,
+          "word": " learn",
+          "probability": 0.9960141181945801
+        },
+        {
+          "start": 65.52,
+          "end": 65.84,
+          "word": " next.",
+          "probability": 0.9980459213256836
+        },
+        {
+          "start": 66.56,
+          "end": 66.78,
+          "word": " Moving",
+          "probability": 0.9717767238616943
+        },
+        {
+          "start": 66.78,
+          "end": 66.96,
+          "word": " to",
+          "probability": 0.9961462020874023
+        },
+        {
+          "start": 66.96,
+          "end": 67.06,
+          "word": " the",
+          "probability": 0.9943581223487854
+        },
+        {
+          "start": 67.06,
+          "end": 67.34,
+          "word": " lesson",
+          "probability": 0.9512863755226135
+        },
+        {
+          "start": 67.34,
+          "end": 67.62,
+          "word": " workspace,",
+          "probability": 0.9786688089370728
+        },
+        {
+          "start": 68.36,
+          "end": 68.5,
+          "word": " each",
+          "probability": 0.9968804121017456
+        },
+        {
+          "start": 68.5,
+          "end": 68.78,
+          "word": " lesson",
+          "probability": 0.9991676807403564
+        },
+        {
+          "start": 68.78,
+          "end": 69.14,
+          "word": " includes",
+          "probability": 0.99739670753479
+        },
+        {
+          "start": 69.14,
+          "end": 69.54,
+          "word": " learning",
+          "probability": 0.990538477897644
+        },
+        {
+          "start": 69.54,
+          "end": 69.84,
+          "word": " objectives,",
+          "probability": 0.9987258315086365
+        },
+        {
+          "start": 70.4,
+          "end": 70.94,
+          "word": " summaries,",
+          "probability": 0.9985489249229431
+        },
+        {
+          "start": 71.3,
+          "end": 71.56,
+          "word": " important",
+          "probability": 0.9909020066261292
+        },
+        {
+          "start": 71.56,
+          "end": 72.04,
+          "word": " concepts,",
+          "probability": 0.9984473586082458
+        },
+        {
+          "start": 72.54,
+          "end": 72.64,
+          "word": " and",
+          "probability": 0.9993101358413696
+        },
+        {
+          "start": 72.64,
+          "end": 72.84,
+          "word": " revision",
+          "probability": 0.9961180686950684
+        },
+        {
+          "start": 72.84,
+          "end": 73.3,
+          "word": " notes.",
+          "probability": 0.9985119700431824
+        },
+        {
+          "start": 73.84,
+          "end": 74.06,
+          "word": " We've",
+          "probability": 0.9898276627063751
+        },
+        {
+          "start": 74.06,
+          "end": 74.2,
+          "word": " also",
+          "probability": 0.9986757636070251
+        },
+        {
+          "start": 74.2,
+          "end": 74.7,
+          "word": " included",
+          "probability": 0.998931348323822
+        },
+        {
+          "start": 74.7,
+          "end": 74.88,
+          "word": " a",
+          "probability": 0.9991727471351624
+        },
+        {
+          "start": 74.88,
+          "end": 75.1,
+          "word": " study",
+          "probability": 0.820154070854187
+        },
+        {
+          "start": 75.1,
+          "end": 75.48,
+          "word": " timer",
+          "probability": 0.9474024176597595
+        },
+        {
+          "start": 75.48,
+          "end": 75.74,
+          "word": " that",
+          "probability": 0.9959383010864258
+        },
+        {
+          "start": 75.74,
+          "end": 75.94,
+          "word": " allows",
+          "probability": 0.9990076422691345
+        },
+        {
+          "start": 75.94,
+          "end": 76.3,
+          "word": " learners",
+          "probability": 0.9989258646965027
+        },
+        {
+          "start": 76.3,
+          "end": 76.6,
+          "word": " to",
+          "probability": 0.9993322491645813
+        },
+        {
+          "start": 76.6,
+          "end": 76.82,
+          "word": " track",
+          "probability": 0.9993533492088318
+        },
+        {
+          "start": 76.82,
+          "end": 77.04,
+          "word": " the",
+          "probability": 0.9995381832122803
+        },
+        {
+          "start": 77.04,
+          "end": 77.28,
+          "word": " time",
+          "probability": 0.9995682835578918
+        },
+        {
+          "start": 77.28,
+          "end": 77.42,
+          "word": " they",
+          "probability": 0.9969862103462219
+        },
+        {
+          "start": 77.42,
+          "end": 77.6,
+          "word": " spend",
+          "probability": 0.9892955422401428
+        },
+        {
+          "start": 77.6,
+          "end": 78.08,
+          "word": " studying.",
+          "probability": 0.9995482563972473
+        },
+        {
+          "start": 78.6,
+          "end": 78.82,
+          "word": " Once",
+          "probability": 0.9978781938552856
+        },
+        {
+          "start": 78.82,
+          "end": 78.92,
+          "word": " a",
+          "probability": 0.9490317106246948
+        },
+        {
+          "start": 78.92,
+          "end": 79.12,
+          "word": " lesson",
+          "probability": 0.9991281628608704
+        },
+        {
+          "start": 79.12,
+          "end": 79.3,
+          "word": " is",
+          "probability": 0.9949043989181519
+        },
+        {
+          "start": 79.3,
+          "end": 79.7,
+          "word": " completed,",
+          "probability": 0.9989317059516907
+        },
+        {
+          "start": 80.12,
+          "end": 80.14,
+          "word": " the",
+          "probability": 0.9989206790924072
+        },
+        {
+          "start": 80.14,
+          "end": 80.48,
+          "word": " progress",
+          "probability": 0.9734467267990112
+        },
+        {
+          "start": 80.48,
+          "end": 80.74,
+          "word": " is",
+          "probability": 0.9994866847991943
+        },
+        {
+          "start": 80.74,
+          "end": 81.1,
+          "word": " updated",
+          "probability": 0.9994390606880188
+        },
+        {
+          "start": 81.1,
+          "end": 81.56,
+          "word": " automatically.",
+          "probability": 0.9990149736404419
+        },
+        {
+          "start": 82.4,
+          "end": 82.86,
+          "word": " Another",
+          "probability": 0.9937918782234192
+        },
+        {
+          "start": 82.86,
+          "end": 83.2,
+          "word": " important",
+          "probability": 0.9990429282188416
+        },
+        {
+          "start": 83.2,
+          "end": 83.64,
+          "word": " feature",
+          "probability": 0.9995323419570923
+        },
+        {
+          "start": 83.64,
+          "end": 83.94,
+          "word": " is",
+          "probability": 0.9988968372344971
+        },
+        {
+          "start": 83.94,
+          "end": 84.06,
+          "word": " the",
+          "probability": 0.998925507068634
+        },
+        {
+          "start": 84.06,
+          "end": 84.4,
+          "word": " progress",
+          "probability": 0.7526550889015198
+        },
+        {
+          "start": 84.4,
+          "end": 84.88,
+          "word": " dashboard.",
+          "probability": 0.9968219995498657
+        },
+        {
+          "start": 85.48,
+          "end": 85.8,
+          "word": " Here,",
+          "probability": 0.9985055923461914
+        },
+        {
+          "start": 86.02,
+          "end": 86.26,
+          "word": " users",
+          "probability": 0.9909359812736511
+        },
+        {
+          "start": 86.26,
+          "end": 86.5,
+          "word": " can",
+          "probability": 0.9997968077659607
+        },
+        {
+          "start": 86.5,
+          "end": 86.84,
+          "word": " monitor",
+          "probability": 0.9997819066047668
+        },
+        {
+          "start": 86.84,
+          "end": 87.24,
+          "word": " completed",
+          "probability": 0.9946826100349426
+        },
+        {
+          "start": 87.24,
+          "end": 87.68,
+          "word": " lessons,",
+          "probability": 0.9979425072669983
+        },
+        {
+          "start": 88.22,
+          "end": 88.34,
+          "word": " total",
+          "probability": 0.9927884936332703
+        },
+        {
+          "start": 88.34,
+          "end": 88.66,
+          "word": " study",
+          "probability": 0.9953752756118774
+        },
+        {
+          "start": 88.66,
+          "end": 89.06,
+          "word": " time,",
+          "probability": 0.987782895565033
+        },
+        {
+          "start": 89.52,
+          "end": 89.58,
+          "word": " daily,",
+          "probability": 0.9550806283950806
+        },
+        {
+          "start": 89.66,
+          "end": 89.66,
+          "word": " and",
+          "probability": 0.667005717754364
+        }
+      ]
+    },
+    {
+      "start": 89.66,
+      "end": 119.58,
+      "text": "weekly learning goals, weekly activity, and learning streaks. This helps students stay consistent and understand how they're progressing over time. Next, we have the quiz section. Learners can attempt practice questions, submit their answers, and instantly view their scores along with explanations. The platform also analyzes performance across different topics and identifies areas where the learner may need more practice. Based on these results, it can recommend topics and lessons for revision. We've also developed a personalized study",
+      "words": [
+        {
+          "start": 89.66,
+          "end": 89.8,
+          "word": " weekly",
+          "probability": 0.002644956111907959
+        },
+        {
+          "start": 89.8,
+          "end": 89.94,
+          "word": " learning",
+          "probability": 0.14128808677196503
+        },
+        {
+          "start": 89.94,
+          "end": 90.26,
+          "word": " goals,",
+          "probability": 0.9950106143951416
+        },
+        {
+          "start": 90.64,
+          "end": 90.8,
+          "word": " weekly",
+          "probability": 0.9957394599914551
+        },
+        {
+          "start": 90.8,
+          "end": 91.34,
+          "word": " activity,",
+          "probability": 0.9892004728317261
+        },
+        {
+          "start": 91.74,
+          "end": 92.0,
+          "word": " and",
+          "probability": 0.9984616041183472
+        },
+        {
+          "start": 92.0,
+          "end": 92.3,
+          "word": " learning",
+          "probability": 0.9918683767318726
+        },
+        {
+          "start": 92.3,
+          "end": 92.62,
+          "word": " streaks.",
+          "probability": 0.9673856496810913
+        },
+        {
+          "start": 93.24,
+          "end": 93.44,
+          "word": " This",
+          "probability": 0.9958294034004211
+        },
+        {
+          "start": 93.44,
+          "end": 93.62,
+          "word": " helps",
+          "probability": 0.9956076741218567
+        },
+        {
+          "start": 93.62,
+          "end": 93.96,
+          "word": " students",
+          "probability": 0.9917757511138916
+        },
+        {
+          "start": 93.96,
+          "end": 94.28,
+          "word": " stay",
+          "probability": 0.9986088871955872
+        },
+        {
+          "start": 94.28,
+          "end": 94.78,
+          "word": " consistent",
+          "probability": 0.9986685514450073
+        },
+        {
+          "start": 94.78,
+          "end": 95.14,
+          "word": " and",
+          "probability": 0.9702603220939636
+        },
+        {
+          "start": 95.14,
+          "end": 95.42,
+          "word": " understand",
+          "probability": 0.9968665242195129
+        },
+        {
+          "start": 95.42,
+          "end": 95.92,
+          "word": " how",
+          "probability": 0.9978641867637634
+        },
+        {
+          "start": 95.92,
+          "end": 96.12,
+          "word": " they're",
+          "probability": 0.9735940396785736
+        },
+        {
+          "start": 96.12,
+          "end": 96.38,
+          "word": " progressing",
+          "probability": 0.9997337460517883
+        },
+        {
+          "start": 96.38,
+          "end": 96.78,
+          "word": " over",
+          "probability": 0.9913572072982788
+        },
+        {
+          "start": 96.78,
+          "end": 97.1,
+          "word": " time.",
+          "probability": 0.9997772574424744
+        },
+        {
+          "start": 97.76,
+          "end": 98.02,
+          "word": " Next,",
+          "probability": 0.9860327839851379
+        },
+        {
+          "start": 98.14,
+          "end": 98.42,
+          "word": " we",
+          "probability": 0.9986022114753723
+        },
+        {
+          "start": 98.42,
+          "end": 98.58,
+          "word": " have",
+          "probability": 0.9991002082824707
+        },
+        {
+          "start": 98.58,
+          "end": 98.74,
+          "word": " the",
+          "probability": 0.9861454963684082
+        },
+        {
+          "start": 98.74,
+          "end": 98.9,
+          "word": " quiz",
+          "probability": 0.8517014980316162
+        },
+        {
+          "start": 98.9,
+          "end": 99.32,
+          "word": " section.",
+          "probability": 0.9972686767578125
+        },
+        {
+          "start": 99.9,
+          "end": 100.22,
+          "word": " Learners",
+          "probability": 0.958395928144455
+        },
+        {
+          "start": 100.22,
+          "end": 100.38,
+          "word": " can",
+          "probability": 0.9976443648338318
+        },
+        {
+          "start": 100.38,
+          "end": 100.56,
+          "word": " attempt",
+          "probability": 0.9992444515228271
+        },
+        {
+          "start": 100.56,
+          "end": 100.96,
+          "word": " practice",
+          "probability": 0.9602413773536682
+        },
+        {
+          "start": 100.96,
+          "end": 101.62,
+          "word": " questions,",
+          "probability": 0.9989452958106995
+        },
+        {
+          "start": 101.98,
+          "end": 102.16,
+          "word": " submit",
+          "probability": 0.9989948868751526
+        },
+        {
+          "start": 102.16,
+          "end": 102.42,
+          "word": " their",
+          "probability": 0.9992703795433044
+        },
+        {
+          "start": 102.42,
+          "end": 102.72,
+          "word": " answers,",
+          "probability": 0.9991471767425537
+        },
+        {
+          "start": 103.28,
+          "end": 103.3,
+          "word": " and",
+          "probability": 0.9990589022636414
+        },
+        {
+          "start": 103.3,
+          "end": 103.74,
+          "word": " instantly",
+          "probability": 0.9984511137008667
+        },
+        {
+          "start": 103.74,
+          "end": 104.08,
+          "word": " view",
+          "probability": 0.9996065497398376
+        },
+        {
+          "start": 104.08,
+          "end": 104.24,
+          "word": " their",
+          "probability": 0.9973576664924622
+        },
+        {
+          "start": 104.24,
+          "end": 104.56,
+          "word": " scores",
+          "probability": 0.9951280355453491
+        },
+        {
+          "start": 104.56,
+          "end": 104.98,
+          "word": " along",
+          "probability": 0.9550814032554626
+        },
+        {
+          "start": 104.98,
+          "end": 105.22,
+          "word": " with",
+          "probability": 0.9993346333503723
+        },
+        {
+          "start": 105.22,
+          "end": 105.44,
+          "word": " explanations.",
+          "probability": 0.9982296824455261
+        },
+        {
+          "start": 106.42,
+          "end": 106.52,
+          "word": " The",
+          "probability": 0.9972162246704102
+        },
+        {
+          "start": 106.52,
+          "end": 106.76,
+          "word": " platform",
+          "probability": 0.9832683205604553
+        },
+        {
+          "start": 106.76,
+          "end": 107.3,
+          "word": " also",
+          "probability": 0.99915611743927
+        },
+        {
+          "start": 107.3,
+          "end": 107.86,
+          "word": " analyzes",
+          "probability": 0.9662725329399109
+        },
+        {
+          "start": 107.86,
+          "end": 108.08,
+          "word": " performance",
+          "probability": 0.9965434670448303
+        },
+        {
+          "start": 108.08,
+          "end": 108.7,
+          "word": " across",
+          "probability": 0.9992926120758057
+        },
+        {
+          "start": 108.7,
+          "end": 109.04,
+          "word": " different",
+          "probability": 0.9996249675750732
+        },
+        {
+          "start": 109.04,
+          "end": 109.56,
+          "word": " topics",
+          "probability": 0.9995404481887817
+        },
+        {
+          "start": 109.56,
+          "end": 110.1,
+          "word": " and",
+          "probability": 0.8885737657546997
+        },
+        {
+          "start": 110.1,
+          "end": 110.42,
+          "word": " identifies",
+          "probability": 0.995590329170227
+        },
+        {
+          "start": 110.42,
+          "end": 111.0,
+          "word": " areas",
+          "probability": 0.998562753200531
+        },
+        {
+          "start": 111.0,
+          "end": 111.32,
+          "word": " where",
+          "probability": 0.9961526989936829
+        },
+        {
+          "start": 111.32,
+          "end": 111.44,
+          "word": " the",
+          "probability": 0.9988300204277039
+        },
+        {
+          "start": 111.44,
+          "end": 111.76,
+          "word": " learner",
+          "probability": 0.9976775646209717
+        },
+        {
+          "start": 111.76,
+          "end": 111.98,
+          "word": " may",
+          "probability": 0.9990959167480469
+        },
+        {
+          "start": 111.98,
+          "end": 112.2,
+          "word": " need",
+          "probability": 0.9993732571601868
+        },
+        {
+          "start": 112.2,
+          "end": 112.38,
+          "word": " more",
+          "probability": 0.99955815076828
+        },
+        {
+          "start": 112.38,
+          "end": 112.76,
+          "word": " practice.",
+          "probability": 0.9969192743301392
+        },
+        {
+          "start": 113.4,
+          "end": 113.54,
+          "word": " Based",
+          "probability": 0.9972718358039856
+        },
+        {
+          "start": 113.54,
+          "end": 113.8,
+          "word": " on",
+          "probability": 0.9997113347053528
+        },
+        {
+          "start": 113.8,
+          "end": 113.92,
+          "word": " these",
+          "probability": 0.9970274567604065
+        },
+        {
+          "start": 113.92,
+          "end": 114.28,
+          "word": " results,",
+          "probability": 0.9997801184654236
+        },
+        {
+          "start": 114.64,
+          "end": 114.74,
+          "word": " it",
+          "probability": 0.9957985281944275
+        },
+        {
+          "start": 114.74,
+          "end": 114.86,
+          "word": " can",
+          "probability": 0.9995231628417969
+        },
+        {
+          "start": 114.86,
+          "end": 115.22,
+          "word": " recommend",
+          "probability": 0.9975031018257141
+        },
+        {
+          "start": 115.22,
+          "end": 115.62,
+          "word": " topics",
+          "probability": 0.9963114857673645
+        },
+        {
+          "start": 115.62,
+          "end": 115.94,
+          "word": " and",
+          "probability": 0.9972131848335266
+        },
+        {
+          "start": 115.94,
+          "end": 116.16,
+          "word": " lessons",
+          "probability": 0.9973042011260986
+        },
+        {
+          "start": 116.16,
+          "end": 116.48,
+          "word": " for",
+          "probability": 0.9989964365959167
+        },
+        {
+          "start": 116.48,
+          "end": 116.68,
+          "word": " revision.",
+          "probability": 0.9955751895904541
+        },
+        {
+          "start": 117.44,
+          "end": 117.72,
+          "word": " We've",
+          "probability": 0.9953440129756927
+        },
+        {
+          "start": 117.72,
+          "end": 117.92,
+          "word": " also",
+          "probability": 0.9968442916870117
+        },
+        {
+          "start": 117.92,
+          "end": 118.32,
+          "word": " developed",
+          "probability": 0.9994930028915405
+        },
+        {
+          "start": 118.32,
+          "end": 118.6,
+          "word": " a",
+          "probability": 0.9993966817855835
+        },
+        {
+          "start": 118.6,
+          "end": 118.96,
+          "word": " personalized",
+          "probability": 0.9866074323654175
+        },
+        {
+          "start": 118.96,
+          "end": 119.58,
+          "word": " study",
+          "probability": 0.9761086106300354
+        }
+      ]
+    },
+    {
+      "start": 119.58,
+      "end": 124.44,
+      "text": "planner. Users can set their available study hours and target deadlines, and the application",
+      "words": [
+        {
+          "start": 119.58,
+          "end": 119.96,
+          "word": " planner.",
+          "probability": 0.3373839855194092
+        },
+        {
+          "start": 120.4,
+          "end": 120.62,
+          "word": " Users",
+          "probability": 0.9832180738449097
+        },
+        {
+          "start": 120.62,
+          "end": 120.86,
+          "word": " can",
+          "probability": 0.9980143308639526
+        },
+        {
+          "start": 120.86,
+          "end": 121.1,
+          "word": " set",
+          "probability": 0.9979820251464844
+        },
+        {
+          "start": 121.1,
+          "end": 121.28,
+          "word": " their",
+          "probability": 0.9880528450012207
+        },
+        {
+          "start": 121.28,
+          "end": 121.58,
+          "word": " available",
+          "probability": 0.9873300790786743
+        },
+        {
+          "start": 121.58,
+          "end": 121.92,
+          "word": " study",
+          "probability": 0.921850860118866
+        },
+        {
+          "start": 121.92,
+          "end": 122.3,
+          "word": " hours",
+          "probability": 0.998065173625946
+        },
+        {
+          "start": 122.3,
+          "end": 122.54,
+          "word": " and",
+          "probability": 0.9900832176208496
+        },
+        {
+          "start": 122.54,
+          "end": 122.82,
+          "word": " target",
+          "probability": 0.9927619099617004
+        },
+        {
+          "start": 122.82,
+          "end": 123.22,
+          "word": " deadlines,",
+          "probability": 0.9966365098953247
+        },
+        {
+          "start": 123.78,
+          "end": 123.9,
+          "word": " and",
+          "probability": 0.9976294636726379
+        },
+        {
+          "start": 123.9,
+          "end": 123.98,
+          "word": " the",
+          "probability": 0.9975996613502502
+        },
+        {
+          "start": 123.98,
+          "end": 124.44,
+          "word": " application",
+          "probability": 0.9984343647956848
+        }
+      ]
+    },
+    {
+      "start": 124.44,
+      "end": 130.56,
+      "text": "organizes lessons into a practical study schedule. If a task is missed or the learner's availability changes,",
+      "words": [
+        {
+          "start": 124.44,
+          "end": 125.2,
+          "word": " organizes",
+          "probability": 0.9793330132961273
+        },
+        {
+          "start": 125.2,
+          "end": 125.46,
+          "word": " lessons",
+          "probability": 0.9956448078155518
+        },
+        {
+          "start": 125.46,
+          "end": 125.94,
+          "word": " into",
+          "probability": 0.989966630935669
+        },
+        {
+          "start": 125.94,
+          "end": 126.04,
+          "word": " a",
+          "probability": 0.9970190525054932
+        },
+        {
+          "start": 126.04,
+          "end": 126.28,
+          "word": " practical",
+          "probability": 0.983333170413971
+        },
+        {
+          "start": 126.28,
+          "end": 126.8,
+          "word": " study",
+          "probability": 0.9959463477134705
+        },
+        {
+          "start": 126.8,
+          "end": 127.24,
+          "word": " schedule.",
+          "probability": 0.9993267059326172
+        },
+        {
+          "start": 127.78,
+          "end": 127.88,
+          "word": " If",
+          "probability": 0.9876796007156372
+        },
+        {
+          "start": 127.88,
+          "end": 127.94,
+          "word": " a",
+          "probability": 0.9721981883049011
+        },
+        {
+          "start": 127.94,
+          "end": 128.14,
+          "word": " task",
+          "probability": 0.9769971370697021
+        },
+        {
+          "start": 128.14,
+          "end": 128.42,
+          "word": " is",
+          "probability": 0.9982523322105408
+        },
+        {
+          "start": 128.42,
+          "end": 128.66,
+          "word": " missed",
+          "probability": 0.9923723936080933
+        },
+        {
+          "start": 128.66,
+          "end": 129.1,
+          "word": " or",
+          "probability": 0.7699007987976074
+        },
+        {
+          "start": 129.1,
+          "end": 129.32,
+          "word": " the",
+          "probability": 0.9932677745819092
+        },
+        {
+          "start": 129.32,
+          "end": 129.68,
+          "word": " learner's",
+          "probability": 0.9344950318336487
+        },
+        {
+          "start": 129.68,
+          "end": 129.9,
+          "word": " availability",
+          "probability": 0.9939953684806824
+        },
+        {
+          "start": 129.9,
+          "end": 130.56,
+          "word": " changes,",
+          "probability": 0.9990193843841553
+        }
+      ]
+    },
+    {
+      "start": 131.02,
+      "end": 135.34,
+      "text": "the schedule can be adjusted without losing completed progress. For the current version,",
+      "words": [
+        {
+          "start": 131.02,
+          "end": 131.16,
+          "word": " the",
+          "probability": 0.9978445768356323
+        },
+        {
+          "start": 131.16,
+          "end": 131.44,
+          "word": " schedule",
+          "probability": 0.9952580332756042
+        },
+        {
+          "start": 131.44,
+          "end": 131.66,
+          "word": " can",
+          "probability": 0.9987363219261169
+        },
+        {
+          "start": 131.66,
+          "end": 131.8,
+          "word": " be",
+          "probability": 0.9996179342269897
+        },
+        {
+          "start": 131.8,
+          "end": 132.12,
+          "word": " adjusted",
+          "probability": 0.9995864033699036
+        },
+        {
+          "start": 132.12,
+          "end": 132.44,
+          "word": " without",
+          "probability": 0.9981667995452881
+        },
+        {
+          "start": 132.44,
+          "end": 133.04,
+          "word": " losing",
+          "probability": 0.9988582134246826
+        },
+        {
+          "start": 133.04,
+          "end": 133.4,
+          "word": " completed",
+          "probability": 0.976945161819458
+        },
+        {
+          "start": 133.4,
+          "end": 133.88,
+          "word": " progress.",
+          "probability": 0.9997358918190002
+        },
+        {
+          "start": 134.52,
+          "end": 134.7,
+          "word": " For",
+          "probability": 0.9916114211082458
+        },
+        {
+          "start": 134.7,
+          "end": 134.8,
+          "word": " the",
+          "probability": 0.9986268281936646
+        },
+        {
+          "start": 134.8,
+          "end": 135.04,
+          "word": " current",
+          "probability": 0.9981508851051331
+        },
+        {
+          "start": 135.04,
+          "end": 135.34,
+          "word": " version,",
+          "probability": 0.9984275102615356
+        }
+      ]
+    },
+    {
+      "start": 135.82,
+      "end": 140.8,
+      "text": "our focus has been on developing a functional, responsive front end with an intuitive user experience.",
+      "words": [
+        {
+          "start": 135.82,
+          "end": 135.92,
+          "word": " our",
+          "probability": 0.9908190369606018
+        },
+        {
+          "start": 135.92,
+          "end": 136.22,
+          "word": " focus",
+          "probability": 0.9977013468742371
+        },
+        {
+          "start": 136.22,
+          "end": 136.44,
+          "word": " has",
+          "probability": 0.998907208442688
+        },
+        {
+          "start": 136.44,
+          "end": 136.62,
+          "word": " been",
+          "probability": 0.9995114803314209
+        },
+        {
+          "start": 136.62,
+          "end": 136.72,
+          "word": " on",
+          "probability": 0.9989990592002869
+        },
+        {
+          "start": 136.72,
+          "end": 137.08,
+          "word": " developing",
+          "probability": 0.9992252588272095
+        },
+        {
+          "start": 137.08,
+          "end": 137.36,
+          "word": " a",
+          "probability": 0.9988023042678833
+        },
+        {
+          "start": 137.36,
+          "end": 137.76,
+          "word": " functional,",
+          "probability": 0.9905033111572266
+        },
+        {
+          "start": 137.76,
+          "end": 138.58,
+          "word": " responsive",
+          "probability": 0.9983258843421936
+        },
+        {
+          "start": 138.58,
+          "end": 139.02,
+          "word": " front",
+          "probability": 0.9908453822135925
+        },
+        {
+          "start": 139.02,
+          "end": 139.22,
+          "word": " end",
+          "probability": 0.42701977491378784
+        },
+        {
+          "start": 139.22,
+          "end": 139.48,
+          "word": " with",
+          "probability": 0.9916886687278748
+        },
+        {
+          "start": 139.48,
+          "end": 139.6,
+          "word": " an",
+          "probability": 0.9954337477684021
+        },
+        {
+          "start": 139.6,
+          "end": 139.92,
+          "word": " intuitive",
+          "probability": 0.9966013431549072
+        },
+        {
+          "start": 139.92,
+          "end": 140.34,
+          "word": " user",
+          "probability": 0.9948294758796692
+        },
+        {
+          "start": 140.34,
+          "end": 140.8,
+          "word": " experience.",
+          "probability": 0.9995367527008057
+        }
+      ]
+    },
+    {
+      "start": 141.48,
+      "end": 147.42,
+      "text": "We've used sample educational content, rule-based personalization, and local browser storage to",
+      "words": [
+        {
+          "start": 141.48,
+          "end": 141.92,
+          "word": " We've",
+          "probability": 0.9877557754516602
+        },
+        {
+          "start": 141.92,
+          "end": 142.08,
+          "word": " used",
+          "probability": 0.9974005222320557
+        },
+        {
+          "start": 142.08,
+          "end": 142.48,
+          "word": " sample",
+          "probability": 0.9853319525718689
+        },
+        {
+          "start": 142.48,
+          "end": 142.88,
+          "word": " educational",
+          "probability": 0.9915642738342285
+        },
+        {
+          "start": 142.88,
+          "end": 143.64,
+          "word": " content,",
+          "probability": 0.999276340007782
+        },
+        {
+          "start": 144.04,
+          "end": 144.2,
+          "word": " rule",
+          "probability": 0.9810518026351929
+        },
+        {
+          "start": 144.2,
+          "end": 144.52,
+          "word": "-based",
+          "probability": 0.9172773957252502
+        },
+        {
+          "start": 144.52,
+          "end": 145.28,
+          "word": " personalization,",
+          "probability": 0.9938659369945526
+        },
+        {
+          "start": 145.78,
+          "end": 146.02,
+          "word": " and",
+          "probability": 0.9990730285644531
+        },
+        {
+          "start": 146.02,
+          "end": 146.28,
+          "word": " local",
+          "probability": 0.9965303540229797
+        },
+        {
+          "start": 146.28,
+          "end": 146.56,
+          "word": " browser",
+          "probability": 0.9962052702903748
+        },
+        {
+          "start": 146.56,
+          "end": 147.04,
+          "word": " storage",
+          "probability": 0.9983388185501099
+        },
+        {
+          "start": 147.04,
+          "end": 147.42,
+          "word": " to",
+          "probability": 0.9884932637214661
+        }
+      ]
+    },
+    {
+      "start": 147.42,
+      "end": 153.16,
+      "text": "demonstrate the core features without requiring a backend. In the future, LearnPath AI can be",
+      "words": [
+        {
+          "start": 147.42,
+          "end": 147.84,
+          "word": " demonstrate",
+          "probability": 0.15278995037078857
+        },
+        {
+          "start": 147.84,
+          "end": 148.08,
+          "word": " the",
+          "probability": 0.9984872341156006
+        },
+        {
+          "start": 148.08,
+          "end": 148.3,
+          "word": " core",
+          "probability": 0.998602569103241
+        },
+        {
+          "start": 148.3,
+          "end": 148.76,
+          "word": " features",
+          "probability": 0.9994926452636719
+        },
+        {
+          "start": 148.76,
+          "end": 149.08,
+          "word": " without",
+          "probability": 0.9881550073623657
+        },
+        {
+          "start": 149.08,
+          "end": 149.8,
+          "word": " requiring",
+          "probability": 0.9979405999183655
+        },
+        {
+          "start": 149.8,
+          "end": 149.96,
+          "word": " a",
+          "probability": 0.99787437915802
+        },
+        {
+          "start": 149.96,
+          "end": 150.16,
+          "word": " backend.",
+          "probability": 0.5377664566040039
+        },
+        {
+          "start": 150.88,
+          "end": 151.18,
+          "word": " In",
+          "probability": 0.9975918531417847
+        },
+        {
+          "start": 151.18,
+          "end": 151.24,
+          "word": " the",
+          "probability": 0.9988675117492676
+        },
+        {
+          "start": 151.24,
+          "end": 151.54,
+          "word": " future,",
+          "probability": 0.9995632767677307
+        },
+        {
+          "start": 152.0,
+          "end": 152.44,
+          "word": " LearnPath",
+          "probability": 0.918144941329956
+        },
+        {
+          "start": 152.44,
+          "end": 152.72,
+          "word": " AI",
+          "probability": 0.7172039747238159
+        },
+        {
+          "start": 152.72,
+          "end": 153.06,
+          "word": " can",
+          "probability": 0.9976851940155029
+        },
+        {
+          "start": 153.06,
+          "end": 153.16,
+          "word": " be",
+          "probability": 0.9997981190681458
+        }
+      ]
+    },
+    {
+      "start": 153.16,
+      "end": 158.92,
+      "text": "extended with real AI-powered content generation, video transcript processing, user authentication,",
+      "words": [
+        {
+          "start": 153.16,
+          "end": 153.52,
+          "word": " extended",
+          "probability": 0.9978224039077759
+        },
+        {
+          "start": 153.52,
+          "end": 153.78,
+          "word": " with",
+          "probability": 0.9990779161453247
+        },
+        {
+          "start": 153.78,
+          "end": 154.14,
+          "word": " real",
+          "probability": 0.9862744212150574
+        },
+        {
+          "start": 154.14,
+          "end": 154.56,
+          "word": " AI",
+          "probability": 0.970131516456604
+        },
+        {
+          "start": 154.56,
+          "end": 155.02,
+          "word": "-powered",
+          "probability": 0.853196918964386
+        },
+        {
+          "start": 155.02,
+          "end": 155.28,
+          "word": " content",
+          "probability": 0.9919038414955139
+        },
+        {
+          "start": 155.28,
+          "end": 155.78,
+          "word": " generation,",
+          "probability": 0.9887003302574158
+        },
+        {
+          "start": 156.46,
+          "end": 156.72,
+          "word": " video",
+          "probability": 0.9876049757003784
+        },
+        {
+          "start": 156.72,
+          "end": 157.08,
+          "word": " transcript",
+          "probability": 0.9628785848617554
+        },
+        {
+          "start": 157.08,
+          "end": 157.74,
+          "word": " processing,",
+          "probability": 0.9982525706291199
+        },
+        {
+          "start": 158.34,
+          "end": 158.48,
+          "word": " user",
+          "probability": 0.9987084865570068
+        },
+        {
+          "start": 158.48,
+          "end": 158.92,
+          "word": " authentication,",
+          "probability": 0.9964983463287354
+        }
+      ]
+    },
+    {
+      "start": 159.64,
+      "end": 165.74,
+      "text": "and cloud-based data storage. Our overall goal is simple. To transform scattered online learning",
+      "words": [
+        {
+          "start": 159.64,
+          "end": 159.84,
+          "word": " and",
+          "probability": 0.9994111061096191
+        },
+        {
+          "start": 159.84,
+          "end": 160.06,
+          "word": " cloud",
+          "probability": 0.9681478142738342
+        },
+        {
+          "start": 160.06,
+          "end": 160.4,
+          "word": "-based",
+          "probability": 0.9430544674396515
+        },
+        {
+          "start": 160.4,
+          "end": 160.64,
+          "word": " data",
+          "probability": 0.997442364692688
+        },
+        {
+          "start": 160.64,
+          "end": 160.96,
+          "word": " storage.",
+          "probability": 0.9994943141937256
+        },
+        {
+          "start": 161.78,
+          "end": 161.9,
+          "word": " Our",
+          "probability": 0.9981465339660645
+        },
+        {
+          "start": 161.9,
+          "end": 162.14,
+          "word": " overall",
+          "probability": 0.9976231455802917
+        },
+        {
+          "start": 162.14,
+          "end": 162.6,
+          "word": " goal",
+          "probability": 0.9998362064361572
+        },
+        {
+          "start": 162.6,
+          "end": 162.88,
+          "word": " is",
+          "probability": 0.9996100068092346
+        },
+        {
+          "start": 162.88,
+          "end": 163.22,
+          "word": " simple.",
+          "probability": 0.9990058541297913
+        },
+        {
+          "start": 163.74,
+          "end": 163.92,
+          "word": " To",
+          "probability": 0.9980601668357849
+        },
+        {
+          "start": 163.92,
+          "end": 164.28,
+          "word": " transform",
+          "probability": 0.998376727104187
+        },
+        {
+          "start": 164.28,
+          "end": 164.98,
+          "word": " scattered",
+          "probability": 0.9954711198806763
+        },
+        {
+          "start": 164.98,
+          "end": 165.26,
+          "word": " online",
+          "probability": 0.981888473033905
+        },
+        {
+          "start": 165.26,
+          "end": 165.74,
+          "word": " learning",
+          "probability": 0.9960442781448364
+        }
+      ]
+    },
+    {
+      "start": 165.74,
+      "end": 172.4,
+      "text": "resources into a clear, personalized, and manageable learning experience. With LearnPath AI, we want",
+      "words": [
+        {
+          "start": 165.74,
+          "end": 166.18,
+          "word": " resources",
+          "probability": 0.9996777772903442
+        },
+        {
+          "start": 166.18,
+          "end": 166.68,
+          "word": " into",
+          "probability": 0.9971714615821838
+        },
+        {
+          "start": 166.68,
+          "end": 166.8,
+          "word": " a",
+          "probability": 0.998478353023529
+        },
+        {
+          "start": 166.8,
+          "end": 167.16,
+          "word": " clear,",
+          "probability": 0.9980767965316772
+        },
+        {
+          "start": 167.64,
+          "end": 167.98,
+          "word": " personalized,",
+          "probability": 0.9983318448066711
+        },
+        {
+          "start": 168.56,
+          "end": 168.58,
+          "word": " and",
+          "probability": 0.9996035695075989
+        },
+        {
+          "start": 168.58,
+          "end": 168.96,
+          "word": " manageable",
+          "probability": 0.9963525533676147
+        },
+        {
+          "start": 168.96,
+          "end": 169.38,
+          "word": " learning",
+          "probability": 0.9982458353042603
+        },
+        {
+          "start": 169.38,
+          "end": 170.04,
+          "word": " experience.",
+          "probability": 0.9990813732147217
+        },
+        {
+          "start": 170.56,
+          "end": 170.84,
+          "word": " With",
+          "probability": 0.9986220598220825
+        },
+        {
+          "start": 170.84,
+          "end": 171.2,
+          "word": " LearnPath",
+          "probability": 0.9956599175930023
+        },
+        {
+          "start": 171.2,
+          "end": 171.56,
+          "word": " AI,",
+          "probability": 0.996243953704834
+        },
+        {
+          "start": 172.0,
+          "end": 172.24,
+          "word": " we",
+          "probability": 0.9989426732063293
+        },
+        {
+          "start": 172.24,
+          "end": 172.4,
+          "word": " want",
+          "probability": 0.9707531332969666
+        }
+      ]
+    },
+    {
+      "start": 172.4,
+      "end": 177.06,
+      "text": "to help learners spend less time figuring out what to study and more time actually learning.",
+      "words": [
+        {
+          "start": 172.4,
+          "end": 172.5,
+          "word": " to",
+          "probability": 0.5118611454963684
+        },
+        {
+          "start": 172.5,
+          "end": 172.64,
+          "word": " help",
+          "probability": 0.9676058888435364
+        },
+        {
+          "start": 172.64,
+          "end": 172.9,
+          "word": " learners",
+          "probability": 0.8102930784225464
+        },
+        {
+          "start": 172.9,
+          "end": 173.26,
+          "word": " spend",
+          "probability": 0.9854100942611694
+        },
+        {
+          "start": 173.26,
+          "end": 173.6,
+          "word": " less",
+          "probability": 0.9927127957344055
+        },
+        {
+          "start": 173.6,
+          "end": 173.88,
+          "word": " time",
+          "probability": 0.9983435869216919
+        },
+        {
+          "start": 173.88,
+          "end": 174.24,
+          "word": " figuring",
+          "probability": 0.9918463826179504
+        },
+        {
+          "start": 174.24,
+          "end": 174.5,
+          "word": " out",
+          "probability": 0.9946975708007812
+        },
+        {
+          "start": 174.5,
+          "end": 174.72,
+          "word": " what",
+          "probability": 0.9938070178031921
+        },
+        {
+          "start": 174.72,
+          "end": 174.9,
+          "word": " to",
+          "probability": 0.9966457486152649
+        },
+        {
+          "start": 174.9,
+          "end": 175.2,
+          "word": " study",
+          "probability": 0.9987290501594543
+        },
+        {
+          "start": 175.2,
+          "end": 175.68,
+          "word": " and",
+          "probability": 0.7911767363548279
+        },
+        {
+          "start": 175.68,
+          "end": 175.88,
+          "word": " more",
+          "probability": 0.994012176990509
+        },
+        {
+          "start": 175.88,
+          "end": 176.2,
+          "word": " time",
+          "probability": 0.9950201511383057
+        },
+        {
+          "start": 176.2,
+          "end": 176.6,
+          "word": " actually",
+          "probability": 0.9707584381103516
+        },
+        {
+          "start": 176.6,
+          "end": 177.06,
+          "word": " learning.",
+          "probability": 0.9985443353652954
+        }
+      ]
+    },
+    {
+      "start": 177.7,
+      "end": 179.58,
+      "text": "Thank you for watching our project demonstration.",
+      "words": [
+        {
+          "start": 177.7,
+          "end": 177.96,
+          "word": " Thank",
+          "probability": 0.9447708129882812
+        },
+        {
+          "start": 177.96,
+          "end": 178.16,
+          "word": " you",
+          "probability": 0.9915750622749329
+        },
+        {
+          "start": 178.16,
+          "end": 178.28,
+          "word": " for",
+          "probability": 0.9941869974136353
+        },
+        {
+          "start": 178.28,
+          "end": 178.62,
+          "word": " watching",
+          "probability": 0.9983001351356506
+        },
+        {
+          "start": 178.62,
+          "end": 178.76,
+          "word": " our",
+          "probability": 0.9713348746299744
+        },
+        {
+          "start": 178.76,
+          "end": 179.06,
+          "word": " project",
+          "probability": 0.7057989239692688
+        },
+        {
+          "start": 179.06,
+          "end": 179.58,
+          "word": " demonstration.",
+          "probability": 0.9982787370681763
+        }
+      ]
+    }
+  ]
+}

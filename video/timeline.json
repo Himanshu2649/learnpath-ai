@@ -1,0 +1,1264 @@
+{
+  "audio": "/Users/shubhmohta/Downloads/LearnPath-AI-Voiceover.mp3",
+  "audioSha256": "736b8789ae33f95e1ebe7a0617c03c2c36c5ef5fab470640cd6a11caa8605246",
+  "duration": 180.08,
+  "timingSource": "faster-whisper local CPU int8, beam 5, word timestamps",
+  "scenes": [
+    {
+      "id": "intro",
+      "start": 0.0,
+      "end": 26.76,
+      "title": "Dashboard introduction",
+      "page": "dashboard",
+      "phrase": "Hello everyone",
+      "description": "Introducing the platform and the problem it solves."
+    },
+    {
+      "id": "dashboard",
+      "start": 26.76,
+      "end": 35.82,
+      "title": "Dashboard overview",
+      "page": "dashboard",
+      "phrase": "Starting with the dashboard",
+      "description": "Courses, course progress, daily focus and Continue learning."
+    },
+    {
+      "id": "courses",
+      "start": 35.82,
+      "end": 42.54,
+      "title": "Course management",
+      "page": "courses / courses/new",
+      "phrase": "Users can also create their own courses",
+      "description": "Create a real course with a resource URL; then show existing structured modules."
+    },
+    {
+      "id": "paths",
+      "start": 42.54,
+      "end": 66.56,
+      "title": "Personalized learning paths",
+      "page": "path / goal wizard",
+      "phrase": "One of the main features",
+      "description": "Show the roadmap, change learner profile, and generate a real rule-based sample path."
+    },
+    {
+      "id": "lesson",
+      "start": 66.56,
+      "end": 82.4,
+      "title": "Lesson workspace & notes",
+      "page": "lesson",
+      "phrase": "Moving to the lesson workspace",
+      "description": "Objectives, summaries, concepts, revision notes, real study timer, completion."
+    },
+    {
+      "id": "progress",
+      "start": 82.4,
+      "end": 97.76,
+      "title": "Progress analytics",
+      "page": "progress",
+      "phrase": "Another important feature is the progress dashboard",
+      "description": "Updated completion, study time, goals, seven-day activity and streaks."
+    },
+    {
+      "id": "quiz",
+      "start": 97.76,
+      "end": 117.44,
+      "title": "Quiz and results",
+      "page": "quizzes / quiz / results",
+      "phrase": "Next we have the quiz section",
+      "description": "Resume a sample practice, answer its two remaining questions, submit and review actual scoring."
+    },
+    {
+      "id": "planner",
+      "start": 117.44,
+      "end": 134.52,
+      "title": "Personalized study planner",
+      "page": "planner",
+      "phrase": "Weve also developed a personalized study planner",
+      "description": "Availability, deadline, weekly schedule, real missed-task rescheduling and recalculation preserving completed work."
+    },
+    {
+      "id": "frontend",
+      "start": 134.52,
+      "end": 150.88,
+      "title": "Current frontend implementation",
+      "page": "dashboard / settings",
+      "phrase": "For the current version",
+      "description": "Show the implemented interface, labelled sample content and local-storage explanation."
+    },
+    {
+      "id": "future",
+      "start": 150.88,
+      "end": 161.78,
+      "title": "Future improvements \u2014 clearly planned",
+      "page": "course overview",
+      "phrase": "In the future",
+      "description": "Show the existing overview with a temporary video annotation identifying AI/transcripts/auth/cloud as planned."
+    },
+    {
+      "id": "mission",
+      "start": 161.78,
+      "end": 177.7,
+      "title": "Product mission",
+      "page": "paths / dashboard",
+      "phrase": "Our overall goal is simple",
+      "description": "Show the organized learning roadmap, then return to the overview."
+    },
+    {
+      "id": "closing",
+      "start": 177.7,
+      "end": 180.08,
+      "title": "Closing",
+      "page": "dashboard",
+      "phrase": "Thank you for watching",
+      "description": "Finish on the actual branded dashboard and retain the full audio ending."
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "intro",
+      "at": 1.0,
+      "anchor": "Hello everyone",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card",
+      "file": "reference-intro.png"
+    },
+    {
+      "id": "dashboard",
+      "at": 27.56,
+      "anchor": "Starting with the dashboard",
+      "expectedRoute": "dashboard",
+      "selector": ".course-grid",
+      "file": "reference-dashboard.png"
+    },
+    {
+      "id": "courses",
+      "at": 38.39,
+      "anchor": "add learning resources",
+      "expectedRoute": "courses/new",
+      "selector": "#course-form",
+      "file": "reference-courses.png"
+    },
+    {
+      "id": "paths",
+      "at": 43.04,
+      "anchor": "One of the main features",
+      "expectedRoute": "path",
+      "selector": ".course-overview",
+      "file": "reference-paths.png"
+    },
+    {
+      "id": "goal",
+      "at": 52.29,
+      "anchor": "current knowledge level",
+      "expectedRoute": "goal",
+      "selector": "#goal-form",
+      "file": "reference-goal.png"
+    },
+    {
+      "id": "generated-path",
+      "at": 62.08,
+      "anchor": "using rule based logic",
+      "expectedRoute": "path",
+      "selector": ".roadmap",
+      "file": "reference-generated-path.png"
+    },
+    {
+      "id": "lesson",
+      "at": 67.21,
+      "anchor": "Moving to the lesson workspace",
+      "expectedRoute": "lesson",
+      "selector": ".timer-card",
+      "file": "reference-lesson.png"
+    },
+    {
+      "id": "notes",
+      "at": 71.3,
+      "anchor": "important concepts",
+      "expectedRoute": "lesson",
+      "selector": ".concept-grid",
+      "file": "reference-notes.png"
+    },
+    {
+      "id": "revision",
+      "at": 72.99,
+      "anchor": "revision notes",
+      "expectedRoute": "lesson",
+      "selector": "#revision",
+      "file": "reference-revision.png"
+    },
+    {
+      "id": "timer",
+      "at": 77.25,
+      "anchor": "track the time they spend studying",
+      "expectedRoute": "lesson",
+      "selector": ".timer-display",
+      "file": "reference-timer.png"
+    },
+    {
+      "id": "completed",
+      "at": 80.79,
+      "anchor": "progress is updated automatically",
+      "expectedRoute": "lesson",
+      "selector": ".lesson-checkpoint",
+      "file": "reference-completed.png"
+    },
+    {
+      "id": "progress",
+      "at": 83.05,
+      "anchor": "Another important feature is the progress dashboard",
+      "expectedRoute": "progress",
+      "selector": ".progress-editorial",
+      "file": "reference-progress.png"
+    },
+    {
+      "id": "activity",
+      "at": 91.34,
+      "anchor": "weekly activity",
+      "expectedRoute": "progress",
+      "selector": ".activity-chart",
+      "file": "reference-activity.png"
+    },
+    {
+      "id": "quiz",
+      "at": 99.9,
+      "anchor": "Learners can attempt practice questions",
+      "expectedRoute": "quiz",
+      "selector": ".question-card",
+      "file": "reference-quiz.png"
+    },
+    {
+      "id": "quiz-results",
+      "at": 103.85,
+      "anchor": "instantly view their scores",
+      "expectedRoute": "results",
+      "selector": ".result-score",
+      "file": "reference-quiz-results.png"
+    },
+    {
+      "id": "explanations",
+      "at": 105.57,
+      "anchor": "explanations",
+      "expectedRoute": "results",
+      "selector": ".answer-review",
+      "file": "reference-explanations.png"
+    },
+    {
+      "id": "topics",
+      "at": 109.0,
+      "anchor": "different topics",
+      "expectedRoute": "results",
+      "selector": ".topic-performance",
+      "file": "reference-topics.png"
+    },
+    {
+      "id": "recommendations",
+      "at": 115.06,
+      "anchor": "recommend topics and lessons for revision",
+      "expectedRoute": "results",
+      "selector": ".revision-card",
+      "file": "reference-recommendations.png"
+    },
+    {
+      "id": "planner",
+      "at": 118.24,
+      "anchor": "Weve also developed a personalized study planner",
+      "expectedRoute": "planner",
+      "selector": ".week-grid",
+      "file": "reference-planner.png"
+    },
+    {
+      "id": "schedule",
+      "at": 126.44,
+      "anchor": "practical study schedule",
+      "expectedRoute": "planner",
+      "selector": ".week-grid",
+      "file": "reference-schedule.png"
+    },
+    {
+      "id": "recalculated",
+      "at": 133.14,
+      "anchor": "completed progress",
+      "expectedRoute": "planner",
+      "selector": ".task-card.done",
+      "file": "reference-recalculated.png"
+    },
+    {
+      "id": "frontend",
+      "at": 139.7,
+      "anchor": "intuitive user experience",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card",
+      "file": "reference-frontend.png"
+    },
+    {
+      "id": "local-storage",
+      "at": 146.52,
+      "anchor": "local browser storage",
+      "expectedRoute": "settings",
+      "selector": ".local-data-panel",
+      "file": "reference-local-storage.png"
+    },
+    {
+      "id": "future",
+      "at": 156.56,
+      "anchor": "video transcript processing",
+      "expectedRoute": "course",
+      "selector": "#video-roadmap-label",
+      "file": "reference-future.png"
+    },
+    {
+      "id": "mission",
+      "at": 166.9,
+      "anchor": "clear personalized and manageable learning experience",
+      "expectedRoute": "paths",
+      "selector": ".path-preview",
+      "file": "reference-mission.png"
+    },
+    {
+      "id": "closing",
+      "at": 178.4,
+      "anchor": "Thank you for watching",
+      "expectedRoute": "dashboard",
+      "selector": ".brand",
+      "file": "reference-closing.png"
+    }
+  ],
+  "actions": [
+    {
+      "at": 0,
+      "anchor": "Hello everyone",
+      "offset": 0,
+      "action": "hold",
+      "label": "Intro starts on fully loaded dashboard"
+    },
+    {
+      "at": 1.0,
+      "anchor": "Hello everyone",
+      "offset": 1.0,
+      "action": "snapshot",
+      "label": "Verification reference: intro",
+      "file": "reference-intro.png",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card"
+    },
+    {
+      "at": 3.48,
+      "anchor": "a personalized learning",
+      "offset": 0.3,
+      "action": "point",
+      "label": "Establish LearnPath branding",
+      "selector": ".brand"
+    },
+    {
+      "at": 10.12,
+      "anchor": "finding the right learning sequence",
+      "offset": -0.2,
+      "action": "point",
+      "label": "Point to the next learning step",
+      "selector": ".continue-card"
+    },
+    {
+      "at": 12.04,
+      "anchor": "staying consistent",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Highlight focused daily learning",
+      "selector": ".daily-card"
+    },
+    {
+      "at": 13.68,
+      "anchor": "tracking progress",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Highlight visible course progress",
+      "selector": ".course-grid .atlas-progress"
+    },
+    {
+      "at": 19.94,
+      "anchor": "Our platform brings everything together",
+      "offset": 0.2,
+      "action": "point",
+      "label": "Keep the complete learning workspace in view",
+      "selector": ".dashboard-main"
+    },
+    {
+      "at": 26.96,
+      "anchor": "Starting with the dashboard",
+      "offset": 0.2,
+      "action": "point",
+      "label": "Dashboard course collection overview",
+      "selector": ".course-grid"
+    },
+    {
+      "at": 27.56,
+      "anchor": "Starting with the dashboard",
+      "offset": 0.8,
+      "action": "snapshot",
+      "label": "Verification reference: dashboard",
+      "file": "reference-dashboard.png",
+      "expectedRoute": "dashboard",
+      "selector": ".course-grid"
+    },
+    {
+      "at": 29.96,
+      "anchor": "Track their learning progress",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Course completion indicators",
+      "selector": ".course-grid .progress-label"
+    },
+    {
+      "at": 31.84,
+      "anchor": "check their study goals",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Daily study goal",
+      "selector": ".daily-card"
+    },
+    {
+      "at": 33.37,
+      "anchor": "quickly continue",
+      "offset": -0.05,
+      "action": "point",
+      "label": "Continue-learning action",
+      "selector": ".continue-card .btn"
+    },
+    {
+      "at": 35.27,
+      "anchor": "Users can also create their own courses",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Course collection ready before course narration",
+      "path": "courses",
+      "ready": "h1"
+    },
+    {
+      "at": 36.37,
+      "anchor": "create their own courses",
+      "offset": -0.15,
+      "action": "navigate",
+      "label": "Open real course creation form",
+      "path": "courses/new",
+      "ready": "#course-form"
+    },
+    {
+      "at": 36.7,
+      "anchor": "create their own courses",
+      "offset": 0.18,
+      "action": "fill",
+      "label": "Enter course title",
+      "selector": "#title",
+      "value": "JavaScript Field Notes"
+    },
+    {
+      "at": 36.98,
+      "anchor": "create their own courses",
+      "offset": 0.46,
+      "action": "fill",
+      "label": "Choose a real subject",
+      "selector": "#subject",
+      "value": "Web development"
+    },
+    {
+      "at": 37.26,
+      "anchor": "create their own courses",
+      "offset": 0.74,
+      "action": "fill",
+      "label": "Describe the learning objective",
+      "selector": "#description",
+      "value": "A practical notebook for building interactive websites with JavaScript."
+    },
+    {
+      "at": 38.12,
+      "anchor": "add learning resources",
+      "offset": -0.12,
+      "action": "fill",
+      "label": "Add a real video resource URL",
+      "selector": "#video",
+      "value": "https://www.youtube.com/watch?v=W6NZfCO5SIk"
+    },
+    {
+      "at": 38.39,
+      "anchor": "add learning resources",
+      "offset": 0.15,
+      "action": "snapshot",
+      "label": "Verification reference: courses",
+      "file": "reference-courses.png",
+      "expectedRoute": "courses/new",
+      "selector": "#course-form"
+    },
+    {
+      "at": 38.74,
+      "anchor": "add learning resources",
+      "offset": 0.5,
+      "action": "click_text",
+      "label": "Save course through the functional form",
+      "text": "Create course"
+    },
+    {
+      "at": 39.77,
+      "anchor": "organize lessons into structured modules",
+      "offset": -0.05,
+      "action": "navigate",
+      "label": "Show existing modules while structured lessons are described",
+      "path": "path/{course}",
+      "ready": ".module-card"
+    },
+    {
+      "at": 41.94,
+      "anchor": "One of the main features",
+      "offset": 105,
+      "action": "scroll",
+      "label": "Learning path section is visible before its introduction",
+      "selector": ".page-heading",
+      "duration": 400
+    },
+    {
+      "at": 43.04,
+      "anchor": "One of the main features",
+      "offset": 0.5,
+      "action": "snapshot",
+      "label": "Verification reference: paths",
+      "file": "reference-paths.png",
+      "expectedRoute": "path",
+      "selector": ".course-overview"
+    },
+    {
+      "at": 47.18,
+      "anchor": "Instead of following the same learning sequence",
+      "offset": -0.3,
+      "action": "click_text",
+      "label": "Open the saved learning profile",
+      "text": "Adjust learning goal",
+      "role": "link"
+    },
+    {
+      "at": 47.73,
+      "anchor": "Instead of following the same learning sequence",
+      "offset": 0.25,
+      "action": "fill",
+      "label": "Confirm a concrete learning goal",
+      "selector": "#objective",
+      "value": "Build interactive websites with confidence"
+    },
+    {
+      "at": 50.0,
+      "anchor": "users can select their current knowledge level",
+      "offset": -0.6,
+      "action": "click_text",
+      "label": "Open knowledge-level step",
+      "text": "Continue"
+    },
+    {
+      "at": 51.39,
+      "anchor": "current knowledge level",
+      "offset": -0.35,
+      "action": "select",
+      "label": "Select Intermediate knowledge level",
+      "selector": "#level",
+      "value": "Intermediate"
+    },
+    {
+      "at": 52.29,
+      "anchor": "current knowledge level",
+      "offset": 0.55,
+      "action": "snapshot",
+      "label": "Verification reference: goal",
+      "file": "reference-goal.png",
+      "expectedRoute": "goal",
+      "selector": "#goal-form"
+    },
+    {
+      "at": 53.14,
+      "anchor": "define their learning goals",
+      "offset": 0.1,
+      "action": "fill",
+      "label": "Record an already-known topic",
+      "selector": "#knownTopics",
+      "value": "Variables"
+    },
+    {
+      "at": 54.5,
+      "anchor": "specify how much time",
+      "offset": -0.2,
+      "action": "click_text",
+      "label": "Open weekly availability and target-date step",
+      "text": "Continue"
+    },
+    {
+      "at": 54.92,
+      "anchor": "how much time they can dedicate",
+      "offset": -0.1,
+      "action": "fill",
+      "label": "Set five weekly study hours",
+      "selector": "#weeklyHours",
+      "value": "5"
+    },
+    {
+      "at": 56.83,
+      "anchor": "Based on this information",
+      "offset": -0.95,
+      "action": "click_text",
+      "label": "Generate the rule-based sample path",
+      "text": "Build my sample path"
+    },
+    {
+      "at": 57.13,
+      "anchor": "Based on this information",
+      "offset": -0.65,
+      "action": "click_text",
+      "label": "Confirm regeneration while preserving edits and completion",
+      "text": "Build updated path"
+    },
+    {
+      "at": 57.43,
+      "anchor": "Based on this information",
+      "offset": -0.35,
+      "action": "dismiss_confirm",
+      "label": "Defer planner recalculation to the study-planner demonstration",
+      "text": "Cancel"
+    },
+    {
+      "at": 59.83,
+      "anchor": "creates a structured learning pathway",
+      "offset": 110,
+      "action": "scroll",
+      "label": "Review ordered modules and skip suggestions",
+      "selector": ".roadmap",
+      "duration": 650
+    },
+    {
+      "at": 61.58,
+      "anchor": "using rule based logic",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Show rule-based structure without an AI claim",
+      "selector": ".module-card:nth-child(2)"
+    },
+    {
+      "at": 62.08,
+      "anchor": "using rule based logic",
+      "offset": 0.6,
+      "action": "snapshot",
+      "label": "Verification reference: generated-path",
+      "file": "reference-generated-path.png",
+      "expectedRoute": "path",
+      "selector": ".roadmap"
+    },
+    {
+      "at": 63.46,
+      "anchor": "helping users understand",
+      "offset": 160,
+      "action": "scroll",
+      "label": "Show the next available module and prerequisites",
+      "selector": ".module-card:nth-child(2)",
+      "duration": 650
+    },
+    {
+      "at": 65.96,
+      "anchor": "Moving to the lesson workspace",
+      "offset": -0.6,
+      "action": "navigate",
+      "label": "Lesson workspace ready before its narration",
+      "path": "lesson/{course}/{lesson}",
+      "ready": ".timer-card"
+    },
+    {
+      "at": 67.21,
+      "anchor": "Moving to the lesson workspace",
+      "offset": 0.65,
+      "action": "snapshot",
+      "label": "Verification reference: lesson",
+      "file": "reference-lesson.png",
+      "expectedRoute": "lesson",
+      "selector": ".timer-card"
+    },
+    {
+      "at": 68.36,
+      "anchor": "each lesson includes",
+      "offset": 140,
+      "action": "scroll",
+      "label": "Bring objectives and sample summary into view",
+      "selector": ".objectives-panel",
+      "duration": 500
+    },
+    {
+      "at": 70.2,
+      "anchor": "summaries",
+      "offset": 160,
+      "action": "scroll",
+      "label": "Show summary and key concepts together",
+      "selector": ".notes-paper",
+      "duration": 450
+    },
+    {
+      "at": 71.3,
+      "anchor": "important concepts",
+      "offset": 0.0,
+      "action": "snapshot",
+      "label": "Verification reference: notes",
+      "file": "reference-notes.png",
+      "expectedRoute": "lesson",
+      "selector": ".concept-grid"
+    },
+    {
+      "at": 72.29,
+      "anchor": "revision notes",
+      "offset": 170,
+      "action": "scroll",
+      "label": "Show actual editable revision notes",
+      "selector": "#revision",
+      "duration": 400
+    },
+    {
+      "at": 72.99,
+      "anchor": "revision notes",
+      "offset": 0.35,
+      "action": "snapshot",
+      "label": "Verification reference: revision",
+      "file": "reference-revision.png",
+      "expectedRoute": "lesson",
+      "selector": "#revision"
+    },
+    {
+      "at": 73.29,
+      "anchor": "Weve also included a study timer",
+      "offset": 145,
+      "action": "scroll",
+      "label": "Return to timer before the timer explanation",
+      "selector": ".page-heading",
+      "duration": 450
+    },
+    {
+      "at": 74.6,
+      "anchor": "a study timer",
+      "offset": -0.1,
+      "action": "click_text",
+      "label": "Start the real study timer",
+      "text": "Start focus"
+    },
+    {
+      "at": 76.7,
+      "anchor": "track the time they spend studying",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Show the ticking elapsed-time display",
+      "selector": ".timer-display"
+    },
+    {
+      "at": 77.25,
+      "anchor": "track the time they spend studying",
+      "offset": 0.65,
+      "action": "snapshot",
+      "label": "Verification reference: timer",
+      "file": "reference-timer.png",
+      "expectedRoute": "lesson",
+      "selector": ".timer-display"
+    },
+    {
+      "at": 79.02,
+      "anchor": "a lesson is completed",
+      "offset": 0.2,
+      "action": "click_text",
+      "label": "Complete the lesson; progress and plan update immediately",
+      "text": "Complete lesson"
+    },
+    {
+      "at": 80.24,
+      "anchor": "progress is updated automatically",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Show completed-lesson state",
+      "selector": ".lesson-checkpoint"
+    },
+    {
+      "at": 80.79,
+      "anchor": "progress is updated automatically",
+      "offset": 0.65,
+      "action": "snapshot",
+      "label": "Verification reference: completed",
+      "file": "reference-completed.png",
+      "expectedRoute": "lesson",
+      "selector": ".lesson-checkpoint"
+    },
+    {
+      "at": 81.8,
+      "anchor": "Another important feature is the progress dashboard",
+      "offset": -0.6,
+      "action": "navigate",
+      "label": "Progress analytics ready before progress narration",
+      "path": "progress",
+      "ready": ".progress-editorial"
+    },
+    {
+      "at": 83.05,
+      "anchor": "Another important feature is the progress dashboard",
+      "offset": 0.65,
+      "action": "snapshot",
+      "label": "Verification reference: progress",
+      "file": "reference-progress.png",
+      "expectedRoute": "progress",
+      "selector": ".progress-editorial"
+    },
+    {
+      "at": 86.79,
+      "anchor": "completed lessons",
+      "offset": -0.05,
+      "action": "point",
+      "label": "Highlight updated completion",
+      "selector": ".progress-big"
+    },
+    {
+      "at": 88.07,
+      "anchor": "total study time",
+      "offset": -0.15,
+      "action": "point",
+      "label": "Highlight actual logged study time",
+      "selector": ".metric-grid>div:first-child"
+    },
+    {
+      "at": 89.32,
+      "anchor": "daily and weekly learning goals",
+      "offset": -0.2,
+      "action": "point",
+      "label": "Show daily-goal progress",
+      "selector": ".daily-card"
+    },
+    {
+      "at": 90.44,
+      "anchor": "weekly activity",
+      "offset": 210,
+      "action": "scroll",
+      "label": "Show seven-day activity chart and goal",
+      "selector": ".analytics-grid",
+      "duration": 500
+    },
+    {
+      "at": 91.34,
+      "anchor": "weekly activity",
+      "offset": 0.7,
+      "action": "snapshot",
+      "label": "Verification reference: activity",
+      "file": "reference-activity.png",
+      "expectedRoute": "progress",
+      "selector": ".activity-chart"
+    },
+    {
+      "at": 91.45,
+      "anchor": "learning streaks",
+      "offset": 170,
+      "action": "scroll",
+      "label": "Bring current and longest streak into view",
+      "selector": ".metric-grid",
+      "duration": 350
+    },
+    {
+      "at": 91.85,
+      "anchor": "learning streaks",
+      "offset": -0.15,
+      "action": "point",
+      "label": "Point toward streak metrics",
+      "selector": ".metric-grid"
+    },
+    {
+      "at": 93.49,
+      "anchor": "This helps students stay consistent",
+      "offset": 180,
+      "action": "scroll",
+      "label": "Show recent learning activity",
+      "selector": ".analytics-grid + .analytics-grid",
+      "duration": 500
+    },
+    {
+      "at": 97.16,
+      "anchor": "Next we have the quiz section",
+      "offset": -0.6,
+      "action": "navigate",
+      "label": "Quiz hub ready before quiz narration",
+      "path": "quizzes?course={course}",
+      "ready": ".quiz-feature"
+    },
+    {
+      "at": 99.35,
+      "anchor": "Learners can attempt practice questions",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Resume the real sample quiz with two remaining answers",
+      "path": "quiz",
+      "ready": ".question-card"
+    },
+    {
+      "at": 99.9,
+      "anchor": "Learners can attempt practice questions",
+      "offset": 0.0,
+      "action": "snapshot",
+      "label": "Verification reference: quiz",
+      "file": "reference-quiz.png",
+      "expectedRoute": "quiz",
+      "selector": ".question-card"
+    },
+    {
+      "at": 99.95,
+      "anchor": "Learners can attempt practice questions",
+      "offset": 0.05,
+      "action": "quiz_answer",
+      "label": "Select the first outstanding answer",
+      "question": 0,
+      "option": 1
+    },
+    {
+      "at": 100.71,
+      "anchor": "practice questions",
+      "offset": 0.15,
+      "action": "quiz_answer",
+      "label": "Select the second outstanding answer",
+      "question": 1,
+      "option": 2
+    },
+    {
+      "at": 101.23,
+      "anchor": "submit their answers",
+      "offset": 700,
+      "action": "scroll",
+      "label": "Bring submission into view after the two answers",
+      "selector": "#quiz-form button[type=\"submit\"]",
+      "duration": 400
+    },
+    {
+      "at": 101.78,
+      "anchor": "submit their answers",
+      "offset": -0.2,
+      "action": "click",
+      "label": "Submit actual answers for automatic scoring",
+      "selector": "#quiz-form button[type=\"submit\"]"
+    },
+    {
+      "at": 103.85,
+      "anchor": "instantly view their scores",
+      "offset": 0.55,
+      "action": "snapshot",
+      "label": "Verification reference: quiz-results",
+      "file": "reference-quiz-results.png",
+      "expectedRoute": "results",
+      "selector": ".result-score"
+    },
+    {
+      "at": 104.36,
+      "anchor": "along with explanations",
+      "offset": 220,
+      "action": "scroll",
+      "label": "Show correct answers and explanations as they are mentioned",
+      "selector": ".answer-review",
+      "duration": 450
+    },
+    {
+      "at": 105.57,
+      "anchor": "explanations",
+      "offset": 0.35,
+      "action": "snapshot",
+      "label": "Verification reference: explanations",
+      "file": "reference-explanations.png",
+      "expectedRoute": "results",
+      "selector": ".answer-review"
+    },
+    {
+      "at": 107.0,
+      "anchor": "analyzes performance across different topics",
+      "offset": 190,
+      "action": "scroll",
+      "label": "Show topic-wise classification",
+      "selector": ".topic-performance",
+      "duration": 550
+    },
+    {
+      "at": 109.0,
+      "anchor": "different topics",
+      "offset": 0.3,
+      "action": "snapshot",
+      "label": "Verification reference: topics",
+      "file": "reference-topics.png",
+      "expectedRoute": "results",
+      "selector": ".topic-performance"
+    },
+    {
+      "at": 113.0,
+      "anchor": "Based on these results",
+      "offset": 210,
+      "action": "scroll",
+      "label": "Show weak-topic revision lessons and recommendations",
+      "selector": ".revision-card",
+      "duration": 500
+    },
+    {
+      "at": 114.76,
+      "anchor": "recommend topics and lessons for revision",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Specific revision-note links",
+      "selector": ".revision-links"
+    },
+    {
+      "at": 115.06,
+      "anchor": "recommend topics and lessons for revision",
+      "offset": 0.2,
+      "action": "snapshot",
+      "label": "Verification reference: recommendations",
+      "file": "reference-recommendations.png",
+      "expectedRoute": "results",
+      "selector": ".revision-card"
+    },
+    {
+      "at": 116.84,
+      "anchor": "Weve also developed a personalized study planner",
+      "offset": -0.6,
+      "action": "navigate",
+      "label": "Study planner ready before planner introduction",
+      "path": "planner",
+      "ready": ".week-grid"
+    },
+    {
+      "at": 118.24,
+      "anchor": "Weve also developed a personalized study planner",
+      "offset": 0.8,
+      "action": "snapshot",
+      "label": "Verification reference: planner",
+      "file": "reference-planner.png",
+      "expectedRoute": "planner",
+      "selector": ".week-grid"
+    },
+    {
+      "at": 121.18,
+      "anchor": "available study hours",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Available study minutes by weekday",
+      "selector": ".weekday-inputs"
+    },
+    {
+      "at": 122.44,
+      "anchor": "target deadlines",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Target deadline control",
+      "selector": "#deadline"
+    },
+    {
+      "at": 124.29,
+      "anchor": "organizes lessons into a practical study schedule",
+      "offset": -0.15,
+      "action": "point",
+      "label": "Show ordered daily tasks across the weekly schedule",
+      "selector": ".week-grid"
+    },
+    {
+      "at": 126.44,
+      "anchor": "practical study schedule",
+      "offset": 0.4,
+      "action": "snapshot",
+      "label": "Verification reference: schedule",
+      "file": "reference-schedule.png",
+      "expectedRoute": "planner",
+      "selector": ".week-grid"
+    },
+    {
+      "at": 127.68,
+      "anchor": "If a task is missed",
+      "offset": -0.1,
+      "action": "click_text",
+      "label": "Actually reschedule seeded missed tasks",
+      "text": "Reschedule missed tasks"
+    },
+    {
+      "at": 129.0,
+      "anchor": "the learners availability changes",
+      "offset": -0.1,
+      "action": "fill",
+      "label": "Change Monday availability to seventy-five minutes",
+      "selector": "#day-1",
+      "value": "75"
+    },
+    {
+      "at": 130.87,
+      "anchor": "the schedule can be adjusted",
+      "offset": -0.15,
+      "action": "click",
+      "label": "Save changed availability and recalculate future tasks",
+      "selector": "#planner-form button[type=\"submit\"]"
+    },
+    {
+      "at": 132.27,
+      "anchor": "without losing completed progress",
+      "offset": 0.15,
+      "action": "point",
+      "label": "Show the preserved completed lesson task",
+      "selector": ".task-card.done"
+    },
+    {
+      "at": 133.14,
+      "anchor": "completed progress",
+      "offset": 0.1,
+      "action": "snapshot",
+      "label": "Verification reference: recalculated",
+      "file": "reference-recalculated.png",
+      "expectedRoute": "planner",
+      "selector": ".task-card.done"
+    },
+    {
+      "at": 133.97,
+      "anchor": "For the current version",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Return to the implemented frontend overview",
+      "path": "dashboard",
+      "ready": ".continue-card"
+    },
+    {
+      "at": 137.31,
+      "anchor": "functional responsive front end",
+      "offset": -0.05,
+      "action": "point",
+      "label": "Show working frontend course collection",
+      "selector": ".course-grid"
+    },
+    {
+      "at": 139.7,
+      "anchor": "intuitive user experience",
+      "offset": 0.1,
+      "action": "snapshot",
+      "label": "Verification reference: frontend",
+      "file": "reference-frontend.png",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card"
+    },
+    {
+      "at": 140.93,
+      "anchor": "Weve used sample educational content",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Show the honest local-data and sample-content explanation",
+      "path": "settings",
+      "ready": ".local-data-panel"
+    },
+    {
+      "at": 142.18,
+      "anchor": "sample educational content",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Identify sample educational content",
+      "selector": ".local-data-panel"
+    },
+    {
+      "at": 145.92,
+      "anchor": "local browser storage",
+      "offset": -0.1,
+      "action": "point",
+      "label": "Identify local browser persistence",
+      "selector": ".local-data-panel"
+    },
+    {
+      "at": 146.52,
+      "anchor": "local browser storage",
+      "offset": 0.5,
+      "action": "snapshot",
+      "label": "Verification reference: local-storage",
+      "file": "reference-local-storage.png",
+      "expectedRoute": "settings",
+      "selector": ".local-data-panel"
+    },
+    {
+      "at": 150.33,
+      "anchor": "In the future",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Show existing overview while future work is described",
+      "path": "course/{course}",
+      "ready": ".course-overview"
+    },
+    {
+      "at": 150.68,
+      "anchor": "In the future",
+      "offset": -0.2,
+      "action": "roadmap_label",
+      "label": "Clearly mark future integrations as planned, not implemented"
+    },
+    {
+      "at": 153.78,
+      "anchor": "real AI powered content generation",
+      "offset": 0,
+      "action": "point",
+      "label": "Keep the existing sample course in view during future roadmap",
+      "selector": ".course-overview"
+    },
+    {
+      "at": 156.56,
+      "anchor": "video transcript processing",
+      "offset": 0.1,
+      "action": "snapshot",
+      "label": "Verification reference: future",
+      "file": "reference-future.png",
+      "expectedRoute": "course",
+      "selector": "#video-roadmap-label"
+    },
+    {
+      "at": 161.23,
+      "anchor": "Our overall goal is simple",
+      "offset": -0.55,
+      "action": "clear_label",
+      "label": "Remove future-roadmap annotation before the conclusion"
+    },
+    {
+      "at": 161.38,
+      "anchor": "Our overall goal is simple",
+      "offset": -0.4,
+      "action": "navigate",
+      "label": "Show organized learning roadmaps for the mission statement",
+      "path": "paths",
+      "ready": ".path-preview"
+    },
+    {
+      "at": 166.9,
+      "anchor": "clear personalized and manageable learning experience",
+      "offset": 0.1,
+      "action": "snapshot",
+      "label": "Verification reference: mission",
+      "file": "reference-mission.png",
+      "expectedRoute": "paths",
+      "selector": ".path-preview"
+    },
+    {
+      "at": 170.01,
+      "anchor": "With LearnPath AI we want",
+      "offset": -0.55,
+      "action": "navigate",
+      "label": "Return to branded dashboard for the closing mission",
+      "path": "dashboard",
+      "ready": ".continue-card"
+    },
+    {
+      "at": 173.0,
+      "anchor": "spend less time figuring out what to study",
+      "offset": 0.1,
+      "action": "point",
+      "label": "Finish on the clear next-learning action",
+      "selector": ".continue-card"
+    },
+    {
+      "at": 177.4,
+      "anchor": "Thank you for watching",
+      "offset": -0.3,
+      "action": "point",
+      "label": "Close on the existing LearnPath branding",
+      "selector": ".brand"
+    },
+    {
+      "at": 178.4,
+      "anchor": "Thank you for watching",
+      "offset": 0.7,
+      "action": "snapshot",
+      "label": "Verification reference: closing",
+      "file": "reference-closing.png",
+      "expectedRoute": "dashboard",
+      "selector": ".brand"
+    }
+  ]
+}
