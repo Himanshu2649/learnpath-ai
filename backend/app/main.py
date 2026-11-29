@@ -1,0 +1,66 @@
+"""FastAPI application: CORS, error handlers, and router registration.
+
+Run locally:  uv run uvicorn app.main:app --reload
+Swagger UI:   http://localhost:8000/docs     ReDoc: http://localhost:8000/redoc
+"""
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api.routes import auth
+from app.core.config import get_settings
+from app.core.errors import ApiError, error_body
+from app.core.logging import configure_logging
+
+settings = get_settings()
+configure_logging(settings.log_level)
+logger = logging.getLogger("learnpath")
+
+app = FastAPI(
+    title="LearnPath AI API",
+    version="0.1.0",
+    description="Backend for LearnPath AI (PRD PST_PD_168 v0.3): learning paths (F1), notes (F2), "
+    "progress and streaks (F3), quizzes (F4) and the study planner (F5).",
+)
+
+# CORS: only the listed frontend origins may call the API from a browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,  # tokens travel in the Authorization header, not cookies
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.exception_handler(ApiError)
+async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code,
+                        content=error_body(exc.code, exc.message, exc.details))
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # Drop the "input" field Pydantic echoes back: it could contain a submitted password.
+    details = [{k: v for k, v in e.items() if k in ("loc", "msg", "type")} for e in exc.errors()]
+    return JSONResponse(status_code=422,
+                        content=error_body("validation_error", "Invalid request", details))
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(_: Request, exc: Exception) -> JSONResponse:
+    logger.exception("Unhandled error: %s", type(exc).__name__)
+    return JSONResponse(status_code=500,
+                        content=error_body("internal_error", "Something went wrong"))
+
+
+@app.get("/api/health", tags=["meta"])
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+app.include_router(auth.router)

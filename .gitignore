@@ -19,3 +19,14 @@ Thumbs.db
 npm-debug.log*
 *.log
 !video/**/*.log
+
+# Backend (Python)
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.db

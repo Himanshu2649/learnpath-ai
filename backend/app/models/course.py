@@ -1,0 +1,34 @@
+import uuid
+
+import sqlalchemy as sa
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base, JSONType, Timestamps, UUIDPrimaryKey, enum_column
+from app.models.enums import Level, values
+
+
+class Course(UUIDPrimaryKey, Timestamps, Base):
+    """PRD §11 `courses`: belongs to a user or tutor.
+
+    Access rule (RBAC): the owner can do everything. A tutor can mark a course `is_shared`,
+    which lets every learner read it and track their own progress in it, but not edit it.
+    """
+
+    __tablename__ = "courses"
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        sa.ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(sa.String(200))
+    subject: Mapped[str] = mapped_column(sa.String(120), default="")
+    description: Mapped[str] = mapped_column(sa.Text, default="")
+    level: Mapped[str] = mapped_column(enum_column(*values(Level), name="level"),
+                                       default=Level.BEGINNER)
+    # Course-level prerequisites, e.g. ["Basic HTML"] (FR-1.4)
+    prerequisites: Mapped[list[str]] = mapped_column(JSONType, default=list)
+    is_shared: Mapped[bool] = mapped_column(sa.Boolean, default=False)
+    # Course status is *derived* from lesson progress per user (PRD §11), so it is not stored.
+
+    modules: Mapped[list["Module"]] = relationship(  # noqa: F821
+        back_populates="course", cascade="all, delete-orphan", order_by="Module.position"
+    )
