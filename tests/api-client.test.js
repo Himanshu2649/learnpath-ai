@@ -138,12 +138,16 @@ test('A 2xx answer that is not JSON is reported, not silently accepted', async (
   await assert.rejects(client.get('/api/courses'), err => err.kind === KINDS.UNEXPECTED);
 });
 
-test('401 tells the app the session is over', async () => {
+test('A rejected token tells the app the session is over; a wrong password does not', async () => {
   let ended = 0;
-  const client = createClient({ baseUrl: BASE, fetchImpl: fakeFetch(backendError(401, 'unauthorized', 'Token expired')),
-    onUnauthorized: () => { ended++; } });
+  const client = createClient({ baseUrl: BASE,
+    fetchImpl: fakeFetch(backendError(401, 'unauthorized', 'Token expired'), backendError(401, 'unauthorized', 'Incorrect email or password')),
+    getToken: () => 'old-token', onUnauthorized: () => { ended++; } });
   await assert.rejects(client.get('/api/me/profile'), err => err.kind === KINDS.UNAUTHORIZED);
   assert.equal(ended, 1);
+  await assert.rejects(client.post('/api/auth/login', { email: 'a@b.c', password: 'x' }, { auth: false }),
+    err => err.kind === KINDS.UNAUTHORIZED);
+  assert.equal(ended, 1);                       // no token was sent: just a failed login
 });
 
 test('No answer at all is a network error; GETs retry once, writes never', async () => {

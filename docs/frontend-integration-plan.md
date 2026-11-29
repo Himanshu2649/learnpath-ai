@@ -49,6 +49,15 @@ Add a small **API layer** without rewriting the UI:
 
 ## 4. Authentication flow
 
+> **Implemented in Phase 10B** (`src/api/session.js`, `src/api/auth.js`, `src/auth-views.js`,
+> `src/app.js`): token in memory + sessionStorage (`learnpath:session`: token, expiry, public
+> user record; never the password); restore on refresh by `GET /api/me/profile`; route guard
+> (only `#/login` and `#/register` without a session, with `?next=` back to where you were);
+> expiry timer + any rejected token → “Your session has ended”; logout/account switch clears
+> the workspace, aborts requests and drops late responses (session epochs); a failed restore
+> shows a retry screen, never demo data. Until 10C–10H, connected mode refuses the actions
+> that aren't connected yet instead of changing data that would only live in the tab.
+
 1. **Register / login:** the response is `{access_token, expires_in, user}`.
 2. **Where the token lives:** keep it in memory, plus `sessionStorage` if staying logged in across a reload matters. Avoid `localStorage` for tokens, because any injected script could read it.
 3. **Every request** sends `Authorization: Bearer <token>`.

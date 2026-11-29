@@ -1,5 +1,6 @@
 import { STORAGE_KEY, validateState, estimate, uid, dateKey } from './domain.js';
 import { createSeed } from './data.js';
+import { isConnected } from './api/config.js';
 export let storageError = '';
 export let corruptBackup = '';
 export function migrateLegacy(old) {
@@ -11,7 +12,17 @@ export function migrateLegacy(old) {
   base.settings={...base.settings,...old.settings,dailyGoal:Math.max(10,Math.min(240,old.settings?.dailyGoal||30))};
   return base;
 }
+// Connected mode (VITE_API_URL set): the account's data comes from the server, so the workspace
+// starts empty and is filled from API responses. The demo's localStorage data is neither read
+// nor changed (Phase 10H offers to import it); nothing is written to localStorage either.
+export function emptyWorkspace(settings = {}) {
+  const base = createSeed();
+  return { ...base, courses: [], sessions: [], history: [], attempts: [], plan: [], revisions: [],
+    timer: null, quizDraft: null, wizardDraft: null,
+    settings: { ...base.settings, name: '', ...settings } };
+}
 function load() {
+  if (isConnected()) return emptyWorkspace();
   try {
     const raw=localStorage.getItem(STORAGE_KEY);
     if(raw){corruptBackup=raw;const parsed=JSON.parse(raw);if(!validateState(parsed))throw new Error('The saved data format could not be read.');corruptBackup='';return parsed;}
@@ -27,9 +38,12 @@ function load() {
 }
 export const state=load();
 export function save() {
+  if(isConnected()) return true;   // connected: saved by the API call itself, never to localStorage
   if(corruptBackup) return false;
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageError='';return true;}
   catch{storageError='We couldn’t save your changes. Browser storage may be full or unavailable. Export your data, free some space, and try again.';return false;}
 }
+// Logout / account switch: drop everything that belonged to the previous account.
+export function clearWorkspace(settings) {Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,emptyWorkspace(settings));}
 export function reset() {Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,createSeed());corruptBackup='';storageError='';return save();}
 export function tickDay() {const today=dateKey();state.plan.filter(t=>t.status==='planned'&&t.date<today).forEach(t=>{t.status='missed';});}

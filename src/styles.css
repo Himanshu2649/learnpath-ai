@@ -71,3 +71,6 @@ main:focus-visible{outline:none!important}
 @media(max-width:575px){.dashboard-aside>.shishpal-card{order:3}.shishpal-scene{grid-template-columns:104px minmax(0,1fr)}.shishpal-stage{width:104px;height:190px}.shishpal-ask input{font-size:16px}}
 @media(max-width:359px){.shishpal-scene{grid-template-columns:92px minmax(0,1fr);gap:8px}.shishpal-stage{width:92px;height:172px}.shishpal-head h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.shishpal-fallback,.shishpal-fallback.hop{animation:none!important;transform:translateX(-50%)}}
+/* Connected mode (Phase 10B): the sign-in pages have no sidebar; same tokens and breakpoints. */
+.auth-shell{min-height:100vh;max-width:1180px;margin:0 auto;padding:36px 48px 48px}.auth-shell .auth-brand{display:inline-flex;margin-bottom:56px}.auth-shell main{padding:0}
+@media(max-width:767px){.auth-shell{padding:24px 20px 36px}.auth-shell .auth-brand{margin-bottom:32px}}

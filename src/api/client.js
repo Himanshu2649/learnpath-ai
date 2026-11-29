@@ -6,7 +6,8 @@
 //
 // Rules this file guarantees:
 // - Requests carry `Authorization: Bearer <token>` only when a token exists (getToken hook).
-// - A 401 calls onUnauthorized() once per response, so the app can clear the session.
+// - A 401 to a request that carried a token calls onUnauthorized() (the token was rejected),
+//   so the app can clear the session. A 401 without a token (wrong password) doesn't.
 // - Every request has a timeout; callers may also cancel with an AbortSignal.
 // - Writes (POST/PUT/PATCH/DELETE) are never retried automatically: repeating a write could
 //   create a duplicate (two study sessions, two quiz attempts). Only the caller may retry.
@@ -59,8 +60,11 @@ export function createClient({
         throw new ApiError({ kind: KINDS.NETWORK, message: '', details: { cause: String(cause?.message || cause) } });
       }
       try {
-        return await readResponse(response, onUnauthorized);
+        return await readResponse(response, token ? onUnauthorized : () => {});
       } catch (error) {
+        // An answer the server gave (e.g. 401) stays that answer, even if handling it just
+        // ended the session and so aborted the caller's signal.
+        if (error instanceof ApiError && error.status) throw error;
         if (signal?.aborted) throw new ApiError({ kind: KINDS.ABORTED });
         if (timedOut()) throw new ApiError({ kind: KINDS.TIMEOUT });
         throw error;

@@ -32,10 +32,26 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
 - [x] Unit tests (fake fetch) + live tests against a real local FastAPI on a throwaway DB (6/6)
 - [x] Secret scan of `src/` and the production build
 - [x] `npm test` 81/81, `npm run build` OK; no existing frontend file changed (demo identical)
-- [x] Report delivered — WAITING for approval before 10B (10A not committed)
+- [x] Approved; committed `8497690` (not pushed)
+
+## Phase 10B — Authentication and profile
+- [x] Finding: the frontend had no login/register UI; screens built from existing helpers/classes
+- [x] `src/api/session.js` — token in memory + sessionStorage, expiry margin, epochs, abort on logout
+- [x] `src/api/auth.js` — register/login/restore/profile GET+PUT, late-response guard, `formErrors`
+- [x] Client fix: 401 ends the session only when a token was sent; server errors win over abort
+- [x] `src/store.js` — connected mode: empty workspace, never reads/writes the demo localStorage
+- [x] `src/auth-views.js` + 3 lines of CSS; Settings side panel → account panel (connected only)
+- [x] `src/app.js` — route guard, boot/restore, unreachable screen, logout, expiry timer, Settings
+      and daily goal through the API, not-yet-connected actions refused with a message
+- [x] Tests: `npm test` 101 (95 pass, 6 live skipped); live 16/16; backend auth/profile 170 pass
+- [x] Builds: demo (no backend URL inside) and connected; both secret-free
+- [ ] Browser check of the real UI (no browser automation in this session) — manual steps below
+- [x] Approved subject to: login rate limiting (backend) — LoginGuard per IP+email (5/15 min) and
+      per IP (20/15 min), no account-wide lockout, 429 + Retry-After, FORWARDED_ALLOW_IPS fix in
+      the Dockerfile; tests `test_login_rate_limit.py` (8) + limiter unit test + live 429 test
+- [x] Committed separately: backend rate limiting `f6ee662`, then 10B (see git log); then 10C
 
 ## Later subphases (not started)
-- [ ] 10B Authentication and profile
 - [ ] 10C Courses and learning paths (F1)
 - [ ] 10D Smart notes (F2)
 - [ ] 10E Progress and streaks (F3)
@@ -60,3 +76,22 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
    fails with kind `network`, exactly what the app will show as "We couldn't reach…".
 5. Delete `backend/phase10-try.db` afterwards (it's git-ignored anyway).
 6. Demo mode: `npm run dev` with no `.env.local` → the app is exactly as before.
+
+## How to test 10B yourself (real UI)
+1. Terminal 1 — throwaway backend (as in 10A, port 8010, `CORS_ORIGINS=http://localhost:5173`).
+2. Terminal 2 — `echo 'VITE_API_URL=http://localhost:8010' > .env.local && npm run dev`
+   (Vite reads `.env.local` at start; it's git-ignored).
+3. Open http://localhost:5173 → you're sent to **Log in**. Try: empty submit (inline errors),
+   **Create an account**, then the same email again (“already exists”), a wrong password.
+4. After login: the sidebar shows your name and “Saved to your account”; the pill says “Your
+   account”. Settings → change name, level, daily goal → **Save** → refresh the page: still
+   there. Dashboard → daily goal → change → refresh: still there.
+5. Try a course action (e.g. Create course → save): “This part isn't connected to your account
+   yet. Nothing was changed.” (10C connects it).
+6. Settings → **Log out** → back at Log in; browser back button can't reach your pages.
+7. Log in as a second account in the same tab: none of the first account's data appears.
+8. Stop the backend and refresh: “A little detour … couldn't reach your learning workspace”
+   with **Try again** — never the demo data. Start it again → Try again → you're back.
+9. Expiry: DevTools → Application → Session Storage → edit `learnpath:session` and change one
+   character of the token → refresh → “Your session has ended. Please log in again.”
+10. Demo: `rm .env.local && npm run dev` → the original sample workspace, unchanged.

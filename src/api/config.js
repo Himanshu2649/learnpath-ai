@@ -30,10 +30,13 @@ export function resolveApiConfig(rawUrl) {
   return Object.freeze({ mode: MODES.CONNECTED, baseUrl: url.href.replace(/\/+$/, ''), problem: '' });
 }
 
-// `import.meta.env` exists in Vite (dev server and build); in plain Node tests it doesn't.
+// `import.meta.env` exists in Vite (dev server and build). Plain Node (the test runner) has no
+// import.meta.env, so there the same variable is read from process.env; browsers have no
+// `process`, so that branch never runs in the app.
 const fromVite = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_API_URL : undefined;
+const fromNode = typeof process !== 'undefined' ? process.env?.VITE_API_URL : undefined;
 
-export const apiConfig = resolveApiConfig(fromVite);
+export const apiConfig = resolveApiConfig(fromVite ?? fromNode);
 export const isConnected = () => apiConfig.mode === MODES.CONNECTED;
 if (apiConfig.problem && typeof console !== 'undefined') {
   // A misconfigured URL keeps the safe demo mode, and says why, instead of failing silently.

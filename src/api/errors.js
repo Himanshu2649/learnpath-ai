@@ -48,6 +48,9 @@ export class ApiError extends Error {
   // Safe to show: the backend's messages are written for learners; ours are fixed text.
   get userMessage() {
     if (this.kind === KINDS.RATE_LIMITED && this.retryAfter) {
+      if (this.retryAfter >= 90) {
+        return `${this.code === 'rate_limited' && /login/i.test(this.message) ? 'Too many login attempts. ' : ''}Please wait about ${Math.ceil(this.retryAfter / 60)} minutes and try again.`;
+      }
       return `Please wait ${this.retryAfter} seconds and try again.`;
     }
     return this.message;
