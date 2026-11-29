@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const values=new Map();
+globalThis.localStorage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+const {migrateLegacy,state,save,reset}=await import('../src/store.js');
+const {validateState,STORAGE_KEY}=await import('../src/domain.js');
+test('Persistence stores and restores the complete schema',()=>{assert.ok(save());const restored=JSON.parse(values.get(STORAGE_KEY));assert.ok(validateState(restored));assert.equal(restored.courses.length,3);assert.ok(restored.attempts.length>0);});
+test('Migration preserves flat legacy lessons, completion and handwritten notes',()=>{const legacy={courses:[{id:'old',title:'Legacy course',subject:'Programming',difficulty:'Beginner',lessons:[{id:'old-lesson',title:'Old lesson',completed:true,notes:'My handwritten revision'}]}],sessions:[{date:'2026-11-02',seconds:1200}]};const migrated=migrateLegacy(legacy);assert.equal(migrated.courses[0].modules[0].lessons[0].status,'completed');assert.equal(migrated.courses[0].modules[0].lessons[0].notes.revisionNotes,'My handwritten revision');assert.equal(migrated.sessions[0].minutes,20);assert.ok(validateState(migrated));});
+test('Quota failures are reported instead of claiming successful persistence',()=>{const original=localStorage.setItem;localStorage.setItem=()=>{throw new Error('QuotaExceededError');};assert.equal(save(),false);localStorage.setItem=original;assert.equal(save(),true);});
+test('Reset replaces edited state with complete demo data',()=>{state.courses=[];assert.ok(reset());assert.equal(state.courses.length,3);assert.ok(validateState(state));});
