@@ -1,0 +1,12 @@
+{
+  "source": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/walkthrough.webm",
+  "audio": "/Users/shubhmohta/Downloads/LearnPath-AI-Voiceover.mp3",
+  "audioSha256": "736b8789ae33f95e1ebe7a0617c03c2c36c5ef5fab470640cd6a11caa8605246",
+  "targetDuration": 180.08,
+  "syncOffset": 1.84,
+  "lastMarkerFrame": 1.8,
+  "markerFrames": 17,
+  "rawDuration": 183.48,
+  "rawFrameRate": "25/1",
+  "frameAlignmentTolerance": 0.04
+}
