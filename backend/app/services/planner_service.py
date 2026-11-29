@@ -230,3 +230,30 @@ def at_risk_options(shortfall: float, finish_date: date, availability: Mapping[s
     return AtRiskOptions(
         extra_minutes_per_study_day=math.ceil(shortfall / study_days) if study_days else None,
         suggested_deadline=finish_date, minutes_to_skip=shortfall)
+
+
+def plan_staleness(lessons: Sequence[PlanLesson], tasks: Iterable[Task]) -> list[str]:
+    """FR-5.6: why a saved plan no longer matches its courses (empty = up to date). The API
+    reports these so the client can *ask* the learner to recalculate, as the PRD describes.
+
+    - durations_changed: an open task's minutes differ from the lesson's current estimate
+      (e.g. the course level changed, so every paceFactor did);
+    - new_lessons: a remaining lesson has no task at all (added or regenerated lessons);
+    - lessons_finished: an open task is for a lesson that's now completed or skipped.
+    """
+    finished = {LessonStatus.COMPLETED, LessonStatus.SKIPPED}
+    by_id = {lesson.id: lesson for lesson in lessons}
+    lesson_tasks = [t for t in tasks if t.revision_topic is None and t.lesson_id is not None]
+    planned = {t.lesson_id for t in lesson_tasks if t.status != PlanTaskStatus.SKIPPED}
+    reasons = set()
+    for task in lesson_tasks:
+        lesson = by_id.get(task.lesson_id)
+        if lesson is None or task.status in KEPT_STATUSES:
+            continue
+        if lesson.status in finished:
+            reasons.add("lessons_finished")
+        elif abs(task.minutes - lesson.minutes) > 0.01:
+            reasons.add("durations_changed")
+    if any(lesson.status not in finished and lesson.id not in planned for lesson in lessons):
+        reasons.add("new_lessons")
+    return sorted(reasons)

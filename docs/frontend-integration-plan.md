@@ -35,14 +35,15 @@ Add a small **API layer** without rewriting the UI:
 |---|---|---|
 | 1. Config + client | — | `GET /api/health` |
 | 2. Auth | new login/register screen; sign-out in Settings | `POST /api/auth/register`, `/login` |
-| 3. Profile & settings | `settings-form`, `goal-edit`, goal wizard step 3 | `GET`/`PUT /api/me/profile` |
-| 4. Courses | dashboard, `course-form`, `course-delete`, search/filters (`course-filter`, `subject-filter`) | `GET /api/courses?q=&level=&subject=&status=`, `POST`/`PATCH`/`DELETE /api/courses/{id}` |
+| 3. Profile & settings | `settings-form` (incl. the name field), `goal-edit`, goal wizard step 3 | `GET`/`PUT /api/me/profile` (optional `name`) |
+| 3b. Move browser data (optional, once) | after the first login, if `localStorage['learnpath:atlas:v3']` exists: "Move your saved courses to your account?" | `POST /api/me/import-local-data` with `dry_run: true` (show `imported` + `skipped`), then without it; `409 already_imported` → hide the offer. Keep the local copy until the import succeeds |
+| 4. Courses | dashboard, `course-form`, `course-delete`, search/filters (`course-filter`, `subject-filter`) | `GET /api/courses?q=&level=&subject=&status=`, `POST`/`PATCH`/`DELETE /api/courses/{id}`; card colour = `course.color` (omit on create: the server applies the same palette rule). After a level change, if `plan_needs_recalculation` → existing `promptRecalculation()` |
 | 5. Path builder (F1) | `goal-form`, `path-regenerate`, `module-*`, `lesson-*` (add/edit/up/down/lock/delete/skip, `skip-reject`), `lesson-regenerate`, `module-regenerate` | `generate-path`, modules/lessons endpoints, `/regenerate`; reorder = `PATCH` with `position` / `module_id`; on `409 prerequisite_order` show the existing "keep order / undo" dialog and resend with `remove_broken_prerequisites: true` |
-| 6. Playlist import | `import-form` | `POST /api/courses/{id}/import-playlist` → poll `GET /api/tasks/{id}` (§5) |
+| 6. Playlist / video import | `import-form`; goal wizard "Use my video links" (`resources`) | playlist link → `POST /api/courses/{id}/import-playlist`; single video links (YouTube, or Vimeo with a title) → `POST /api/courses/{id}/import-videos` `{videos:[{url,title?,minutes?}]}`; both → poll `GET /api/tasks/{id}` (§5) |
 | 7. Lesson + notes (F2) | lesson view, `notes-edit`, `notes-fallback`, `notes-regenerate`, `notes-undo` | `GET`/`PATCH /api/lessons/{id}/notes`, `POST …/generate-notes` (`409 no_transcript` → existing No-transcript panel; `409 confirmation_required` → existing confirm dialog, resend with `confirm: true`; undo = `PATCH {restore_previous: true}`) |
 | 8. Timer + progress (F3) | `timer-*`, `manual-log`, `session-delete`, `lesson-complete`, progress view, dashboard tiles | `POST`/`GET`/`DELETE /api/study-sessions`, `PATCH /api/lessons/{id}` `{status}`, `GET /api/progress/summary?course_id=`, `/progress/activity?days=7` |
-| 9. Quizzes (F4) | `quiz-start`, `quiz-topic`, `quiz-form` (submit), results, `trend-scope`, `revision-add` | `POST /api/lessons/{id}/generate-quiz` or `POST /api/courses/{id}/adaptive-quiz` (`{topic_id}` / `{module_id}`), `GET /api/quizzes/{id}`, `POST …/attempts` (generate `submission_key = crypto.randomUUID()` when the quiz opens; `409 unanswered_questions` → existing "submit anyway?" dialog with `allow_unanswered: true`), `GET …/attempts`, `GET …/topic-performance`, `GET …/recommendations` |
-| 10. Planner (F5) | `planner-form`, `planner-recalculate`, `planner-reschedule`, `task-complete`, `task-skip`, `planner-today/week`, `week-prev/next`, `planner-focus-time`, `planner-extend` | `POST /api/courses/{id}/study-plan`, `GET /api/study-plans/{id}?view=&date=` (`plan_id` comes from `GET /api/courses/{id}`), `PATCH /api/plan-tasks/{id}`, `…/reschedule-missed`, `…/revision-tasks` |
+| 9. Quizzes (F4) | `quiz-start`, `quiz-topic`, `quiz-form` (submit), results, `trend-scope`, `revision-add` | `POST /api/lessons/{id}/generate-quiz` or `POST /api/courses/{id}/adaptive-quiz` (`{topic_id}` / `{module_id}`: AI-written when available; show the sample note when `fallback_reason` is set), `GET /api/quizzes/{id}`, `POST …/attempts` (generate `submission_key = crypto.randomUUID()` when the quiz opens; `409 unanswered_questions` → existing "submit anyway?" dialog with `allow_unanswered: true`), `GET …/attempts`, `GET …/topic-performance`, `GET …/recommendations` |
+| 10. Planner (F5) | `planner-form`, `planner-recalculate`, `planner-reschedule`, `task-complete`, `task-skip`, `planner-today/week`, `week-prev/next`, `planner-focus-time`, `planner-extend` | planner `courseId: "all"` → `POST /api/study-plans` (combined, shared capacity); one course → `POST /api/courses/{id}/study-plan`; find plans after reload with `GET /api/study-plans`. A course is in at most one plan: on `409 course_in_other_plan` ask "Move this course's plan into All courses?" and resend with `move_existing_plans: true`; show `excluded_course_ids` as "planned separately"; `new_courses` in `recalculation_reasons` → the existing refresh prompt; `GET /api/study-plans/{id}?view=&date=` (each task has `course_id`; show `needs_recalculation` as the existing "Give your plan a refresh?" prompt), `PATCH /api/plan-tasks/{id}`, `…/reschedule-missed`, `…/revision-tasks` |
 | 11. Clean-up | `demo-reset`, `export-data`, storage-error UI | Keep export as a client-side JSON download of API data; "reset" becomes "log out"/demo account |
 | 12. CORS + deploy | — | Add the deployed origin to `CORS_ORIGINS` |
 
@@ -79,7 +80,8 @@ for (;;) {
 | Frontend field | Backend field | Notes |
 |---|---|---|
 | `course.difficulty` (`"Beginner"`) | `course.level` (`"beginner"`) | lower-case enum |
-| `course.color`, `course.goal`, `course.resources`, `course.video` | — | `color` stays client-side (or add a column later); goal lives in the **profile**; individual video links: see gap G3 |
+| `course.color` | `color` | same palette values |
+| `course.goal`, `course.resources`, `course.video` | — | goal lives in the **profile**; video links are imported as lessons (`import-videos`) |
 | `lesson.video` | `video_url` | |
 | `lesson.minutes` | `duration_minutes` | `duration_unknown` replaces `unknownDuration` |
 | `lesson.topicIds` (names) | `topics` (names, sorted) | topic **IDs** appear in notes/quizzes (`topic_id`) |
@@ -89,13 +91,13 @@ for (;;) {
 | `settings.dailyGoal` | `daily_goal_minutes` | |
 | `settings.weeklyHours` | `weekly_minutes` | × 60 |
 | `settings.availability` `{0: …, 6: …}` (Sun = 0) | `availability` `{"mon": …, "sun": …}` | map indexes to names |
-| `settings.name` | `user.name` | read from register/login; **no update endpoint** (gap G1) |
+| `settings.name` | `user.name` / profile `name` | change it with `PUT /api/me/profile` `{…, name}` |
 | `settings.level`, `showPracticeTasks` | profile `level`, `show_practice_tasks` | |
 | `sessions[]` | `GET /api/study-sessions` | `source` same values |
 | `history[].type` `lesson` / `session` / `quiz` / `plan` | `lesson_completed` / `session_logged` / `quiz_submitted` / `plan_rescheduled` | `date` → `local_date` |
 | `attempts[].topics` keyed by topic name | `topic_results[]` with `topic_id` + `topic` | |
 | quiz `answer` index (number) | `correct_answer` (text) shown only after submitting | submit the index as a JSON number |
-| `planner` `{startDate, deadline, courseId: "all"}` | one plan **per course** | multi-course plan (gap G2) |
+| `planner` `{startDate, deadline, courseId: "all"}` | combined plan (`POST /api/study-plans`, `combined: true`) | `courseId: <id>` → the course's own plan |
 | `plan[].minutes`, `longSession` | `planned_minutes`, `long_session` | |
 | health `"On track"` | `health: "on-track"`, `health_label: "On track"` | use the label |
 | Derived values (progress %, streak, plan health) | returned by the server | stop recomputing locally; keep `domain.js` only for the offline demo mode |
@@ -115,21 +117,27 @@ Map backend responses onto the PRD §12 states the UI already has:
 | `409 no_transcript` | existing No-transcript panel (both fallback buttons) |
 | `409 unanswered_questions` | existing "submit anyway?" dialog |
 | `409 already_submitted` / `import_in_progress` | reuse the existing attempt / task (`details`) |
+| `409 already_imported` | browser data was already moved: hide the import offer |
+| `409 course_in_other_plan` | "This course has its own plan — move it into All courses?" → resend with `move_existing_plans: true` |
 | `422 validation_error` | inline field errors from `details[].loc` + `msg` |
 | `429 rate_limited` | "Please wait N seconds" from `details.retry_after_seconds` |
 | `502` / network failure | Generation failed: offer retry or manual editing |
 | `source: "sample"` + `fallback_reason` | small note "AI unavailable, showing sample content" |
 | `low_confidence: true` | "Generated from title & description" label (already exists) |
 
-## 8. Gaps found during this review (decide before integrating)
+## 8. Gaps found during the Phase 8 review — all resolved in Phase 9
 
-| # | Gap | Suggested resolution |
+| # | Gap | Resolution (Phase 9) |
 |---|---|---|
-| G1 | No endpoint to change the display name | Add optional `name` to `PUT /api/me/profile` |
-| G2 | Frontend can plan **all courses together**; the backend plans per course | Integrate per-course plans first; a combined view can merge plans client-side |
-| G3 | Goal wizard accepts individual video links (and Vimeo); backend imports YouTube **playlists** and has no "video list" input for `generate-path` | Use playlist import for playlists; for single links, create lessons via `POST /api/courses/{id}/lessons`; optionally add a `resources` field to `generate-path` (the generator already supports it) |
-| G4 | Course `color` | Keep in the frontend (per-course map) or add a column |
-| G5 | Migrating existing localStorage data | One-time "Upload my local data" import that replays courses/lessons/sessions through the API |
+| G1 | No endpoint to change the display name | ✅ optional `name` on `PUT /api/me/profile` |
+| G2 | Frontend plans **all courses together** | ✅ combined plan `POST /api/study-plans` (shared daily capacity, course-by-course queue, stored membership, one plan per course, move with history); per-course plans unchanged |
+| G3 | Individual video links and Vimeo | ✅ `POST /api/courses/{id}/import-videos` (YouTube metadata read; Vimeo with a title); hand-made Vimeo lessons via `POST /lessons` |
+| G4 | Course `color` | ✅ `courses.color`, same palette and default rule |
+| G5 | Migrating existing localStorage data | ✅ `POST /api/me/import-local-data` (dry run, one-time, all-or-nothing) |
+
+Still client-side by design: the running timer, quiz/goal drafts, toasts and dialogs. Plan tasks
+from the browser aren't imported; the learner builds a new plan (one click with the imported
+planner dates).
 
 ## 9. Verification checklist for the integration phase
 
@@ -139,3 +147,7 @@ Map backend responses onto the PRD §12 states the UI already has:
 - [ ] Token expiry, 403/404, 409 dialogs, 422 field errors and 429 waits are all visible.
 - [ ] Playlist import polling stops when leaving the view and resumes cleanly.
 - [ ] The deployed origin is in `CORS_ORIGINS`; no API key or secret is in frontend code.
+- [ ] Browser-data import: dry run shows counts and skipped items; the real import shows the same
+      courses, colours, statuses, sessions and quiz history; a second try is refused; the local
+      copy is only cleared after success.
+- [ ] Combined planner ("all courses") and single-course planner both match today's screens.

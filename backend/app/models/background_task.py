@@ -16,6 +16,13 @@ class BackgroundTask(UUIDPrimaryKey, Timestamps, Base):
     """
 
     __tablename__ = "background_tasks"
+    __table_args__ = (
+        # The browser-data import (POST /api/me/import-local-data) is one-time per learner; the
+        # database refuses a second one even if two requests race. Migration 0006.
+        sa.Index("uq_background_tasks_one_local_import", "user_id", unique=True,
+                 postgresql_where=sa.text("kind = 'import_local_data'"),
+                 sqlite_where=sa.text("kind = 'import_local_data'")),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         sa.ForeignKey("users.id", ondelete="CASCADE"), index=True

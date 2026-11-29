@@ -15,7 +15,7 @@ Only tutors can share a course (checked in the course routes).
 import uuid
 from enum import StrEnum
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -93,3 +93,14 @@ async def progress_by_lesson(session: AsyncSession, user_id: uuid.UUID,
     rows = await session.scalars(select(LessonProgress).where(
         LessonProgress.user_id == user_id, LessonProgress.lesson_id.in_(lesson_ids)))
     return {row.lesson_id: row for row in rows}
+
+
+async def my_course_ids(session: AsyncSession, user: User) -> list[uuid.UUID]:
+    """"Your courses": the ones you own, plus tutor-shared ones you've started (have progress
+    in), oldest first. Used by the progress summary and combined study plans."""
+    started = (select(Lesson.course_id).join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
+               .where(LessonProgress.user_id == user.id))
+    rows = await session.scalars(select(Course.id).where(or_(
+        Course.owner_id == user.id, and_(Course.is_shared.is_(True), Course.id.in_(started))))
+        .order_by(Course.created_at, Course.id))
+    return list(rows)

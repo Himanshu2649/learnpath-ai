@@ -19,7 +19,7 @@ from app.ai.client import JSONProvider, get_ai_provider
 from app.ai.generation import ai_or_fallback
 from app.api.access import get_course, get_lesson, get_module, progress_by_lesson
 from app.api.lesson_status import progress_row
-from app.api.planning import load_plan, plan_id_for
+from app.api.planning import plan_state
 from app.api.presenters import all_lesson_ids, course_detail, lesson_out, module_out
 from app.api.structure import (
     enforce_prerequisite_order,
@@ -297,14 +297,14 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
               for x in ordered_lessons(course)]
     pace = suggested_pace(ps.remaining(states), profile.weekly_minutes if profile else 0,
                           local_today(user.timezone))
+    plan_id, plan_stale = await plan_state(session, user, course)
     return GeneratePathResponse(
-        course=course_detail(course, access, progress,
-                             await plan_id_for(session, user, course.id)),
+        course=course_detail(course, access, progress, plan_id, plan_stale),
         template=choice.label, source=choice.source, fallback_reason=choice.reason,
         recommended_prerequisites=course.prerequisites,
         suggested_pace=SuggestedPaceOut(**vars(pace)),
         summary=GenerationSummary(**vars(counts), removed=len(removed)),
-        plan_needs_recalculation=await load_plan(session, user, course.id) is not None)
+        plan_needs_recalculation=plan_stale)
 
 
 @router.post("/modules/{module_id}/regenerate", response_model=RegenerateModuleResponse)
@@ -348,7 +348,7 @@ async def regenerate_module(module_id: uuid.UUID, user: CurrentUser,
     progress = await progress_by_lesson(session, user.id, [x.id for x in module.lessons])
     return RegenerateModuleResponse(
         module=module_out(module, progress),
-        plan_needs_recalculation=await load_plan(session, user, course.id) is not None)
+        plan_needs_recalculation=(await plan_state(session, user, course))[1])
 
 
 @router.post("/lessons/{lesson_id}/regenerate", response_model=RegenerateLessonResponse)
@@ -379,4 +379,4 @@ async def regenerate_lesson(lesson_id: uuid.UUID, user: CurrentUser,
     progress = (await progress_by_lesson(session, user.id, [lesson.id])).get(lesson.id)
     return RegenerateLessonResponse(
         lesson=lesson_out(lesson, progress),
-        plan_needs_recalculation=await load_plan(session, user, course.id) is not None)
+        plan_needs_recalculation=(await plan_state(session, user, course))[1])

@@ -34,6 +34,8 @@ BODIES = {
     ("POST", "/api/courses/{course_id}/generate-path"): {"confirm": True, "use_ai": False},
     ("POST", "/api/courses/{course_id}/import-playlist"): {
         "url": "https://www.youtube.com/playlist?list=PLsecuritytest01", "confirm": True},
+    ("POST", "/api/courses/{course_id}/import-videos"): {
+        "videos": [{"url": "https://www.youtube.com/watch?v=securitytes"}], "confirm": True},
     ("POST", "/api/lessons/{lesson_id}/generate-notes"): {"confirm": True},
     ("PATCH", "/api/lessons/{lesson_id}/notes"): {"summary": "Overwritten"},
     ("POST", "/api/study-sessions"): {"date": "2026-01-01", "minutes": 10, "source": "manual",

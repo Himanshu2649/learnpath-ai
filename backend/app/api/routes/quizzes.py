@@ -20,10 +20,11 @@ from sqlalchemy.orm import selectinload
 from app.ai.client import JSONProvider, get_ai_provider
 from app.ai.generation import ai_or_fallback
 from app.api.access import get_course, get_lesson, progress_by_lesson
-from app.api.planning import load_plan
+from app.api.planning import plan_containing
 from app.api.routes.notes import lesson_topic_names
 from app.api.structure import ordered_lessons
 from app.api.topics import course_topics, resolve_topics
+from app.core.config import get_settings
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.rate_limit import GenerationUser
@@ -37,6 +38,7 @@ from app.models import (
     QuizAttemptAnswer,
     QuizQuestion,
     Topic,
+    Transcript,
     User,
 )
 from app.models.enums import ActivityType, NotesSource, QuestionType, QuizScope
@@ -67,11 +69,12 @@ from app.services.quiz_generator import (
     bank_for,
     next_difficulty,
     parse_ai_questions,
+    scope_material,
     select_questions,
 )
 from app.services.scoring_service import Question, score_quiz
 from app.services.topic_performance import AttemptTopics, TopicStatus, topic_performance
-from app.services.transcript_service import get_transcript
+from app.services.transcript_service import get_transcript, youtube_video_id
 
 router = APIRouter(prefix="/api")
 CHOICE_TYPES = {QuestionType.MCQ, QuestionType.TRUE_FALSE}
@@ -412,9 +415,12 @@ async def generate_lesson_quiz(lesson_id: uuid.UUID, body: LessonQuizRequest,
 
 @router.post("/courses/{course_id}/adaptive-quiz", response_model=GeneratedQuiz, status_code=201)
 async def adaptive_quiz(course_id: uuid.UUID, body: AdaptiveQuizRequest, user: GenerationUser,
-                        session: SessionDep) -> GeneratedQuiz:
-    """FR-4.6 adaptive mix, FR-4.5 topic practice, or a module quiz, selected from the sample
-    question bank exactly like the frontend's selectQuestions()."""
+                        session: SessionDep,
+                        provider: JSONProvider | None = Depends(get_ai_provider),
+                        ) -> GeneratedQuiz:
+    """FR-4.6 adaptive mix (selected like the frontend's selectQuestions()), or FR-4.1/4.5
+    module and topic quizzes: AI-written from your notes and cached transcripts when Groq is
+    configured, otherwise (or if the AI result fails validation) selected the same way."""
     course, _ = await get_course(session, user, course_id, structure=True)
     names = await _topic_names(session, course.id)
     lessons = await _quiz_lessons(session, user, course)
@@ -432,11 +438,29 @@ async def adaptive_quiz(course_id: uuid.UUID, body: AdaptiveQuizRequest, user: G
                 {"loc": ["body", "module_id"], "msg": "Unknown module",
                  "type": "module_not_found"}])
 
-    picked = select_questions(await _question_pool(session, user, course), lessons,
-                              attempts, topic=topic_name,
-                              module_id=module.id if module else None, count=body.count)
-    if not picked:
-        raise _no_questions(None)
+    pool = await _question_pool(session, user, course)
+
+    def selection() -> list[_NewQuestion]:
+        return _from_bank(select_questions(pool, lessons, attempts, topic=topic_name,
+                                           module_id=module.id if module else None,
+                                           count=body.count))
+
+    difficulty = next_difficulty(attempts)
+    questions, source, reason = None, NotesSource.SAMPLE, None
+    if module is not None or topic_name is not None:          # FR-4.1: AI-written if possible
+        want_ai = (provider is not None) if body.use_ai is None else body.use_ai
+        if want_ai and provider is None:
+            reason = "ai_not_configured"
+        elif want_ai:
+            outcome = await _ai_scope_quiz(session, user, course, module, topic_name, names,
+                                           body.count, difficulty, provider, selection)
+            if outcome is not None:
+                questions, reason = outcome.value, outcome.fallback_reason
+                source = NotesSource.AI if outcome.source == "ai" else NotesSource.SAMPLE
+    if questions is None:
+        questions = selection()
+    if not questions:
+        raise _no_questions(reason)
     if topic_name:
         scope, title = QuizScope.TOPIC, f"{topic_name} · Focused practice"
     elif module:
@@ -444,12 +468,58 @@ async def adaptive_quiz(course_id: uuid.UUID, body: AdaptiveQuizRequest, user: G
     else:
         scope, title = QuizScope.ADAPTIVE, f"{course.title} · Mixed practice"
     quiz = await _save_quiz(session, user, course, scope=scope, title=title,
-                            difficulty=next_difficulty(attempts), source=NotesSource.SAMPLE,
-                            questions=_from_bank(picked), module_id=body.module_id,
-                            topic_id=body.topic_id)
+                            difficulty=difficulty, source=source, questions=questions,
+                            module_id=body.module_id, topic_id=body.topic_id)
     await session.commit()
     return GeneratedQuiz(**_quiz_out(quiz, await _topic_names(session, course.id)),
-                         fallback_reason=None)
+                         fallback_reason=reason)
+
+
+async def _ai_scope_quiz(session, user: User, course: Course, module, topic_name: str | None,
+                         names: dict[str, str], count: int, difficulty: int,
+                         provider: JSONProvider, selection):
+    """AI questions for a module or a topic from your notes and *cached* transcripts of its
+    lessons (never fetches transcripts here: a module could need 8 YouTube calls). Returns None
+    when there's no material, so the caller uses the sample-bank selection without an AI call.
+    """
+    scoped = (list(module.lessons) if module is not None else
+              [x for x in ordered_lessons(course) if any(t.name == topic_name for t in x.topics)])
+    if not scoped:
+        return None
+    ids = [x.id for x in scoped]
+    notes = {n.lesson_id: n for n in await session.scalars(select(LessonNotes).where(
+        LessonNotes.user_id == user.id, LessonNotes.lesson_id.in_(ids)))}
+    video_ids = {x.id: youtube_video_id(x.video_url) for x in scoped}
+    cached = {t.video_id: t.text for t in await session.scalars(select(Transcript).where(
+        Transcript.video_id.in_([v for v in video_ids.values() if v]),
+        Transcript.status == "available"))}
+    material = scope_material([
+        (x.title,
+         {"summary": notes[x.id].summary, "takeaways": notes[x.id].takeaways,
+          "key_concepts": [{"term": c["term"], "definition": c["definition"]}
+                           for c in notes[x.id].key_concepts]} if x.id in notes else None,
+         cached.get(video_ids[x.id]))
+        for x in scoped], get_settings().transcript_max_chars)
+    if not material:
+        return None
+    topics = ([topic_name] if topic_name else
+              sorted({t.name for x in scoped for t in x.topics}))
+
+    def parse(data: dict) -> list[_NewQuestion]:
+        questions = parse_ai_questions(data, topics, count)
+        source_of = {t: next((x.id for x in scoped if any(tp.name == t for tp in x.topics)),
+                             scoped[0].id) for t in topics}
+        return [_NewQuestion(q.type, q.prompt, q.options, q.answer, q.explanation, q.topic,
+                             q.difficulty, source_of.get(q.topic, scoped[0].id))
+                for q in questions]
+
+    return await ai_or_fallback(
+        provider, task="quiz",
+        data={"quiz_scope": "module" if module is not None else "topic",
+              "title": module.title if module is not None else topic_name,
+              "lesson_topics": topics, "count": count, "target_difficulty": difficulty,
+              "lessons": material},
+        parse=parse, fallback=selection)
 
 
 @router.get("/courses/{course_id}/recommendations", response_model=Recommendations)
@@ -464,7 +534,7 @@ async def recommendations(course_id: uuid.UUID, user: CurrentUser,
     lessons = ordered_lessons(course)
     with_notes = set(await session.scalars(select(LessonNotes.lesson_id).where(
         LessonNotes.user_id == user.id, LessonNotes.lesson_id.in_([x.id for x in lessons]))))
-    plan = await load_plan(session, user, course.id)
+    plan = await plan_containing(session, user, course.id)
     return Recommendations(course_id=course.id, recommendations=[Recommendation(
         topic_id=t.topic_id, topic=t.topic, score=t.score,
         revision_lessons=[RevisionLesson(lesson_id=x.id, title=x.title,

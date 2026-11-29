@@ -18,6 +18,7 @@ from app.services.playlist_service import (
 
 # The autouse `playlists` fixture swaps the fetcher out; keep the real one for its own test.
 REAL_FETCH = playlist_service.fetch_playlist_entries
+REAL_VIDEO_INFO = playlist_service.fetch_video_info
 LIST = "PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU"
 
 
@@ -181,3 +182,82 @@ def test_real_fetcher_calls_yt_dlp_in_flat_mode(monkeypatch):
     assert seen["url"] == canonical_url(LIST) and seen["download"] is False
     assert seen["options"]["extract_flat"] == "in_playlist"
     assert seen["options"]["playlistend"] == 2 and seen["options"]["skip_download"] is True
+
+
+# ---------- Phase 9: single video links ----------
+
+@pytest.mark.parametrize("url, expected", [
+    ("https://www.youtube.com/watch?v=W6NZfCO5SIk", ("youtube", "W6NZfCO5SIk")),
+    ("https://youtu.be/W6NZfCO5SIk?t=30", ("youtube", "W6NZfCO5SIk")),
+    ("https://m.youtube.com/shorts/W6NZfCO5SIk", ("youtube", "W6NZfCO5SIk")),
+    ("https://www.youtube.com/watch?v=W6NZfCO5SIk&list=PLx", ("youtube", "W6NZfCO5SIk")),
+    ("https://vimeo.com/76979871", ("vimeo", "76979871")),
+    ("https://player.vimeo.com/video/76979871?h=abc", ("vimeo", "76979871")),
+])
+def test_video_link_canonical_forms(url, expected):
+    from app.services.playlist_service import video_link
+
+    link = video_link(url)
+    assert (link.provider, link.video_id) == expected
+    assert link.url in (f"https://www.youtube.com/watch?v={expected[1]}",
+                        f"https://vimeo.com/{expected[1]}")
+
+
+@pytest.mark.parametrize("url", ["http://vimeo.com/76979871", "https://vimeo.com/abc",
+                                 "https://evil.com/watch?v=W6NZfCO5SIk",
+                                 "https://www.youtube.com/playlist?list=PLabcdefghij",
+                                 "https://player.vimeo.com/video/", "not a url"])
+def test_video_link_rejects(url):
+    from app.services.playlist_service import InvalidVideoUrl, video_link
+
+    with pytest.raises(InvalidVideoUrl):
+        video_link(url)
+
+
+def test_merge_videos_prefers_learner_values_and_skips_untitled_failures():
+    from app.services.playlist_service import merge_videos
+
+    yt = {"provider": "youtube", "title": None, "minutes": None}
+    requested = [{**yt, "video_id": "a", "url": "u/a"},
+                 {**yt, "video_id": "b", "url": "u/b", "title": "Mine", "minutes": 3},
+                 {**yt, "video_id": "c", "url": "u/c"},
+                 {"provider": "vimeo", "video_id": "1", "url": "v/1", "title": "V",
+                  "minutes": None}]
+    fetched = {"a": {"title": " A  title ", "duration": 90}, "b": {"title": "B", "duration": 60},
+               "c": "private"}
+    merged = merge_videos(requested, fetched)
+    assert [(v.title, v.minutes) for v in merged.videos] == [("A title", 1.5), ("Mine", 3),
+                                                             ("V", None)]
+    assert [(s.position, s.reason) for s in merged.skipped] == [(3, "private")]
+
+
+def test_real_video_fetcher_reads_each_video_and_reports_failures(monkeypatch):
+    """The real fetch_video_info with a fake yt_dlp.YoutubeDL (no network)."""
+    import yt_dlp
+
+    seen = {"urls": []}
+
+    class FakeYDL:
+        def __init__(self, options):
+            seen["options"] = options
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def extract_info(self, url, download, process):
+            seen["urls"].append(url)
+            if url.endswith("private0001"):
+                raise yt_dlp.utils.DownloadError("ERROR: Private video. Sign in")
+            if url.endswith("gone0000001"):
+                raise yt_dlp.utils.DownloadError("ERROR: Video unavailable")
+            return {"title": "Real title", "duration": 125, "formats": ["ignored"]}
+
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
+    found = REAL_VIDEO_INFO(["okvideo0001", "private0001", "gone0000001"], 10.0)
+    assert found == {"okvideo0001": {"title": "Real title", "duration": 125},
+                     "private0001": "private", "gone0000001": "unavailable"}
+    assert seen["urls"][0] == "https://www.youtube.com/watch?v=okvideo0001"
+    assert seen["options"]["noplaylist"] is True and seen["options"]["skip_download"] is True

@@ -148,7 +148,7 @@ backend/
 │   ├── ai/                  # Groq client, generation flow, prompts/, output_schemas/
 │   ├── workers/             # playlist import background job
 │   └── data/                # sample paths, notes and question banks (exported from src/)
-├── alembic/versions/        # 0001 initial … 0005 playlist import
+├── alembic/versions/        # 0001 initial … 0006 colours, combined plans, local import
 ├── scripts/                 # seed_demo, ai_check, benchmark, generate_parity_fixtures.mjs
 ├── tests/                   # unit/, integration/, fixtures/ (parity.json), conftest.py
 ├── Dockerfile · .dockerignore · pyproject.toml · uv.lock · alembic.ini · .env.example
@@ -282,13 +282,13 @@ Every error has the same shape: `{"error": {"code", "message", "details"}}`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET`/`PUT /api/me/profile` |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET`/`PUT /api/me/profile`, `POST /api/me/import-local-data` (one-time) |
 | Courses | `GET`/`POST /api/courses`, `GET`/`PATCH`/`DELETE /api/courses/{id}`, `POST /api/courses/{id}/modules`, `PATCH`/`DELETE /api/modules/{id}`, `POST /api/courses/{id}/lessons`, `PATCH`/`DELETE /api/lessons/{id}` |
-| F1 Paths | `POST /api/courses/{id}/generate-path`, `POST /api/modules/{id}/regenerate`, `POST /api/lessons/{id}/regenerate`, `POST /api/courses/{id}/import-playlist`, `GET /api/tasks/{id}` |
+| F1 Paths | `POST /api/courses/{id}/generate-path`, `POST /api/modules/{id}/regenerate`, `POST /api/lessons/{id}/regenerate`, `POST /api/courses/{id}/import-playlist`, `POST /api/courses/{id}/import-videos`, `GET /api/tasks/{id}` |
 | F2 Notes | `GET`/`PATCH /api/lessons/{id}/notes`, `POST /api/lessons/{id}/generate-notes` |
 | F3 Progress | `POST`/`GET /api/study-sessions`, `DELETE /api/study-sessions/{id}`, `GET /api/progress/summary`, `GET /api/progress/activity` |
 | F4 Quizzes | `GET /api/quizzes/{id}`, `POST`/`GET /api/quizzes/{id}/attempts`, `GET /api/courses/{id}/topic-performance`, `POST /api/lessons/{id}/generate-quiz`, `POST /api/courses/{id}/adaptive-quiz`, `GET /api/courses/{id}/recommendations` |
-| F5 Planner | `POST /api/courses/{id}/study-plan`, `GET /api/study-plans/{id}`, `PATCH /api/plan-tasks/{id}`, `POST /api/study-plans/{id}/reschedule-missed`, `POST /api/study-plans/{id}/revision-tasks` |
+| F5 Planner | `POST /api/courses/{id}/study-plan`, `POST /api/study-plans` (combined), `GET /api/study-plans`, `GET /api/study-plans/{id}`, `PATCH /api/plan-tasks/{id}`, `POST /api/study-plans/{id}/reschedule-missed`, `POST /api/study-plans/{id}/revision-tasks` |
 
 ### Testing
 

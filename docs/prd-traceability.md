@@ -54,7 +54,7 @@ this machine · ⨯ not in backend scope
 
 | ID | Requirement | Implementation | Tests | Status |
 |---|---|---|---|---|
-| FR-4.1 | Lesson/module/topic quizzes; AI (extended) | `routes/quizzes.py::generate_lesson_quiz`, `adaptive_quiz`, `services/quiz_generator.py` | `integration/test_generation.py` | ◐ AI for lesson quizzes; module/topic quizzes are selected (bank + generated questions), not AI-written |
+| FR-4.1 | Lesson/module/topic quizzes; AI (extended) | `routes/quizzes.py::generate_lesson_quiz`, `adaptive_quiz` + `_ai_scope_quiz`, `services/quiz_generator.py::scope_material` | `integration/test_generation.py::test_module_quiz_is_ai_written_from_your_notes`, `test_topic_quiz_is_ai_written_and_invalid_output_falls_back`, `test_scope_quiz_*`, `unit/test_quiz_generation_rules.py::test_scope_material_*` | ✅ (Phase 9) AI for lesson, module and topic quizzes from notes + cached transcripts; fallback = selection |
 | FR-4.2 | Score = correct ÷ total; answers + explanations after | `services/scoring_service.py` | parity `test_score_quiz`, `test_prd_acceptance_ten_questions_six_correct_is_60` | ✅ |
 | FR-4.3 | Last 3 attempts per topic | `services/topic_performance.py` | parity `test_topic_performance`, `test_topic_performance_ties_*`, `test_only_last_three_attempts_count` | ✅ |
 | FR-4.4 | Weak < 60, Needs review 60–79, Strong ≥ 80; < 3 answered → Not enough data | `topic_performance.classify` | `unit/test_quiz_rules.py::test_classification_thresholds`, parity | ✅ |
@@ -74,9 +74,19 @@ this machine · ⨯ not in backend scope
 | FR-5.3 | Distribute lessons | `schedule` | `test_prd_acceptance_weekdays_only_and_on_track` | ✅ |
 | FR-5.4 | Missed + reschedule without loss/duplication | `mark_missed`, `/reschedule-missed` | `test_prd_acceptance_missed_monday_is_rescheduled_without_duplicates`, parity | ✅ |
 | FR-5.5 | Skip removes from plan and completion %, reversible | `api/lesson_status.py` → `replan_if_planned` | `test_skip_replans_excludes_from_completion_and_is_reversible` | ✅ |
-| FR-5.6 | Recalculate keeps completed | `POST /courses/{id}/study-plan` | `test_completed_tasks_are_kept_through_recalculation`, `test_prd_acceptance_halving_time_*` | ◐ recalculation works; changing course level/profile doesn't *flag* the plan (generate-path does via `plan_needs_recalculation`) |
+| FR-5.6 | Recalculate keeps completed; prompt when the course changes | `POST /courses/{id}/study-plan`, `POST /study-plans`, `planner_service.plan_staleness`, `planning.plan_state` | `test_completed_tasks_are_kept_through_recalculation`, `test_prd_acceptance_halving_time_*`, `test_level_change_asks_for_recalculation`, `unit/test_planner_rules.py::test_plan_staleness_reasons`, `test_paths.py::test_plan_needs_recalculation_flag` | ✅ (Phase 9) `needs_recalculation` + reasons on plans and courses (level change, new lessons, finished lessons) |
 | FR-5.7 | Completing a lesson marks task done | `lesson_status.set_status` | `test_completion_logs_one_event_and_marks_plan_tasks_done`, `test_completing_from_the_lesson_marks_the_task_done` | ✅ |
 | FR-5.8 | Health + planned vs done this week | `plan_health`, `week_summary` | parity `test_plan_health`, `test_week_of_and_week_summary_*` | ✅ |
+
+## Phase 9 additions (frontend features the backend didn't have yet)
+
+| Feature | Implementation | Tests | Status |
+|---|---|---|---|
+| Display name in Settings | `PUT /api/me/profile` optional `name` | `integration/test_profile.py::test_display_name_can_be_changed_through_the_profile` | ✅ |
+| Combined "all courses" plan, shared daily capacity | `POST`/`GET /api/study-plans`, `DELETE /api/study-plans/{id}`, `planning.plan_courses` / `set_members` / `plan_containing`, the one `replan()`; migration 0006: `study_plan_courses` (stored membership + `UNIQUE(user_id, course_id)`, backfilled), `study_plans.course_mode`, nullable `course_id` | `integration/test_planner.py::test_combined_*`, `test_selected_courses_*`, `test_a_course_is_in_at_most_one_plan`, `test_move_existing_plans_keeps_completed_work`, `test_deleting_a_course_*`, `test_new_courses_*`, `test_deleting_a_plan_*`, `test_a_course_that_stops_being_shared_*`, `test_database_enforces_*`; `test_migrations.py::test_0006_backfills_*` | ✅ |
+| Individual YouTube videos; Vimeo | `POST /api/courses/{id}/import-videos`, `playlist_service.video_link` / `merge_videos` / `fetch_video_info`, worker `kind=import_videos`; manual Vimeo lessons via `POST /lessons` | `integration/test_video_imports.py`, `unit/test_playlist_rules.py::test_video_link_*`, `test_merge_videos_*`, `test_real_video_fetcher_*` | ✅ (YouTube metadata via yt-dlp: same limits as playlists) |
+| Persistent course colours | `courses.color` (0006), palette rule in `routes/courses.py` | `integration/test_courses.py::test_course_colours_persist_and_cycle_like_the_frontend` | ✅ |
+| One-time localStorage import | `POST /api/me/import-local-data`, `services/local_import.py`, `routes/local_import.py`; partial unique index on `background_tasks` (0006) | `unit/test_local_import.py` (real `createSeed()` export), `integration/test_local_import.py` (dry run, once, rollback, unsafe links) | ✅ |
 
 ## Platform (PRD §15, §17, §19)
 
@@ -89,15 +99,15 @@ this machine · ⨯ not in backend scope
 | No secrets in logs | `core/logging.py` (redaction on all handlers, tracebacks), SQL logging off, `hide_parameters` | `test_secrets_never_appear_in_logs_or_responses`, `test_unexpected_errors_reveal_nothing` | ✅ (fixed in Phase 7) |
 | Rate limits | `core/rate_limit.py` | `test_generation_is_rate_limited`, `test_sliding_window_limiter` | ✅ (single process) |
 | Background tasks | `workers/playlist_import.py`, `routes/tasks.py` | `integration/test_playlists.py` | ✅ |
-| PostgreSQL schema + migrations from clean | `alembic/versions/0001–0005` | `integration/test_migrations.py` (SQLite); PostgreSQL 16 verified by `alembic upgrade/check/downgrade/upgrade` and the full suite with `TEST_DATABASE_URL` | ✅ |
+| PostgreSQL schema + migrations from clean | `alembic/versions/0001–0006` | `integration/test_migrations.py` (SQLite); PostgreSQL 16 verified by `alembic upgrade/check/downgrade/upgrade` (0006 downgrade with a combined plan present) and the full suite with `TEST_DATABASE_URL` | ✅ |
 | Constraints / cascades / rollback | models | `integration/test_database.py` | ✅ |
 | OpenAPI documented | `api/openapi_meta.py` | `unit/test_openapi_and_docs.py` | ✅ |
 | ≥ 85 % coverage; 100 % planner/streak/scoring/topic rules | — | `pytest --cov=app`: 99 % overall, 100 % of `services/` | ✅ |
 | Path + plan < 2 s for 50 lessons | — | `integration/test_performance.py` | ✅ |
 | API latency < 150 ms benchmarked | `scripts/benchmark.py` | run on PostgreSQL 16: 7 representative endpoints, p95 7–20 ms (Phase 8 report) | ✅ |
 | Production-safe configuration | `core/config.py` (placeholder JWT refused; production refuses SQLite, CORS `*`, non-localhost http) | `unit/test_security.py::test_*production*`, `test_env_example_documents_exactly_the_real_settings` | ✅ |
-| Docker image (non-root, health check, no secrets) | `backend/Dockerfile`, `.dockerignore` | install/run steps reproduced without Docker (frozen no-dev install, migrations, health check, seed on PostgreSQL); CI `docker` job builds and starts it | ⚠ `docker build` not run locally (Docker not installed on this Mac); runs in CI |
-| Docker Compose (db, migrate, backend, optional frontend, db-test) | `docker-compose.yml` | YAML structure checked | ⚠ `docker compose up` not run locally (no Docker) |
-| CI (ruff, migrations, PostgreSQL tests, ≥ 85 % coverage, Docker build) | `.github/workflows/backend-ci.yml` | every command run locally against PostgreSQL 16 | ⚠ not yet run on GitHub (not pushed) |
+| Docker image (non-root, health check, no secrets) | `backend/Dockerfile`, `.dockerignore` | CI `docker` job (run 46278996677): image built, migrated and started in production mode, health check passed, non-root and no `.env`/tests verified | ✅ (verified on GitHub's runner; Docker isn't available on this Mac) |
+| Docker Compose (db, migrate, backend, optional frontend, db-test) | `docker-compose.yml` | CI `compose` job: stack up, migrations succeed (0006), health check, data survives a full `down`/`up` | ⚠ until the first CI run of this job is green |
+| CI (ruff, migrations, PostgreSQL tests, ≥ 85 % coverage, Docker build) | `.github/workflows/backend-ci.yml` | GitHub Actions run 46278996677 on `cef0480` (Phase 8): both jobs, every step passed | ✅ |
 | Restart behaviour of background tasks | `routes/tasks.py`, `routes/playlists.py` stale handling | `test_an_interrupted_task_is_reported_as_failed`, `test_a_stale_running_import_no_longer_blocks` | ✅ |
 | React dashboard, UI states, responsiveness, accessibility | frontend | — | ⨯ not backend scope |

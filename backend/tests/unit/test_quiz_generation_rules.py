@@ -77,3 +77,18 @@ def test_valid_ai_questions_are_parsed_and_tagged():
 def test_ai_question_rule_violations(questions, count, problem):
     with pytest.raises(ValueError, match=problem):
         parse_ai_questions({"questions": questions}, ["Variables"], count)
+
+
+def test_scope_material_prefers_notes_skips_empty_and_caps_size():
+    from app.services.quiz_generator import MAX_SCOPE_LESSONS, scope_material
+
+    notes = {"summary": "s", "takeaways": ["t"], "key_concepts": []}
+    material = scope_material([("A", notes, "transcript A"), ("B", None, None),
+                               ("C", None, "transcript C")], max_chars=10_000)
+    assert material == [{"lesson_title": "A", "notes": notes},
+                        {"lesson_title": "C", "transcript_excerpt": "transcript C"}]
+    assert scope_material([("A", None, None)], 10_000) == []
+    big = scope_material([(f"L{i}", None, "x" * 3000) for i in range(5)], max_chars=7000)
+    assert sum(len(str(m)) for m in big) <= 7000 and len(big) == 3     # last one trimmed
+    many = scope_material([(f"L{i}", notes, None) for i in range(20)], 100_000)
+    assert len(many) == MAX_SCOPE_LESSONS

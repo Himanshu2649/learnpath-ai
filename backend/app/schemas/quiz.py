@@ -126,6 +126,10 @@ class AdaptiveQuizRequest(StrictModel):
     topic_id: uuid.UUID | None = None
     module_id: uuid.UUID | None = None
     count: int = Field(default=10, ge=3, le=10)
+    use_ai: bool | None = Field(
+        default=None, description="Topic/module quizzes only (FR-4.1). null = AI when Groq is "
+        "configured and you have notes or cached transcripts for those lessons; false = sample "
+        "bank only. The adaptive mix (no scope) is always a selection (FR-4.6)")
 
     @model_validator(mode="after")
     def _one_scope(self):

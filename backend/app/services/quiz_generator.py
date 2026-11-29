@@ -151,3 +151,31 @@ def parse_ai_questions(data: dict, lesson_topics: Sequence[str],
     if problems:
         raise ValueError("; ".join(problems))
     return questions
+
+
+MAX_SCOPE_LESSONS = 8
+
+
+def scope_material(lessons: Sequence[tuple[str, dict | None, str | None]],
+                   max_chars: int) -> list[dict]:
+    """FR-4.1 module/topic quizzes "from transcripts and notes": per lesson, its title and your
+    notes (summary, concepts, takeaways) or, without notes, its transcript excerpt. Lessons with
+    neither are left out; the whole bundle is capped at `max_chars` so a big module can't blow
+    the AI request size. Returns [] when there's nothing to base questions on."""
+    material, used = [], 0
+    for title, notes, transcript in lessons[:MAX_SCOPE_LESSONS]:
+        if notes:
+            item = {"lesson_title": title, "notes": notes}
+        elif transcript:
+            item = {"lesson_title": title, "transcript_excerpt": transcript}
+        else:
+            continue
+        size = len(str(item))
+        if used + size > max_chars:
+            if "transcript_excerpt" in item and max_chars - used > 500:
+                item["transcript_excerpt"] = transcript[:max_chars - used - 200]
+                material.append(item)
+            break
+        material.append(item)
+        used += size
+    return material

@@ -247,13 +247,17 @@ async def test_path_endpoints_access(client, register, course):
 
 
 async def test_plan_needs_recalculation_flag(client, register, course):
+    """FR-5.6: the flag means "your plan no longer matches the course", not "a plan exists".
+    Regenerating the identical path keeps the plan valid; a new level changes every estimate."""
     user = await register()
     c = await course(user)
     await _generate(client, user, c["id"])
     await client.post(f"/api/courses/{c['id']}/study-plan", headers=user["headers"], json={
         "start_date": "2030-01-07", "deadline": "2030-02-28"})
-    data = (await _generate(client, user, c["id"], confirm=True)).json()
-    assert data["plan_needs_recalculation"] is True
+    same = (await _generate(client, user, c["id"], confirm=True)).json()
+    assert same["plan_needs_recalculation"] is False
+    harder = (await _generate(client, user, c["id"], confirm=True, level="advanced")).json()
+    assert harder["plan_needs_recalculation"] is True
 
 
 async def test_position_match_with_a_different_video_resets_completion(client, register, course):

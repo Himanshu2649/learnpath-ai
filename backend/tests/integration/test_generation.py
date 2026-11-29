@@ -332,3 +332,99 @@ async def test_practice_quiz_works_for_weak_topics_of_an_ai_course(client, regis
     practice = await client.post(action["path"], json=action["body"], headers=user["headers"])
     assert practice.status_code == 201, practice.text
     assert {q["topic"] for q in practice.json()["questions"]} == {"Knives"}
+
+
+# ---------- Phase 9: AI-written module and topic quizzes (FR-4.1) ----------
+
+async def test_module_quiz_is_ai_written_from_your_notes(client, register, course_with_path,
+                                                         fake_ai):
+    user = await register()
+    course_id, detail = await course_with_path(user)
+    module = detail["modules"][0]
+    for lesson in module["lessons"]:
+        await client.post(f"/api/lessons/{lesson['id']}/generate-notes", json={},
+                          headers=user["headers"])
+    topics = sorted({t for x in module["lessons"] for t in x["topics"]})
+    fake_ai.responses["quiz"] = {"questions": [ai_question(i, topic=topics[0])
+                                               for i in range(3)]}
+    quiz = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                              json={"module_id": module["id"], "count": 3},
+                              headers=user["headers"])).json()
+    assert (quiz["source"], quiz["scope"], quiz["fallback_reason"]) == ("ai", "module", None)
+    assert [q["prompt"] for q in quiz["questions"]] == ["Question 0?", "Question 1?",
+                                                       "Question 2?"]
+    sent = fake_ai.calls[-1]["user"]
+    assert '"quiz_scope": "module"' in sent and module["lessons"][0]["title"] in sent
+    assert '"notes": {"summary":' in sent
+    result = await _attempt_ai(client, user, quiz)
+    assert result["score"] == 100
+
+
+async def _attempt_ai(client, user, quiz):
+    answers = {q["id"]: 1 for q in quiz["questions"]}          # ai_question's answer
+    response = await client.post(f"/api/quizzes/{quiz['id']}/attempts", headers=user["headers"],
+                                 json={"submission_key": str(uuid.uuid4()), "answers": answers})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def test_topic_quiz_is_ai_written_and_invalid_output_falls_back(
+        client, register, course_with_path, fake_ai):
+    user = await register()
+    course_id, detail = await course_with_path(user)
+    lesson = lessons_of(detail)[0]                              # topic: Variables
+    await client.post(f"/api/lessons/{lesson['id']}/generate-notes", json={},
+                      headers=user["headers"])
+    mixed = (await client.post(f"/api/courses/{course_id}/adaptive-quiz", json={},
+                               headers=user["headers"])).json()
+    topic_id = next(q["topic_id"] for q in mixed["questions"] if q["topic"] == "Variables")
+    fake_ai.responses["quiz"] = {"questions": [ai_question(i) for i in range(3)]}
+    quiz = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                              json={"topic_id": topic_id, "count": 3},
+                              headers=user["headers"])).json()
+    assert (quiz["source"], quiz["scope"]) == ("ai", "topic")
+    assert '"quiz_scope": "topic"' in fake_ai.calls[-1]["user"]
+    fake_ai.responses["quiz"] = {"questions": [ai_question(i, topic="Arrays")
+                                               for i in range(3)]}
+    remapped = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                                  json={"topic_id": topic_id, "count": 3},
+                                  headers=user["headers"])).json()
+    assert {q["topic"] for q in remapped["questions"]} == {"Variables"}   # tagged to scope
+    fake_ai.responses["quiz"] = {"questions": [ai_question(i) for i in range(2)]}  # 2 ≠ 3
+    fallback = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                                  json={"topic_id": topic_id, "count": 3},
+                                  headers=user["headers"])).json()
+    assert (fallback["source"], fallback["fallback_reason"]) == ("sample", "rule_violation")
+    assert {q["topic"] for q in fallback["questions"]} == {"Variables"}
+
+
+async def test_scope_quiz_without_material_or_with_ai_off_uses_the_bank(
+        client, register, course_with_path, fake_ai):
+    user = await register()
+    course_id, detail = await course_with_path(user)
+    module = detail["modules"][3]                               # no notes, no transcripts
+    quiz = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                              json={"module_id": module["id"]},
+                              headers=user["headers"])).json()
+    assert (quiz["source"], quiz["fallback_reason"]) == ("sample", None)
+    first = detail["modules"][0]
+    await client.post(f"/api/lessons/{first['lessons'][0]['id']}/generate-notes", json={},
+                      headers=user["headers"])
+    off = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                             json={"module_id": first["id"], "use_ai": False},
+                             headers=user["headers"])).json()
+    assert off["source"] == "sample"
+    mixed = (await client.post(f"/api/courses/{course_id}/adaptive-quiz", json={},
+                               headers=user["headers"])).json()
+    assert mixed["scope"] == "adaptive" and mixed["source"] == "sample"   # FR-4.6 selection
+    assert fake_ai.calls == []
+
+
+async def test_scope_quiz_asking_for_ai_in_mock_mode_says_so(client, register,
+                                                             course_with_path):
+    user = await register()
+    course_id, detail = await course_with_path(user)
+    quiz = (await client.post(f"/api/courses/{course_id}/adaptive-quiz",
+                              json={"module_id": detail["modules"][0]["id"], "use_ai": True},
+                              headers=user["headers"])).json()
+    assert (quiz["source"], quiz["fallback_reason"]) == ("sample", "ai_not_configured")

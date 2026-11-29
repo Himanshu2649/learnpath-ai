@@ -26,7 +26,8 @@ async def _get_or_create_profile(session, user: User) -> LearnerProfile:
 
 
 def _out(profile: LearnerProfile, user: User) -> ProfileOut:
-    return ProfileOut.model_validate({**_columns(profile), "timezone": user.timezone})
+    return ProfileOut.model_validate({**_columns(profile), "timezone": user.timezone,
+                                      "name": user.name})
 
 
 def _columns(profile: LearnerProfile) -> dict:
@@ -55,8 +56,10 @@ async def put_profile(body: ProfileUpdate, user: CurrentUser, session: SessionDe
                                       "msg": "Target date can't be in the past",
                                       "type": "date_in_past"}])
 
-    for field, value in body.model_dump(exclude={"timezone"}).items():
+    for field, value in body.model_dump(exclude={"timezone", "name"}).items():
         setattr(profile, field, value)
     user.timezone = timezone
+    if body.name is not None:          # display name lives on the user account
+        user.name = body.name
     await session.commit()
     return _out(profile, user)

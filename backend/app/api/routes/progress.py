@@ -13,10 +13,10 @@ services/progress_service.py and services/streak_service.py.
 import uuid
 
 from fastapi import APIRouter, Query, Response, status
-from sqlalchemy import and_, delete, or_, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
-from app.api.access import get_course, get_lesson
+from app.api.access import get_course, get_lesson, my_course_ids
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import NotFound, Unprocessable
 from app.core.time import local_today
@@ -24,7 +24,6 @@ from app.models import (
     ActivityEvent,
     Course,
     LearnerProfile,
-    Lesson,
     LessonProgress,
     Module,
     QuizAttempt,
@@ -149,13 +148,10 @@ async def _my_courses(session, user: User, course_id: uuid.UUID | None) -> list[
         await get_course(session, user, course_id)   # 404 / access check
         return list(await session.scalars(select(Course).where(Course.id == course_id)
                                           .options(load)))
-    started = (select(Lesson.course_id)
-               .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
-               .where(LessonProgress.user_id == user.id))
-    query = select(Course).where(or_(
-        Course.owner_id == user.id,
-        and_(Course.is_shared.is_(True), Course.id.in_(started)))).order_by(Course.created_at)
-    return list(await session.scalars(query.options(load)))
+    ids = await my_course_ids(session, user)
+    courses = {c.id: c for c in await session.scalars(
+        select(Course).where(Course.id.in_(ids)).options(load))}
+    return [courses[i] for i in ids]
 
 
 async def _lesson_states(session, user: User,

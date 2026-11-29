@@ -195,6 +195,24 @@ def playlists(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def videos(monkeypatch):
+    """No YouTube in tests: `videos["abcdefghijk"] = {"title", "duration"}`, or a skip reason
+    string. Unknown videos come back "unavailable". Records the IDs asked for."""
+    from app.services import playlist_service
+
+    known: dict = {}
+    known_calls: list = []
+
+    def fake_info(video_ids, timeout):
+        known_calls.append(list(video_ids))
+        return {v: known.get(v, "unavailable") for v in video_ids}
+
+    monkeypatch.setattr(playlist_service, "fetch_video_info", fake_info)
+    known["__calls__"] = known_calls
+    return known
+
+
+@pytest.fixture(autouse=True)
 def _no_internet(monkeypatch):
     """Tests must never reach Groq, YouTube or anything else on the internet: they'd cost API
     credits and fail whenever the network does. Local database sockets are still allowed."""

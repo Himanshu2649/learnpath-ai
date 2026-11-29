@@ -35,6 +35,15 @@ class ProfileUpdate(StrictModel):
     daily_goal_minutes: int = Field(ge=10, le=240, description="F3: default 30, range 10–240")
     show_practice_tasks: bool  # FR-2.5
     timezone: str | None = Field(default=None, examples=["Asia/Kolkata"])
+    name: str | None = Field(default=None, min_length=1, max_length=120,
+                             description="Optional: change your display name")
+
+    @field_validator("name")
+    @classmethod
+    def _trimmed_name(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("Name can't be blank")
+        return value.strip() if value is not None else None
 
     @field_validator("known_topics")
     @classmethod
@@ -61,4 +70,5 @@ class ProfileOut(BaseModel):
     daily_goal_minutes: int
     show_practice_tasks: bool
     timezone: str
+    name: str
     updated_at: datetime

@@ -122,3 +122,23 @@ def test_validate_plan_rejects_bad_minutes(availability):
 
 def test_validate_plan_requires_both_dates():
     assert validate_plan(None, MONDAY, WEEKDAYS_60) == "Choose a start date and a deadline."
+
+
+# ---------- FR-5.6 staleness ----------
+
+def test_plan_staleness_reasons():
+    from app.services.planner_service import plan_staleness
+
+    lessons = [PlanLesson("A", "A", 30, "not-started"), PlanLesson("B", "B", 45, "not-started"),
+               PlanLesson("C", "C", 20, "completed")]
+    fresh = [Task(MONDAY, "A", None, "A", 30), Task(MONDAY, "B", None, "B", 45)]
+    assert plan_staleness(lessons, fresh) == []                      # up to date
+    assert plan_staleness(lessons, [fresh[0], Task(MONDAY, "B", None, "B", 30)]) == [
+        "durations_changed"]                                         # e.g. new course level
+    assert plan_staleness(lessons, [fresh[0]]) == ["new_lessons"]    # B has no task
+    done_c = [*fresh, Task(MONDAY, "C", None, "C", 20)]
+    assert plan_staleness(lessons, done_c) == ["lessons_finished"]   # open task, C completed
+    kept = [*fresh, Task(MONDAY, "C", None, "C", 20, status="done")]
+    assert plan_staleness(lessons, kept) == []                       # done work is fine
+    revision = [*fresh, Task(MONDAY, "A", "topic", "Revise", 15)]
+    assert plan_staleness(lessons, revision) == []                   # revisions don't count

@@ -206,8 +206,42 @@ goal, FR-2.5 practice-task preference). Send every field; only `timezone` is opt
 | `daily_goal_minutes` | int | 10–240 (PRD F3) |
 | `show_practice_tasks` | bool | |
 | `timezone` | string | Optional IANA zone; used for "today", streaks, active days |
+| `name` | string | Optional (Phase 9): your display name, 1–120 chars after trimming; blank → `422`. Omit to keep it |
 
-**Response `200`:** `ProfileOut`. **Errors:** `401`, `422`.
+**Response `200`:** `ProfileOut` (now includes `name`). **Errors:** `401`, `422`.
+
+### `POST /api/me/import-local-data` (Phase 9)
+**Auth:** any logged-in user. **Optional and one-time:** moves the frontend's browser data (the
+JSON its "Export data" button downloads, i.e. the `learnpath:atlas:v3` localStorage value) into
+your account.
+
+| Field | Type | Rules |
+|---|---|---|
+| `data` | object | The export, unchanged. Checked like the frontend's `validateState()` (version 3, settings, lists…) → else `422 invalid_export` with one detail per problem (`loc: ["body","data","settings","dailyGoal"]`). ≤ 5 MB, ≤ 50 courses, ≤ 300 lessons per course, ≤ 5000 sessions/history items, ≤ 2000 attempts |
+| `dry_run` | bool | `true`: validate and count only. Nothing is saved and the import stays available |
+
+Imported: profile settings (name, daily goal, availability — JavaScript day `"0"` = Sunday —,
+level, weekly hours, goal, known topics), courses with their colour, modules, lessons (status,
+completion date, locks, durations, topics, prerequisites within the course, notes), study
+sessions (each with its history event), lesson / quiz / plan history, and quiz attempts (each
+becomes a quiz with its own questions and is **re-scored by the backend**, so topic performance
+works). Browser IDs only link records inside the export; everything gets new server IDs, owned by
+you, never shared. Unsafe links (`javascript:` …) and unknown values are dropped or defaulted.
+**Not imported (reported in `skipped`):** plan tasks, revisions and planner settings (build a new
+plan), a running timer, unfinished quiz/goal drafts, course goals, the sample transcripts;
+sessions in the future or under 1 minute; attempts whose questions can't be read.
+
+**All or nothing:** one database transaction; any failure saves nothing and the import can be
+retried. **Response `200`:**
+```json
+{ "dry_run": false,
+  "imported": { "courses": 3, "modules": 12, "lessons": 29, "notes": 29, "sessions": 4,
+                "history_events": 7, "quiz_attempts": 2 },
+  "skipped": [{ "what": "plan", "count": 22, "reason": "study plan tasks: build a new plan with POST /api/study-plans" }],
+  "course_ids": ["…", "…", "…"], "settings_updated": true }
+```
+**Errors:** `401`, `409 already_imported` (a database unique index enforces once per learner,
+even for simultaneous requests), `422`.
 
 ---
 
@@ -250,8 +284,10 @@ derived course status (PRD §11). A tutor and each learner see their own values.
 | `level` | level | Default `beginner` (sets the paceFactor for durations) |
 | `prerequisites` | string[] | Course-level prerequisites (FR-1.4), ≤ 20, deduplicated |
 | `is_shared` | bool | Default `false`; `true` requires role `tutor` |
+| `color` | `sage` \| `lavender` \| `peach` \| null | Phase 9 card colour. Omitted → the frontend's rule: palette[number of your courses % 3]. Anything else → `422` (it becomes a CSS class). Also accepted by `PATCH` |
 
-**Response `201`:** `CourseDetail` (a `CourseSummary` plus `modules: []`).
+**Response `201`:** `CourseDetail` (a `CourseSummary` plus `modules: []`). `CourseSummary` now
+includes `color`; `CourseDetail` adds `plan_needs_recalculation` (FR-5.6, see the planner).
 **Errors:** `403` (non-tutor sharing), `422`.
 
 ### `GET /api/courses/{course_id}`
@@ -742,6 +778,7 @@ is read or re-planned.
 ### `POST /api/courses/{course_id}/study-plan`
 **Auth:** anyone who can read the course (learners can plan a tutor's shared course). One plan
 per learner per course: the first call creates it, later calls **recalculate** it (FR-5.6).
+`409 course_in_other_plan` if your combined plan already schedules the course.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -752,7 +789,8 @@ per learner per course: the first call creates it, later calls **recalculate** i
 **Response `200`:** `PlanOut`
 ```json
 {
-  "id": "…", "course_id": "…", "start_date": "2026-11-30", "deadline": "2026-12-13",
+  "id": "…", "course_id": "…", "course_ids": ["…"], "combined": false, "course_mode": "course",
+  "start_date": "2026-11-30", "deadline": "2026-12-13",
   "availability": { "mon": 60, "tue": 60, "wed": 60, "thu": 60, "fri": 60, "sat": 0, "sun": 0 },
   "today": "2026-11-29",
   "health": "on-track", "health_label": "On track", "shortfall_minutes": 0,
@@ -760,8 +798,10 @@ per learner per course: the first call creates it, later calls **recalculate** i
   "at_risk_options": null,
   "this_week": { "start": "2026-11-23", "end": "2026-11-29", "planned_minutes": 0, "done_minutes": 0 },
   "generated_at": "2026-11-29T10:00:00Z",
+  "needs_recalculation": false, "recalculation_reasons": [],
   "view": "all",
-  "tasks": [{ "id": "…", "date": "2026-11-30", "lesson_id": "…", "revision_topic_id": null,
+  "tasks": [{ "id": "…", "course_id": "…", "date": "2026-11-30", "lesson_id": "…",
+              "revision_topic_id": null,
               "title": "Meet JavaScript", "planned_minutes": 30, "status": "planned",
               "long_session": false }]
 }
@@ -779,6 +819,71 @@ When `health` is `at-risk`:
 Adds a `plan_rescheduled` history event ("Study plan generated" / "Future study plan
 recalculated"). **Errors:** `404`, `409 plan_not_possible` (prerequisite cycle in stored data),
 `422`.
+
+### Plan membership (Phase 9)
+Which courses a plan schedules is **stored** in `study_plan_courses` (`plan_id`, `course_id`,
+`user_id`, `position`): one row for a single-course plan, several rows in queue order for a
+combined plan. `UNIQUE (user_id, course_id)` means **a course is in at most one of your plans**,
+so no lesson is ever planned twice and two plans never spend the same day on it (enforced by the
+database, even for simultaneous requests). Deleting a course deletes its rows and tasks
+(`ON DELETE CASCADE`). Existing plans were given their row by migration 0006 (backfill).
+`course_mode`: `course` (single), `selected` or `all` (combined).
+
+### `POST /api/study-plans` — combined plan (Phase 9)
+**Auth:** any logged-in user. Like the frontend planner's **"all courses"**: several courses
+share **one daily capacity**. They're queued **course by course** (each course's remaining
+lessons in path order, prerequisites respected within the course), and the queue goes through
+the same `schedule()` as a course plan, so a day can hold the end of one course and the start of
+the next. One combined plan per learner: the first call creates it, later calls recalculate it,
+keeping every done and skipped task.
+
+| Field | Type | Rules |
+|---|---|---|
+| `start_date`, `deadline`, `availability` | | As for a course plan |
+| `course_ids` | UUID[] \| null | 1–20 courses **in queue order** (`course_mode: "selected"`); each must be readable by you (else `404`), no repeats (`422`). `null` = **all eligible** (`"all"`): your own courses plus tutor-shared ones you've started, oldest first (the frontend's order) |
+| `move_existing_plans` | bool | Default `false`. A course that already has its own plan → `409 course_in_other_plan`, `details.courses: [{course_id, plan_id}]` (in `all` mode it's left out instead and listed in `excluded_course_ids`). `true` → that plan's **done and skipped tasks move** into the combined plan (same rows), the old plan is removed, and a history event is added. Lesson progress, sessions and history are never touched |
+
+**Response `200`:** `PlanOut` (`course_id: null`, `combined: true`, `course_mode`, `course_ids`,
+each task's `course_id`) + `moved_plan_ids` + `excluded_course_ids`. **Errors:** `404`,
+`409 course_in_other_plan` / `conflict` (simultaneous change), `422 invalid_plan` /
+`no_courses`.
+
+`POST /api/courses/{course_id}/study-plan` for a course your combined plan schedules →
+`409 course_in_other_plan` (recalculate the combined plan without it, or delete it, first).
+
+**Changes to the courses, handled safely:**
+- *New course* — an `all` plan reports `needs_recalculation` with `new_courses`; it joins on the
+  next recalculation (never silently). A `selected` plan is unaffected.
+- *Course deleted* — its rows and tasks go (cascade); the combined plan is re-planned, or removed
+  if no course is left. This also applies to learners' plans when a tutor deletes a shared course.
+- *Course no longer shared* — it's left out of the plan (its tasks can't be changed: `404`) but
+  keeps its stored place, so sharing it again brings it back.
+- *Lesson skipped/un-skipped, level changed* — FR-5.5 re-plans; FR-5.6 flags, as for course plans.
+
+Everything else works the same for combined plans: `GET`, `PATCH /api/plan-tasks/{id}`,
+`reschedule-missed`, and `revision-tasks` (a topic of any included course).
+
+### `GET /api/study-plans`
+**Auth:** any logged-in user. Your plans, newest first: `[{id, course_id, course_ids,
+combined, course_mode, start_date, deadline, health, health_label, finish_date,
+generated_at}]`. `course_ids` is the stored membership in queue order.
+
+### `DELETE /api/study-plans/{plan_id}`
+**Auth:** the plan's learner (`404` otherwise). Removes the plan, its tasks and its membership,
+freeing its courses for another plan. Lesson progress, study sessions, quiz results and history
+are kept. **Response `204`.**
+
+### Plan recalculation flag (FR-5.6, Phase 9)
+`PlanOut` has `needs_recalculation` and `recalculation_reasons`; `CourseDetail` and the
+generate/regenerate responses have `plan_needs_recalculation` (your course plan, or your
+combined plan if it includes the course). Reasons:
+- `durations_changed` — an open task's minutes differ from the lesson's current estimate
+  (e.g. the **course level changed**, which changes every paceFactor);
+- `new_lessons` — a remaining lesson has no task;
+- `lessons_finished` — an open task is for a lesson now completed or skipped;
+- `new_courses` — (`all` plans) an eligible course isn't in the plan yet.
+Done and skipped tasks and revision tasks never count. The client asks the learner, then
+recalculates by sending the plan settings again (as the frontend's `promptRecalculation()` does).
 
 ### `GET /api/study-plans/{plan_id}?view=all|day|week&date=`
 **Auth:** the plan's learner only (`404` for anyone else).
@@ -940,8 +1045,13 @@ questions; MCQs need 4 distinct options; true/false options are exactly `["True"
 `fallback_reason`. **Errors:** `404`, `422 no_questions` (no bank questions for these topics).
 
 ### `POST /api/courses/{course_id}/adaptive-quiz`
-**Auth:** anyone who can read the course. **Rate-limited.** Selected from the sample bank exactly
-like the frontend's `selectQuestions()` (no AI).
+**Auth:** anyone who can read the course. **Rate-limited.** The adaptive mix is always selected
+like the frontend's `selectQuestions()`. **Topic and module quizzes are AI-written (FR-4.1,
+Phase 9)** when Groq is configured and you have notes or a cached transcript for at least one
+lesson in scope (≤ 8 lessons, bundle capped at `TRANSCRIPT_MAX_CHARS`); transcripts are never
+fetched here. Same validation as lesson quizzes; any failure falls back to the selection below
+with `fallback_reason` (`rule_violation`, `schema_mismatch`, `rate_limited`, …). Unknown AI topic
+labels are tagged to the scope's topic, as for lesson quizzes.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -949,14 +1059,15 @@ like the frontend's `selectQuestions()` (no AI).
 | `topic_id` | UUID | **Focused practice** on one topic (FR-4.5) |
 | `module_id` | UUID | **Module quiz** (FR-4.1) |
 | `count` | 3–10 | Default 10 |
+| `use_ai` | bool \| null | Topic/module only. `null` = AI when possible; `false` = selection only; `true` without Groq → selection + `fallback_reason: "ai_not_configured"` |
 
 Send at most one of `topic_id` / `module_id`. The questions come from the sample bank first, then
 from questions already generated for this course (yours or the owner's, no repeats), so AI and
 playlist courses also get topic practice. Titles: `"<course> · Mixed practice"`,
 `"<topic> · Focused practice"`, `"<module> · Practice"`.
 
-**Response `201`:** `QuizOut` + `fallback_reason: null`. **Errors:** `404`,
-`422 unknown_topic` / `module_not_found` / `no_questions`.
+**Response `201`:** `QuizOut` (`source: "ai"` or `"sample"`) + `fallback_reason`. **Errors:**
+`404`, `422 unknown_topic` / `module_not_found` / `no_questions`.
 
 ### `GET /api/courses/{course_id}/recommendations`
 **Auth:** anyone who can read the course (based on **your** attempts). FR-4.5, for each **Weak**
@@ -1031,6 +1142,25 @@ interrupted and no longer blocks.
 3. Runs the same generator as `generate-path`: durations from the real video lengths
    (FR-1.3), prerequisites chained (FR-1.4), skip suggestions from your known topics (FR-1.5),
    locked items kept, completion kept for videos already in the course (FR-1.9).
+
+### `POST /api/courses/{course_id}/import-videos` (Phase 9)
+**Auth:** course owner. **Rate-limited.** Individual videos (the goal wizard's "my video links")
+become the course's lessons, in the given order, **through the same background job as a
+playlist** (same 202 + polling, one import per course, `confirm`, AI grouping or even split,
+locks and completion by URL kept). Task `kind`: `import_videos`.
+
+| Field | Type | Rules |
+|---|---|---|
+| `videos` | `[{url, title?, minutes?}]` | 1–50. `url`: https YouTube video (`watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`; a `list=` is ignored) or Vimeo (`vimeo.com/<id>`, `player.vimeo.com/video/<id>`); else `422 invalid_video_url`. The same video twice → `422 duplicate_video`. Vimeo needs `title` (`422 title_required`): its details aren't fetched. `title` 1–200, `minutes` > 0 and ≤ 600 |
+| `confirm` | bool | As for playlists |
+
+Links are stored in canonical form (`https://www.youtube.com/watch?v=<id>`,
+`https://vimeo.com/<id>`) so completion matching by video URL works. YouTube titles/lengths you
+didn't give are read with yt-dlp; a video that can't be read is still imported if you gave a
+title (unknown length → FR-1.3 estimate), otherwise skipped with its reason (`private`,
+`unavailable`, `timeout`…). No importable video → task fails `no_available_videos`.
+**Response `202`:** as for `import-playlist`. Hand-made Vimeo lessons also work through
+`POST /api/courses/{course_id}/lessons` (any https link plus `video_minutes`).
 
 ### `GET /api/tasks/{task_id}`
 **Auth:** the task's owner only (`404` otherwise). Poll until `state` is `succeeded` or `failed`.

@@ -51,6 +51,10 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("PUT", "/api/me/profile"): (
         "Auth", "Replace my profile", "Save the learning-goal form (FR-1.1) and daily goal "
         "(FR-3.4). Send every field.", AUTHED),
+    ("POST", "/api/me/import-local-data"): (
+        "Auth", "Import my browser data (once)", "Moves the frontend's exported localStorage "
+        "data into your account in one transaction; dry_run previews it. 409 already_imported.",
+        (*AUTHED, 409)),
     # ---- Courses ----
     ("GET", "/api/courses"): (
         "Courses", "List courses", "Your courses plus tutor-shared ones; search and filter.",
@@ -94,6 +98,10 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("POST", "/api/courses/{course_id}/import-playlist"): (
         "F1-Paths", "Import a YouTube playlist", "Validates the link and imports its videos as "
         "lessons in the background; poll the returned status_url.", (*EDIT, 409, 429)),
+    ("POST", "/api/courses/{course_id}/import-videos"): (
+        "F1-Paths", "Import individual videos", "YouTube or Vimeo links (Vimeo needs a title) "
+        "become the course's lessons in the background, like a playlist; poll status_url.",
+        (*EDIT, 409, 429)),
     ("GET", "/api/tasks/{task_id}"): (
         "F1-Paths", "Get background task status", "queued → running → succeeded / failed, "
         "with the import result.", OWNED),
@@ -137,8 +145,9 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
         "F4-Quizzes", "Generate a lesson quiz", "AI questions from your notes or the transcript; "
         "sample bank as fallback.", (*OWNED, 429)),
     ("POST", "/api/courses/{course_id}/adaptive-quiz"): (
-        "F4-Quizzes", "Adaptive, topic or module quiz", "Selected from the sample bank like the "
-        "frontend's selectQuestions().", (*OWNED, 429)),
+        "F4-Quizzes", "Adaptive, topic or module quiz", "Adaptive mix: selected like the "
+        "frontend's selectQuestions(). Topic/module: AI-written from your notes and cached "
+        "transcripts when configured, else selected.", (*OWNED, 429)),
     ("GET", "/api/courses/{course_id}/recommendations"): (
         "F4-Quizzes", "Weak-topic recommendations", "Revision lessons, a practice quiz and "
         "add-to-plan for each Weak topic.", OWNED),
@@ -146,6 +155,16 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("POST", "/api/courses/{course_id}/study-plan"): (
         "F5-Planner", "Create or recalculate a study plan", "Keeps done and skipped tasks; "
         "rebuilds the rest from today.", (*OWNED, 409)),
+    ("POST", "/api/study-plans"): (
+        "F5-Planner", "Create or recalculate a combined plan", "Several courses (or all "
+        "eligible ones) share one daily capacity, queued course by course; a course is in at "
+        "most one plan (409 course_in_other_plan, or move_existing_plans).", (*OWNED, 409)),
+    ("GET", "/api/study-plans"): (
+        "F5-Planner", "List my study plans", "Per-course and combined plans, newest first.",
+        AUTHED),
+    ("DELETE", "/api/study-plans/{plan_id}"): (
+        "F5-Planner", "Delete a study plan", "Removes the plan and its tasks; lesson progress, "
+        "sessions and history are kept.", OWNED),
     ("GET", "/api/study-plans/{plan_id}"): (
         "F5-Planner", "Get a study plan", "Health, this week, and tasks for ?view=day|week "
         "&date=.", OWNED),

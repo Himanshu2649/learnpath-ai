@@ -179,3 +179,93 @@ def fetch_playlist_entries(list_id: str, max_videos: int, timeout: float) -> tup
     with yt_dlp.YoutubeDL(options) as client:
         info = client.extract_info(canonical_url(list_id), download=False)
     return info.get("title") or "", list(info.get("entries") or [])[:max_videos]
+
+
+# ---------- Individual videos (Phase 9): YouTube links, and Vimeo links with a manual title ----
+
+_VIMEO_ID = re.compile(r"^[0-9]{6,12}$")
+VIMEO_HOSTS = {"vimeo.com", "www.vimeo.com", "player.vimeo.com"}
+
+
+class InvalidVideoUrl(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class VideoLink:
+    provider: str           # "youtube" | "vimeo"
+    video_id: str
+    url: str                # canonical, so completion matched by video URL keeps working
+
+
+def video_link(url: str) -> VideoLink:
+    """A single supported video link → its canonical form, or InvalidVideoUrl.
+
+    YouTube: watch?v=…, youtu.be/…, /embed/…, /shorts/…, /live/… (a list= is ignored: this is one
+    video). Vimeo: vimeo.com/<id> or player.vimeo.com/video/<id>. https only.
+    """
+    from app.services.transcript_service import youtube_video_id
+
+    parsed = urlparse(url.strip())
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https":
+        raise InvalidVideoUrl("Use an https video link")
+    if host in YOUTUBE_HOSTS or host == "www.youtube-nocookie.com":
+        video_id = youtube_video_id(url.strip())
+        if video_id is None:
+            raise InvalidVideoUrl("The link has no valid YouTube video ID")
+        return VideoLink("youtube", video_id, f"https://www.youtube.com/watch?v={video_id}")
+    if host in VIMEO_HOSTS:
+        parts = parsed.path.strip("/").split("/")
+        candidate = parts[1] if host == "player.vimeo.com" and parts[0] == "video" \
+            and len(parts) > 1 else parts[0]
+        if not _VIMEO_ID.match(candidate):
+            raise InvalidVideoUrl("The link has no valid Vimeo video ID")
+        return VideoLink("vimeo", candidate, f"https://vimeo.com/{candidate}")
+    raise InvalidVideoUrl("Only YouTube and Vimeo video links are supported")
+
+
+def merge_videos(requested: Sequence[dict], fetched: dict[str, dict | str]) -> PlaylistContents:
+    """Requested videos [{provider, video_id, url, title, minutes}] + YouTube metadata
+    (`fetched[video_id]` = yt-dlp info, or a skip reason string) → importable videos.
+
+    The learner's own title/minutes win. A YouTube video whose metadata couldn't be read is still
+    imported if the learner gave a title (unknown length → FR-1.3 estimate); otherwise skipped
+    with the reason. Vimeo isn't fetched: the schema requires a title for it.
+    """
+    videos, skipped = [], []
+    for position, item in enumerate(requested, start=1):
+        info = fetched.get(item["video_id"]) if item["provider"] == "youtube" else None
+        title = item.get("title")
+        minutes = item.get("minutes")
+        if isinstance(info, dict):
+            title = title or " ".join(clean_text(str(info.get("title") or "")).split())[:200]
+            duration = info.get("duration")
+            if minutes is None and isinstance(duration, int | float) and duration > 0:
+                minutes = round(duration / 60, 2)
+        elif isinstance(info, str) and not title:
+            skipped.append(SkippedVideo(position, item["video_id"], item["url"], info))
+            continue
+        videos.append(PlaylistVideo(item["video_id"], title or f"Video {position}",
+                                    item["url"], minutes))
+    return PlaylistContents("", videos, skipped)
+
+
+def fetch_video_info(video_ids: Sequence[str], timeout: float) -> dict[str, dict | str]:
+    """Blocking yt-dlp metadata reads for single YouTube videos (no downloads). Each failure
+    becomes a skip reason instead of failing the whole import. Tests replace this function."""
+    import yt_dlp
+
+    options = {"skip_download": True, "quiet": True, "no_warnings": True,
+               "socket_timeout": timeout, "noplaylist": True}
+    found: dict[str, dict | str] = {}
+    with yt_dlp.YoutubeDL(options) as client:
+        for video_id in video_ids:
+            try:
+                info = client.extract_info(f"https://www.youtube.com/watch?v={video_id}",
+                                           download=False, process=False)
+                found[video_id] = {"title": info.get("title"), "duration": info.get("duration")}
+            except Exception as exc:
+                text = str(exc).lower()
+                found[video_id] = "private" if "private" in text else "unavailable"
+    return found

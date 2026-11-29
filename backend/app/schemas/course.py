@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -10,6 +10,9 @@ from app.models.enums import CourseStatus, LessonStatus, Level
 from app.schemas.common import ShortText, StrictModel, TopicName, dedupe_casefold, safe_http_url
 
 Objective = Annotated[str, Field(min_length=1, max_length=300)]
+# The frontend's course-card palette. A fixed list: the value ends up in a CSS class name.
+CourseColor = Literal["sage", "lavender", "peach"]
+COURSE_COLORS: tuple[str, ...] = ("sage", "lavender", "peach")
 
 
 class PatchModel(StrictModel):
@@ -44,6 +47,8 @@ class CourseCreate(StrictModel):
     prerequisites: list[ShortText] = Field(default_factory=list, max_length=20,
                                            examples=[["Basic HTML"]])
     is_shared: bool = Field(default=False, description="Tutors only: let all learners read it")
+    color: CourseColor | None = Field(default=None, description="Card colour; omit to cycle "
+                                      "sage → lavender → peach like the frontend")
 
     @field_validator("prerequisites")
     @classmethod
@@ -58,6 +63,7 @@ class CourseUpdate(PatchModel):
     level: Level | None = None
     prerequisites: list[ShortText] | None = Field(default=None, max_length=20)
     is_shared: bool | None = None
+    color: CourseColor | None = None
 
     @field_validator("prerequisites")
     @classmethod
@@ -74,6 +80,7 @@ class CourseSummary(BaseModel):
     level: Level
     prerequisites: list[str]
     is_shared: bool
+    color: str | None
     access: str = Field(description='"owner" or "shared" (read-only, own progress)')
     module_count: int
     lesson_count: int
@@ -208,5 +215,9 @@ class ModuleOut(BaseModel):
 
 
 class CourseDetail(CourseSummary):
-    plan_id: uuid.UUID | None = Field(description="Your study plan for this course, if any")
+    plan_id: uuid.UUID | None = Field(description="The plan that schedules this course: its "
+                                      "own plan or your combined plan (at most one)")
+    plan_needs_recalculation: bool = Field(
+        default=False, description="FR-5.6: this course changed since your plan (or combined "
+        "plan) was made, e.g. a new level; ask to recalculate")
     modules: list[ModuleOut]

@@ -10,14 +10,15 @@ from fastapi import APIRouter, Query, Response, status
 from sqlalchemy import and_, delete, func, or_, select
 
 from app.api.access import AccessLevel, get_course, get_module, progress_by_lesson
-from app.api.planning import plan_id_for
+from app.api.planning import plan_state, refresh_after_course_removed
 from app.api.presenters import all_lesson_ids, course_detail, course_summary, module_out
 from app.api.structure import enforce_prerequisite_order, forget_lessons, renumber
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Forbidden
-from app.models import Course, Lesson, LessonProgress, Module, User
+from app.models import Course, Lesson, LessonProgress, Module, StudyPlan, StudyPlanCourse, User
 from app.models.enums import CourseStatus, LessonStatus, Level, Role
 from app.schemas.course import (
+    COURSE_COLORS,
     CourseCreate,
     CourseDetail,
     CourseSummary,
@@ -88,7 +89,12 @@ async def list_courses(
 async def create_course(body: CourseCreate, user: CurrentUser,
                         session: SessionDep) -> CourseDetail:
     _check_can_share(user, body.is_shared)
-    course = Course(owner_id=user.id, **body.model_dump())
+    values = body.model_dump()
+    if values["color"] is None:      # frontend rule: palette[number of your courses % 3]
+        owned = await session.scalar(select(func.count(Course.id))
+                                     .where(Course.owner_id == user.id))
+        values["color"] = COURSE_COLORS[owned % len(COURSE_COLORS)]
+    course = Course(owner_id=user.id, **values)
     course.modules = []
     session.add(course)
     await session.commit()
@@ -101,7 +107,7 @@ async def get_course_detail(course_id: uuid.UUID, user: CurrentUser,
     """Course details with modules and lessons, showing *your* lesson status."""
     course, access = await get_course(session, user, course_id, structure=True)
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
-    return course_detail(course, access, progress, await plan_id_for(session, user, course.id))
+    return course_detail(course, access, progress, *await plan_state(session, user, course))
 
 
 @router.patch("/courses/{course_id}", response_model=CourseDetail)
@@ -122,7 +128,7 @@ async def update_course(course_id: uuid.UUID, body: CourseUpdate, user: CurrentU
 
     await session.commit()
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
-    return course_detail(course, access, progress, await plan_id_for(session, user, course.id))
+    return course_detail(course, access, progress, *await plan_state(session, user, course))
 
 
 @router.delete("/courses/{course_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -131,9 +137,17 @@ async def delete_course(course_id: uuid.UUID, user: CurrentUser, session: Sessio
     CASCADE). Study sessions are kept with course_id set to NULL, so study time history
     and streaks don't change."""
     course, _ = await get_course(session, user, course_id, write=True)
-    # One SQL DELETE; the database cascades to children. (session.delete(course) would first
-    # try to load every child row through the ORM, which can't happen implicitly in async.)
+    # Combined plans that schedule this course (yours, or other learners' for a shared course).
+    affected = list(await session.scalars(select(StudyPlanCourse.plan_id).join(
+        StudyPlan, StudyPlan.id == StudyPlanCourse.plan_id).where(
+        StudyPlanCourse.course_id == course.id, StudyPlan.course_id.is_(None))))
+    # One SQL DELETE; the database cascades to children (single-course plans, membership rows,
+    # lesson tasks). session.delete(course) would first try to load every child row through
+    # the ORM, which can't happen implicitly in async.
     await session.execute(delete(Course).where(Course.id == course.id))
+    session.expire_all()                 # the ORM's copies don't know what the DB cascaded
+    for plan_id in affected:
+        await refresh_after_course_removed(session, plan_id)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

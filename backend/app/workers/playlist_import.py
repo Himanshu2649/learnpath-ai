@@ -1,4 +1,5 @@
-"""Background job: import a YouTube playlist into a course (POST /api/courses/{id}/import-playlist).
+"""Background job: import a YouTube playlist (POST /api/courses/{id}/import-playlist) or a list of
+individual YouTube/Vimeo videos (POST /api/courses/{id}/import-videos, task kind import_videos).
 
 It runs with FastAPI's BackgroundTasks: the endpoint answers 202 straight away, then this
 coroutine runs in the same process. It opens its own database session (the request's session
@@ -63,6 +64,30 @@ async def _fetch(list_id: str) -> playlist_service.PlaylistContents:
     return playlist_service.sort_entries(title, entries)
 
 
+async def _fetch_videos(requested: list[dict], course_title: str
+                        ) -> playlist_service.PlaylistContents:
+    """Individual videos: read YouTube titles/lengths the learner didn't give (one yt-dlp call
+    per video, in a worker thread with an overall timeout); a video that can't be read is kept
+    if it has a title, else skipped with the reason."""
+    settings = get_settings()
+    need = [v["video_id"] for v in requested
+            if v["provider"] == "youtube" and (v["title"] is None or v["minutes"] is None)]
+    fetched: dict = {}
+    if need:
+        try:
+            fetched = await asyncio.wait_for(
+                asyncio.to_thread(playlist_service.fetch_video_info, need,
+                                  settings.playlist_timeout_seconds),
+                timeout=settings.playlist_timeout_seconds * 4)
+        except TimeoutError:
+            fetched = dict.fromkeys(need, "timeout")
+        except Exception:
+            fetched = dict.fromkeys(need, "fetch_failed")
+    contents = playlist_service.merge_videos(requested, fetched)
+    return playlist_service.PlaylistContents(course_title[:200] or "Your videos",
+                                             contents.videos, contents.skipped)
+
+
 async def run_playlist_import(task_id: uuid.UUID, playlist_id: uuid.UUID,
                               provider: JSONProvider | None) -> None:
     """`provider` is resolved by the endpoint (via the get_ai_provider dependency), so the job
@@ -105,11 +130,15 @@ async def _fail(session, task_id: uuid.UUID, playlist_id: uuid.UUID, code: str,
 
 async def _import(session, task: BackgroundTask, playlist: Playlist,
                   provider: JSONProvider | None) -> dict:
-    contents = await _fetch(playlist_service.playlist_id(playlist.source_url))
+    user = await session.get(User, task.user_id)
+    course, _ = await get_course(session, user, playlist.course_id, write=True, structure=True)
+    if task.kind == "import_videos":
+        contents = await _fetch_videos(task.result["requested"], course.title)
+    else:
+        contents = await _fetch(playlist_service.playlist_id(playlist.source_url))
     skipped = [asdict(item) for item in contents.skipped]
     if not contents.videos:
-        raise ImportFailed("no_available_videos",
-                           "None of this playlist's videos can be imported.")
+        raise ImportFailed("no_available_videos", "None of these videos can be imported.")
 
     playlist.title = contents.title
     playlist.videos = [asdict(video) for video in contents.videos]
@@ -117,8 +146,6 @@ async def _import(session, task: BackgroundTask, playlist: Playlist,
     playlist.import_status = ImportStatus.COMPLETED   # so choose_template() picks it up
     await session.flush()
 
-    user = await session.get(User, task.user_id)
-    course, _ = await get_course(session, user, playlist.course_id, write=True, structure=True)
     profile = await session.scalar(select(LearnerProfile).where(LearnerProfile.user_id == user.id))
     known = profile.known_topics if profile else []
     choice = await choose_template(session, user, course, known, provider, None)

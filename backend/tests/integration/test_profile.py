@@ -80,3 +80,21 @@ async def test_profile_requires_auth_and_is_per_user(client, register):
     await client.put("/api/me/profile", json={**VALID, "known_topics": [], "goal": "A's goal"},
                      headers=a["headers"])
     assert (await client.get("/api/me/profile", headers=b["headers"])).json()["goal"] == ""
+
+
+async def test_display_name_can_be_changed_through_the_profile(client, register):
+    """Phase 9: the Settings screen's name field. Omitting `name` keeps the current one."""
+    user = await register(name="Old Name")
+    base = {**VALID, "known_topics": []}
+    renamed = await client.put("/api/me/profile", json={**base, "name": "  Asha Rao  "},
+                               headers=user["headers"])
+    assert renamed.status_code == 200 and renamed.json()["name"] == "Asha Rao"
+    kept = await client.put("/api/me/profile", json=base, headers=user["headers"])
+    assert kept.json()["name"] == "Asha Rao"
+    login = await client.post("/api/auth/login", json={"email": user["user"]["email"],
+                                                       "password": "correct-horse-battery"})
+    assert login.json()["user"]["name"] == "Asha Rao"
+    for bad in ("", "   ", "x" * 121):
+        response = await client.put("/api/me/profile", json={**base, "name": bad},
+                                    headers=user["headers"])
+        assert response.status_code == 422, bad

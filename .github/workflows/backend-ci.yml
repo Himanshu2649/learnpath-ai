@@ -137,3 +137,56 @@ jobs:
           test "$(docker run --rm learnpath-backend:ci id -u)" != "0"
           docker run --rm learnpath-backend:ci sh -c \
             'test ! -e /app/.env && test ! -e /app/tests && ! ls /app/*.db 2>/dev/null'
+
+  compose:
+    name: Docker Compose stack (db → migrate → backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .            # docker-compose.yml lives at the repository root
+    steps:
+      - uses: actions/checkout@v4
+
+      # CI-only settings file; the real backend/.env never exists in the repository.
+      - name: Write a throwaway backend/.env
+        run: |
+          printf 'JWT_SECRET=%s\nAI_PROVIDER=mock\nGROQ_API_KEY=\n' "$JWT_SECRET" > backend/.env
+
+      - name: Start the stack
+        run: docker compose up -d --build
+
+      - name: Migrations ran once and succeeded; the API answers
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/api/health && break
+            test "$i" = 60 && { docker compose logs; exit 1; }
+            sleep 2
+          done
+          test "$(docker compose ps -a --format '{{.ExitCode}}' migrate)" = "0"
+          docker compose exec -T db psql -U learnpath -d learnpath -tAc \
+            "SELECT version_num FROM alembic_version" | grep -qx "0006"
+
+      - name: Data survives a restart of the whole stack (pgdata volume)
+        run: |
+          BODY='{"name":"CI","email":"ci@example.com","password":"correct-horse-battery"}'
+          curl -fsS -X POST http://localhost:8000/api/auth/register \
+            -H 'Content-Type: application/json' -d "$BODY" > /dev/null
+          docker compose down                     # keeps the volume
+          docker compose up -d
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/api/health > /dev/null && break
+            test "$i" = 60 && { docker compose logs; exit 1; }
+            sleep 2
+          done
+          curl -fsS -X POST http://localhost:8000/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"ci@example.com","password":"correct-horse-battery"}' | grep -q access_token
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop and remove everything
+        if: always()
+        run: docker compose down -v

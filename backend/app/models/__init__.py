@@ -17,6 +17,7 @@ from app.models.quiz_attempt import QuizAttempt
 from app.models.quiz_attempt_answer import QuizAttemptAnswer
 from app.models.quiz_question import QuizQuestion
 from app.models.study_plan import StudyPlan
+from app.models.study_plan_course import StudyPlanCourse
 from app.models.study_session import StudySession
 from app.models.topic import Topic
 from app.models.transcript import Transcript
@@ -25,6 +26,7 @@ from app.models.user import User
 __all__ = [
     "ActivityEvent", "BackgroundTask", "Course", "LearnerProfile", "LearningPathNode", "Lesson",
     "LessonNotes", "LessonProgress", "LessonTopic", "Module", "PlanTask", "Playlist", "Quiz",
-    "QuizAttempt", "QuizAttemptAnswer", "QuizQuestion", "StudyPlan", "StudySession", "Topic",
+    "QuizAttempt", "QuizAttemptAnswer", "QuizQuestion", "StudyPlan", "StudyPlanCourse",
+    "StudySession", "Topic",
     "Transcript", "User",
 ]

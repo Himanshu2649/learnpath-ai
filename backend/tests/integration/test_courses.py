@@ -152,3 +152,23 @@ async def test_course_detail_tells_you_your_plan_after_a_reload(client, register
     plan = (await client.post(f"{url}/study-plan", headers=user["headers"], json={
         "start_date": "2030-01-07", "deadline": "2030-01-20"})).json()
     assert (await client.get(url, headers=user["headers"])).json()["plan_id"] == plan["id"]
+
+
+async def test_course_colours_persist_and_cycle_like_the_frontend(client, register):
+    """Phase 9: palette[number of your courses % 3] by default; explicit values are kept;
+    only the palette is accepted (the value becomes a CSS class)."""
+    user = await register()
+    colors = [(await _create(client, user, title=f"C{i}"))["color"] for i in range(4)]
+    assert colors == ["sage", "lavender", "peach", "sage"]
+    chosen = await _create(client, user, color="peach")
+    assert chosen["color"] == "peach"
+    patched = await client.patch(f"/api/courses/{chosen['id']}", json={"color": "lavender"},
+                                 headers=user["headers"])
+    assert patched.json()["color"] == "lavender"
+    listed = {c["id"]: c["color"] for c in (await client.get(
+        "/api/courses", headers=user["headers"])).json()}
+    assert listed[chosen["id"]] == "lavender"
+    for bad in ("red", "sage; background:url(x)", "", "SAGE"):
+        response = await client.post("/api/courses", json={**COURSE, "color": bad},
+                                     headers=user["headers"])
+        assert response.status_code == 422, bad
