@@ -90,6 +90,17 @@ for (;;) {
 - **After a server restart:** an interrupted task reports `failed` with error `"Interrupted"`. Offer "Try again".
 - **When it's done:** reload `GET /api/courses/{id}` and show `result.skipped` (position, title, reason) in a "skipped videos" list.
 
+## 5b. Smart Notes (implemented in Phase 10D)
+
+`src/api/notes.js` + `src/notes-actions.js`: notes load when a lesson opens (cancelled when you
+open another), `404 notes_not_found` = “No notes yet”; generation is one request per lesson at a
+time; `409 confirmation_required` → the existing “Replace your edited notes?” dialog → resend with
+`confirm`; `409 no_transcript` → the existing No-transcript panel with the reason and the
+lower-confidence option; undo = `PATCH {restore_previous: true}` (one step, as the backend keeps
+one previous version). Labels follow `source` + `low_confidence` only — sample fallback notes are
+never shown as AI. Revision notes are rendered from Markdown by the existing escape-first
+`markdown()`; the server's `revision_notes_html` is not inserted.
+
 ## 6. Data shape differences (frontend → backend)
 
 | Frontend field | Backend field | Notes |

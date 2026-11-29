@@ -1,8 +1,9 @@
 """Run the real API with YouTube replaced by fixed test data, for the frontend's live tests.
 
 Everything else is real: HTTP, authentication, the database, the background import worker and
-task polling. Only the two functions that would reach YouTube (yt-dlp) are swapped, so the live
-tests are deterministic and never touch the internet. Use a throwaway database and mock AI:
+task polling. Only the functions that would reach YouTube (yt-dlp, transcripts) are swapped, so
+the live tests are deterministic and never touch the internet. LIVE_FAKE_AI=1 also replaces
+Groq with a deterministic fake (see FakeLiveAI). Use a throwaway database and mock AI:
 
     DATABASE_URL=sqlite+aiosqlite:///./live.db AI_PROVIDER=mock JWT_SECRET=<random> \\
       uv run alembic upgrade head
@@ -21,7 +22,7 @@ import uvicorn
 # `python scripts/x.py` puts scripts/ on the import path; the app lives one level up.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.services import playlist_service  # noqa: E402
+from app.services import playlist_service, transcript_service  # noqa: E402
 
 PLAYLISTS = {
     # 5 videos: 4 importable (one without a length) and 1 private → skipped and reported.
@@ -58,11 +59,68 @@ def fake_videos(video_ids, timeout: float):
     return {v: VIDEOS.get(v, "unavailable") for v in video_ids}
 
 
+# Transcripts (Phase 10D): these two videos have captions, every other video has none.
+TRANSCRIPTS = {
+    "W6NZfCO5SIk": "JavaScript variables store values. Use const for bindings that never change "
+                   "and let for values you reassign. Both are block scoped. " * 8,
+    "livevideo01": "Variables and types: numbers, strings and booleans are the basic types. " * 8,
+}
+
+
+def fake_transcript(video_id: str) -> str:
+    from app.models.enums import TranscriptStatus
+
+    if video_id in TRANSCRIPTS:
+        return TRANSCRIPTS[video_id]
+    raise transcript_service.TranscriptMissing(TranscriptStatus.UNAVAILABLE, "NoTranscriptFound")
+
+
+class FakeLiveAI:
+    """LIVE_FAKE_AI=1 only: a deterministic stand-in for Groq, so the frontend's live tests can
+    exercise the backend's real validation and fallback code without spending credits.
+    Notes: valid notes, except for lessons titled "Broken AI…" (an invalid answer → the backend
+    must fall back to sample notes). Every other AI task is refused (→ rule-based fallback)."""
+
+    name, model = "fake-live", "fake-live-model"
+
+    async def complete_json(self, *, task: str, system: str, user: str):
+        import json
+
+        from app.ai.client import AIError, AIResult
+
+        if task != "notes":
+            raise AIError("provider_error")
+        data = json.loads(user[user.index("{"):])
+        title = data["lesson_title"]
+        if title.startswith("Broken AI"):
+            return AIResult(data={"summary": "Too short."}, model=self.model, latency_ms=1,
+                            total_tokens=10)
+        topic = (data.get("lesson_topics") or ["Practice"])[0]
+        basis = "the video transcript" if "transcript_excerpt" in data else "the title"
+        filler = ["Each idea builds on the last"] * 16
+        summary = " ".join([f"{title} explained from {basis}.", *filler])
+        notes = {
+            "summary": summary,
+            "key_concepts": [{"term": f"Idea {i}", "definition": f"Concept {i} of {title}.",
+                              "topic": topic} for i in range(1, 4)],
+            "takeaways": [f"Takeaway {i} about {title}." for i in range(1, 4)],
+            "revision_notes": f"## {title}\n\n- **Remember** the basics\n\n"
+                              "<script>alert(1)</script>",
+            "practice_tasks": [f"Practise {title} once."],
+        }
+        return AIResult(data=notes, model=self.model, latency_ms=1, total_tokens=50)
+
+
 playlist_service.fetch_playlist_entries = fake_playlist
 playlist_service.fetch_video_info = fake_videos
+transcript_service.fetch_transcript_text = fake_transcript
 
 if __name__ == "__main__":
+    from app.ai.client import get_ai_provider
     from app.main import app
 
+    if os.environ.get("LIVE_FAKE_AI") == "1":
+        fake = FakeLiveAI()
+        app.dependency_overrides[get_ai_provider] = lambda: fake
     uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", "8010")),
                 log_level="warning")

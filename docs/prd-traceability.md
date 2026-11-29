@@ -88,6 +88,7 @@ this machine · ⨯ not in backend scope
 | Path source after refresh | `courses.path_source` / `path_fallback_reason` (0007), `paths.record_path_source`; badge in `views.js` | `test_generation.py::test_path_source_*`, `test_ai_requested_without_groq_*`, `test_paths_built_before_*`, `test_playlists.py::test_playlist_*_record_*`; `tests/path-badge.test.js` | ✅ |
 | Import recovery after refresh | `CourseDetail.latest_import` (`api/imports.py`), `course-actions.js` `onRoute` | `test_playlists.py::test_latest_import_*`; `tests/course-actions.test.js` (refresh cases); live `courses-live.test.js` | ✅ |
 | Persistent course colours | `courses.color` (0006), palette rule in `routes/courses.py` | `integration/test_courses.py::test_course_colours_persist_and_cycle_like_the_frontend` | ✅ |
+| F2 notes in the frontend (connected) | `src/api/notes.js`, `src/notes-actions.js`, `views.js` notes states | `tests/notes.test.js`, `tests/notes-actions.test.js`, `tests/notes-view.test.js`, live `tests/notes-live.test.js` | ✅ (Phase 10D; browser check pending) |
 | One-time localStorage import | `POST /api/me/import-local-data`, `services/local_import.py`, `routes/local_import.py`; partial unique index on `background_tasks` (0006) | `unit/test_local_import.py` (real `createSeed()` export), `integration/test_local_import.py` (dry run, once, rollback, unsafe links) | ✅ |
 
 ## Platform (PRD §15, §17, §19)
