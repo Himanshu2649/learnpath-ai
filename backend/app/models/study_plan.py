@@ -4,7 +4,7 @@ from datetime import date, datetime
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, JSONType, Timestamps, UUIDPrimaryKey, enum_column
+from app.db.base import Base, JSONType, Timestamps, UUIDPrimaryKey, enum_column, utcnow
 from app.models.enums import PlanHealth, values
 
 
@@ -34,9 +34,9 @@ class StudyPlan(UUIDPrimaryKey, Timestamps, Base):
     shortfall_minutes: Mapped[float] = mapped_column(sa.Float, default=0)
     finish_date: Mapped[date | None] = mapped_column(sa.Date)
     generated_at: Mapped[datetime] = mapped_column(
-        sa.DateTime(timezone=True), server_default=sa.func.now()
+        sa.DateTime(timezone=True), default=utcnow, server_default=sa.func.now()
     )
 
     tasks: Mapped[list["PlanTask"]] = relationship(  # noqa: F821
-        back_populates="plan", cascade="all, delete-orphan", order_by="PlanTask.date"
+        back_populates="plan", cascade="all, delete-orphan", order_by="PlanTask.position"
     )

@@ -47,3 +47,9 @@ def remove_violations(prerequisites: dict[K, Sequence[K]],
     broken = {(v.lesson_id, v.prerequisite_id) for v in violations}
     return {lesson_id: [p for p in prereqs if (lesson_id, p) not in broken]
             for lesson_id, prereqs in prerequisites.items()}
+
+
+def wire_prerequisites(order: Sequence[K]) -> dict[K, list[K]]:
+    """Chain a path: each lesson's prerequisite is the lesson before it.
+    Mirrors `wirePrerequisites` in src/domain.js (the generator's default linking, FR-1.4)."""
+    return {lesson_id: ([order[i - 1]] if i else []) for i, lesson_id in enumerate(order)}

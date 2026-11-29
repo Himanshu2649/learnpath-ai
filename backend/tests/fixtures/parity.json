@@ -1,5 +1,6 @@
 {
   "generatedFrom": "src/domain.js",
+  "monday": "2026-11-30",
   "progressCases": [
     {
       "name": "empty course",
@@ -1432,6 +1433,4971 @@
       "videoMinutes": 7.5,
       "level": "advanced",
       "minutes": 13.25
+    }
+  ],
+  "plannerCases": [
+    {
+      "name": "PRD: 10 lessons x 30 min, 60 min Mon-Fri, two weeks -> On track",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-13",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-04",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "PRD: halved time, two-week deadline still fits",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 30,
+          "tue": 30,
+          "wed": 30,
+          "thu": 30,
+          "fri": 30,
+          "sat": 0
+        },
+        "deadline": "2026-12-13",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-11",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-07",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-08",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-09",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-10",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-11",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "PRD: halved time, deadline no longer feasible -> At risk",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 30,
+          "tue": 30,
+          "wed": 30,
+          "thu": 30,
+          "fri": 30,
+          "sat": 0
+        },
+        "deadline": "2026-12-08",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "At risk",
+        "shortfall": 90,
+        "finishDate": "2026-12-11",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-07",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-08",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-09",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-10",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-11",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "PRD: Monday missed, reschedule from Tuesday without duplicates",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-13",
+        "today": "2026-12-01",
+        "plan": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "missed",
+            "title": "Lesson L1"
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "missed",
+            "title": "Lesson L2"
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L3"
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L4"
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L5"
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L6"
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L7"
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L8"
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L9"
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L10"
+          }
+        ],
+        "startDate": "2026-11-30",
+        "fromToday": true,
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-07",
+        "tasks": [
+          {
+            "date": "2026-12-01",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-07",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-07",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "reschedule keeps a done task and its minutes on its day",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "completed",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-13",
+        "today": "2026-11-30",
+        "plan": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "done",
+            "title": "Lesson L1"
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "missed",
+            "title": "Lesson L2"
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L3"
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L4"
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L5"
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L6"
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L7"
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L8"
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L9"
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "title": "Lesson L10"
+          }
+        ],
+        "startDate": "2026-11-30",
+        "fromToday": true,
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-04",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "L1",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "done",
+            "longSession": false
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "L2",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L3",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "L4",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L5",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "L6",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L7",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-03",
+            "lessonId": "L8",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L9",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-04",
+            "lessonId": "L10",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "long session goes alone on the next available day",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 20,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 90,
+            "status": "not-started",
+            "prerequisites": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 20,
+            "status": "not-started",
+            "prerequisites": [
+              "B"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-02",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "A",
+            "revisionTopicId": null,
+            "minutes": 20,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "B",
+            "revisionTopicId": null,
+            "minutes": 90,
+            "status": "planned",
+            "longSession": true
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 20,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "prerequisite later in the path is scheduled first",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "C"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-01",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "A",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "B",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "revision tasks follow the lesson that introduces the topic",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 30,
+            "status": "completed",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "B"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "revisions": [
+          {
+            "topic": "DOM",
+            "sourceLessonId": "B"
+          },
+          {
+            "topic": "Arrays",
+            "sourceLessonId": "A"
+          }
+        ],
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-01",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "A",
+            "revisionTopicId": "Arrays",
+            "minutes": 15,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "B",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-11-30",
+            "lessonId": "B",
+            "revisionTopicId": "DOM",
+            "minutes": 15,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "completed and skipped lessons are not scheduled",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 30,
+            "status": "completed",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 30,
+            "status": "skipped",
+            "prerequisites": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 30,
+            "status": "in-progress",
+            "prerequisites": [
+              "B"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-11-30",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "weekend-only availability",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 45,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 45,
+            "status": "not-started",
+            "prerequisites": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 45,
+            "status": "not-started",
+            "prerequisites": [
+              "B"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 90,
+          "mon": 0,
+          "tue": 0,
+          "wed": 0,
+          "thu": 0,
+          "fri": 0,
+          "sat": 45
+        },
+        "deadline": "2026-12-20",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-06",
+        "tasks": [
+          {
+            "date": "2026-12-05",
+            "lessonId": "A",
+            "revisionTopicId": null,
+            "minutes": 45,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-06",
+            "lessonId": "B",
+            "revisionTopicId": null,
+            "minutes": 45,
+            "status": "planned",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-06",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 45,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "start in the past without fromToday -> missed, Behind",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "A"
+            ]
+          },
+          {
+            "id": "C",
+            "title": "Lesson C",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "B"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 30,
+          "tue": 30,
+          "wed": 30,
+          "thu": 30,
+          "fri": 30,
+          "sat": 0
+        },
+        "startDate": "2026-11-30",
+        "today": "2026-12-02",
+        "fromToday": false,
+        "deadline": "2026-12-13",
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "",
+        "health": "Behind",
+        "shortfall": 0,
+        "finishDate": "2026-12-02",
+        "tasks": [
+          {
+            "date": "2026-11-30",
+            "lessonId": "A",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "missed",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-01",
+            "lessonId": "B",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "missed",
+            "longSession": false
+          },
+          {
+            "date": "2026-12-02",
+            "lessonId": "C",
+            "revisionTopicId": null,
+            "minutes": 30,
+            "status": "planned",
+            "longSession": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "circular prerequisites -> error",
+      "input": {
+        "lessons": [
+          {
+            "id": "A",
+            "title": "Lesson A",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "B"
+            ]
+          },
+          {
+            "id": "B",
+            "title": "Lesson B",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "A"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "A prerequisite is missing or circular. Fix the learning path before planning.",
+        "health": "At risk",
+        "shortfall": 0,
+        "finishDate": null,
+        "tasks": []
+      }
+    },
+    {
+      "name": "deadline before start -> error",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 60,
+          "tue": 60,
+          "wed": 60,
+          "thu": 60,
+          "fri": 60,
+          "sat": 0
+        },
+        "deadline": "2026-11-29",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "The deadline must be on or after the start date.",
+        "health": "At risk",
+        "shortfall": 0,
+        "finishDate": null,
+        "tasks": []
+      }
+    },
+    {
+      "name": "no study time in the week -> error",
+      "input": {
+        "lessons": [
+          {
+            "id": "L1",
+            "title": "Lesson L1",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": []
+          },
+          {
+            "id": "L2",
+            "title": "Lesson L2",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L1"
+            ]
+          },
+          {
+            "id": "L3",
+            "title": "Lesson L3",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L2"
+            ]
+          },
+          {
+            "id": "L4",
+            "title": "Lesson L4",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L3"
+            ]
+          },
+          {
+            "id": "L5",
+            "title": "Lesson L5",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L4"
+            ]
+          },
+          {
+            "id": "L6",
+            "title": "Lesson L6",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L5"
+            ]
+          },
+          {
+            "id": "L7",
+            "title": "Lesson L7",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L6"
+            ]
+          },
+          {
+            "id": "L8",
+            "title": "Lesson L8",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L7"
+            ]
+          },
+          {
+            "id": "L9",
+            "title": "Lesson L9",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L8"
+            ]
+          },
+          {
+            "id": "L10",
+            "title": "Lesson L10",
+            "minutes": 30,
+            "status": "not-started",
+            "prerequisites": [
+              "L9"
+            ]
+          }
+        ],
+        "availability": {
+          "sun": 0,
+          "mon": 0,
+          "tue": 0,
+          "wed": 0,
+          "thu": 0,
+          "fri": 0,
+          "sat": 0
+        },
+        "deadline": "2026-12-06",
+        "startDate": "2026-11-30",
+        "today": "2026-11-30",
+        "fromToday": true,
+        "plan": [],
+        "revisions": []
+      },
+      "result": {
+        "error": "Add study time to at least one weekday.",
+        "health": "At risk",
+        "shortfall": 0,
+        "finishDate": null,
+        "tasks": []
+      }
+    }
+  ],
+  "healthCases": [
+    {
+      "name": "on track",
+      "deadline": "2026-12-13",
+      "today": "2026-11-30",
+      "plan": [
+        {
+          "date": "2026-11-30",
+          "lessonId": "L1",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-11-30",
+          "lessonId": "L2",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L3",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L4",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L5",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L6",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L7",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L8",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L9",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L10",
+          "minutes": 30,
+          "status": "planned"
+        }
+      ],
+      "result": {
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-04"
+      }
+    },
+    {
+      "name": "behind: an open task in the past",
+      "deadline": "2026-12-13",
+      "today": "2026-12-01",
+      "plan": [
+        {
+          "date": "2026-11-30",
+          "lessonId": "L1",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-11-30",
+          "lessonId": "L2",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L3",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L4",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L5",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L6",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L7",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L8",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L9",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L10",
+          "minutes": 30,
+          "status": "planned"
+        }
+      ],
+      "result": {
+        "health": "Behind",
+        "shortfall": 0,
+        "finishDate": "2026-12-04"
+      }
+    },
+    {
+      "name": "done tasks in the past are fine",
+      "deadline": "2026-12-13",
+      "today": "2026-12-01",
+      "plan": [
+        {
+          "date": "2026-11-30",
+          "lessonId": "L1",
+          "minutes": 30,
+          "status": "done"
+        },
+        {
+          "date": "2026-11-30",
+          "lessonId": "L2",
+          "minutes": 30,
+          "status": "done"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L3",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L4",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L5",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L6",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L7",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L8",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L9",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L10",
+          "minutes": 30,
+          "status": "planned"
+        }
+      ],
+      "result": {
+        "health": "On track",
+        "shortfall": 0,
+        "finishDate": "2026-12-04"
+      }
+    },
+    {
+      "name": "at risk: open tasks after the deadline",
+      "deadline": "2026-12-02",
+      "today": "2026-11-30",
+      "plan": [
+        {
+          "date": "2026-11-30",
+          "lessonId": "L1",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-11-30",
+          "lessonId": "L2",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L3",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-01",
+          "lessonId": "L4",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L5",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-02",
+          "lessonId": "L6",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L7",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-03",
+          "lessonId": "L8",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L9",
+          "minutes": 30,
+          "status": "planned"
+        },
+        {
+          "date": "2026-12-04",
+          "lessonId": "L10",
+          "minutes": 30,
+          "status": "planned"
+        }
+      ],
+      "result": {
+        "health": "At risk",
+        "shortfall": 120,
+        "finishDate": "2026-12-04"
+      }
+    }
+  ],
+  "validationCases": [
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-12-06",
+      "availability": {
+        "sun": 0,
+        "mon": 60,
+        "tue": 60,
+        "wed": 60,
+        "thu": 60,
+        "fri": 60,
+        "sat": 0
+      },
+      "error": ""
+    },
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-11-30",
+      "availability": {
+        "sun": 0,
+        "mon": 60,
+        "tue": 60,
+        "wed": 60,
+        "thu": 60,
+        "fri": 60,
+        "sat": 0
+      },
+      "error": ""
+    },
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-11-29",
+      "availability": {
+        "sun": 0,
+        "mon": 60,
+        "tue": 60,
+        "wed": 60,
+        "thu": 60,
+        "fri": 60,
+        "sat": 0
+      },
+      "error": "The deadline must be on or after the start date."
+    },
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-12-06",
+      "availability": {
+        "sun": 0,
+        "mon": 0,
+        "tue": 0,
+        "wed": 0,
+        "thu": 0,
+        "fri": 0,
+        "sat": 0
+      },
+      "error": "Add study time to at least one weekday."
+    },
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-12-06",
+      "availability": {
+        "sun": 0,
+        "mon": 60,
+        "tue": 60,
+        "wed": 1441,
+        "thu": 60,
+        "fri": 60,
+        "sat": 0
+      },
+      "error": "Daily availability must be between 0 and 1,440 minutes."
+    },
+    {
+      "startDate": "2026-11-30",
+      "deadline": "2026-12-06",
+      "availability": {
+        "sun": 0,
+        "mon": 0,
+        "tue": 0,
+        "wed": 0,
+        "thu": 0,
+        "fri": 0,
+        "sat": 1
+      },
+      "error": ""
+    }
+  ],
+  "pathCases": [
+    {
+      "name": "javascript, beginner, fresh",
+      "course": {
+        "subject": "Web development",
+        "title": "JavaScript Foundations",
+        "difficulty": "Beginner"
+      },
+      "goal": {
+        "level": "Beginner"
+      },
+      "old": [],
+      "result": [
+        {
+          "id": "new",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain meet javascript in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "new",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain variables & data types in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Meet JavaScript"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain operators & expressions in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Variables & data types"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain conditionals & logic in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Operators & expressions"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain loops & iteration in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Conditionals & logic"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain functions & scope in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Loops & iteration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain arrays & their methods in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Functions & scope"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain objects & destructuring in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Arrays & their methods"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain working with json in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Objects & destructuring"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain the document object model in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Working with JSON"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain events & interaction in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "The document object model"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain build a habit tracker in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Events & interaction"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "javascript",
+      "recommended": [
+        "Basic HTML & CSS",
+        "Comfort with a code editor"
+      ]
+    },
+    {
+      "name": "python, intermediate, known topics suggest skips",
+      "course": {
+        "subject": "Data science",
+        "title": "Python 101",
+        "difficulty": "Beginner"
+      },
+      "goal": {
+        "level": "Intermediate",
+        "knownTopics": "types, Control Flow"
+      },
+      "old": [],
+      "result": [
+        {
+          "id": "new",
+          "title": "A new way to think",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Hello, Python",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=0s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 17.5,
+              "videoMinutes": 10,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain hello, python in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "new",
+              "title": "Variables & types",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 12,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain variables & types in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": [
+                "Hello, Python"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Control flow",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23.75,
+              "videoMinutes": 15,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Types",
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain control flow in your own words",
+                "Apply types in a practical example"
+              ],
+              "prerequisites": [
+                "Variables & types"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Structure your ideas",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Functions & modules",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 17.5,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain functions & modules in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Control flow"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Lists & dictionaries",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain lists & dictionaries in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Functions & modules"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Working with files",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23.75,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions",
+                "Types"
+              ],
+              "objectives": [
+                "Explain working with files in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Lists & dictionaries"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Build something useful",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Errors & debugging",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 17.5,
+              "videoMinutes": 10,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain errors & debugging in your own words",
+                "Apply control flow in a practical example"
+              ],
+              "prerequisites": [
+                "Working with files"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Your first Python project",
+              "video": "https://www.youtube.com/watch?v=rfscVS0vtbw&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 12,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Control flow"
+              ],
+              "objectives": [
+                "Explain your first python project in your own words",
+                "Apply control flow in a practical example"
+              ],
+              "prerequisites": [
+                "Errors & debugging"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "python",
+      "recommended": [
+        "Basic computer literacy"
+      ]
+    },
+    {
+      "name": "design, advanced",
+      "course": {
+        "subject": "UX",
+        "title": "Design thinking",
+        "difficulty": "Advanced"
+      },
+      "goal": {
+        "level": "Advanced",
+        "knownTopics": "research"
+      },
+      "old": [],
+      "result": [
+        {
+          "id": "new",
+          "title": "See with intention",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "What makes good design?",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=0s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain what makes good design? in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "new",
+              "title": "The principles of hierarchy",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain the principles of hierarchy in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "What makes good design?"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Color & contrast",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain color & contrast in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "The principles of hierarchy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Understand your users",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Research fundamentals",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain research fundamentals in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "Color & contrast"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "User journeys & flows",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain user journeys & flows in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "Research fundamentals"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Information architecture",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": true,
+              "topicIds": [
+                "Research"
+              ],
+              "objectives": [
+                "Explain information architecture in your own words",
+                "Apply research in a practical example"
+              ],
+              "prerequisites": [
+                "User journeys & flows"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "From idea to interface",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Wireframing essentials",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain wireframing essentials in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "Information architecture"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Prototyping interactions",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain prototyping interactions in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "Wireframing essentials"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Usability testing",
+              "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU&t=4800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Hierarchy",
+                "Accessibility"
+              ],
+              "objectives": [
+                "Explain usability testing in your own words",
+                "Apply hierarchy in a practical example"
+              ],
+              "prerequisites": [
+                "Prototyping interactions"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "design",
+      "recommended": [
+        "Familiarity with digital products"
+      ]
+    },
+    {
+      "name": "general subject: no videos",
+      "course": {
+        "subject": "Cooking",
+        "title": "Kitchen basics",
+        "difficulty": "Advanced"
+      },
+      "goal": {
+        "level": "Advanced"
+      },
+      "old": [],
+      "result": [
+        {
+          "id": "new",
+          "title": "Build your foundation",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Define the core concepts",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain define the core concepts in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "new",
+              "title": "Explore the essential vocabulary",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain explore the essential vocabulary in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Define the core concepts"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Connect ideas with examples",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain connect ideas with examples in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Explore the essential vocabulary"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Put knowledge to work",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Break down a real problem",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain break down a real problem in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Connect ideas with examples"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Practice the key techniques",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain practice the key techniques in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Break down a real problem"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Apply your understanding",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain apply your understanding in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Practice the key techniques"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "title": "Make it your own",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "new",
+              "title": "Review & strengthen weak areas",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain review & strengthen weak areas in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Apply your understanding"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Create a small project",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain create a small project in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Review & strengthen weak areas"
+              ]
+            },
+            {
+              "id": "new",
+              "title": "Reflect & plan your next step",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain reflect & plan your next step in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Create a small project"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "general",
+      "recommended": [
+        "A clear learning objective"
+      ]
+    },
+    {
+      "name": "regenerate keeps completion by video URL",
+      "course": {
+        "subject": "Web development",
+        "title": "JavaScript Foundations",
+        "difficulty": "Beginner"
+      },
+      "goal": {
+        "level": "Beginner"
+      },
+      "old": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "prerequisites": [
+                "L00"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L02"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L10"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L12"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L20"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": [
+                "L21"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L22"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L30"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L31"
+              ]
+            }
+          ]
+        }
+      ],
+      "result": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain meet javascript in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain variables & data types in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Meet JavaScript"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain operators & expressions in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Variables & data types"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain conditionals & logic in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Operators & expressions"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain loops & iteration in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Conditionals & logic"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain functions & scope in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Loops & iteration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain arrays & their methods in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Functions & scope"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain objects & destructuring in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Arrays & their methods"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain working with json in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Objects & destructuring"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain the document object model in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Working with JSON"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain events & interaction in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "The document object model"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain build a habit tracker in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Events & interaction"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "javascript",
+      "recommended": [
+        "Basic HTML & CSS",
+        "Comfort with a code editor"
+      ]
+    },
+    {
+      "name": "regenerate at a new level re-estimates durations",
+      "course": {
+        "subject": "Web development",
+        "title": "JavaScript Foundations",
+        "difficulty": "Beginner"
+      },
+      "goal": {
+        "level": "Advanced"
+      },
+      "old": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "prerequisites": [
+                "L00"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L02"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L10"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L12"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L20"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": [
+                "L21"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L22"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L30"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L31"
+              ]
+            }
+          ]
+        }
+      ],
+      "result": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain meet javascript in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain variables & data types in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Meet JavaScript"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Operators & expressions",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain operators & expressions in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Variables & data types"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Conditionals & logic",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain conditionals & logic in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Operators & expressions"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain loops & iteration in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Conditionals & logic"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain functions & scope in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Loops & iteration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain arrays & their methods in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Functions & scope"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain objects & destructuring in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Arrays & their methods"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain working with json in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Objects & destructuring"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "Bring it to life",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain the document object model in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Working with JSON"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain events & interaction in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "The document object model"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain build a habit tracker in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Events & interaction"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "javascript",
+      "recommended": [
+        "Basic HTML & CSS",
+        "Comfort with a code editor"
+      ]
+    },
+    {
+      "name": "regenerate keeps locked lessons, locked modules and locked extras",
+      "course": {
+        "subject": "Web development",
+        "title": "JavaScript Foundations",
+        "difficulty": "Beginner"
+      },
+      "goal": {
+        "level": "Beginner"
+      },
+      "old": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "prerequisites": [
+                "L00"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "My own conditionals lesson",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": true,
+              "status": "completed",
+              "prerequisites": [
+                "L02"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L10"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L02",
+              "title": "Operators (moved)",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": true,
+              "status": "not-started",
+              "prerequisites": [
+                "L01"
+              ]
+            },
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L12"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L20"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "prerequisites": [
+                "L21"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "My final module",
+          "locked": true,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L22"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L30"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L31"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M9",
+          "title": "Extra practice",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L90",
+              "title": "Bonus lesson",
+              "video": "https://example.com/bonus",
+              "locked": true,
+              "status": "not-started",
+              "prerequisites": []
+            },
+            {
+              "id": "L91",
+              "title": "Unlocked extra",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": []
+            }
+          ]
+        },
+        {
+          "id": "M8",
+          "title": "Dropped module",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L80",
+              "title": "Gone",
+              "video": null,
+              "locked": false,
+              "status": "completed",
+              "prerequisites": []
+            }
+          ]
+        }
+      ],
+      "result": [
+        {
+          "id": "M0",
+          "title": "The foundations",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Meet JavaScript",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=0s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain meet javascript in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Variables & data types",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+              "locked": false,
+              "status": "in-progress",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain variables & data types in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Meet JavaScript"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Think like a developer",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "My own conditionals lesson",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1800s",
+              "locked": true,
+              "status": "completed",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain conditionals & logic in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Operators (moved)"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Loops & iteration",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=2400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain loops & iteration in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "My own conditionals lesson"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Functions & scope",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Functions"
+              ],
+              "objectives": [
+                "Explain functions & scope in your own words",
+                "Apply functions in a practical example"
+              ],
+              "prerequisites": [
+                "Loops & iteration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Work with data",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L02",
+              "title": "Operators (moved)",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=1200s",
+              "locked": true,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Variables"
+              ],
+              "objectives": [
+                "Explain operators & expressions in your own words",
+                "Apply variables in a practical example"
+              ],
+              "prerequisites": [
+                "Variables & data types"
+              ]
+            },
+            {
+              "id": "L20",
+              "title": "Arrays & their methods",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=3600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain arrays & their methods in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Operators (moved)"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Objects & destructuring",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4200s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain objects & destructuring in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Arrays & their methods"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Working with JSON",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=4800s",
+              "locked": false,
+              "status": "completed",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Arrays"
+              ],
+              "objectives": [
+                "Explain working with json in your own words",
+                "Apply arrays in a practical example"
+              ],
+              "prerequisites": [
+                "Objects & destructuring"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M3",
+          "title": "My final module",
+          "locked": true,
+          "lessons": [
+            {
+              "id": "L30",
+              "title": "The document object model",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=5400s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain the document object model in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Working with JSON"
+              ]
+            },
+            {
+              "id": "L31",
+              "title": "Events & interaction",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6000s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 23,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain events & interaction in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "The document object model"
+              ]
+            },
+            {
+              "id": "L32",
+              "title": "Build a habit tracker",
+              "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=6600s",
+              "locked": false,
+              "status": "not-started",
+              "minutes": 27.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "DOM"
+              ],
+              "objectives": [
+                "Explain build a habit tracker in your own words",
+                "Apply dom in a practical example"
+              ],
+              "prerequisites": [
+                "Events & interaction"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M9",
+          "title": "Extra practice",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L90",
+              "title": "Bonus lesson",
+              "video": "https://example.com/bonus",
+              "locked": true,
+              "status": "not-started",
+              "minutes": 30,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "L91",
+              "title": "Unlocked extra",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 20,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "prerequisites": [
+                "Bonus lesson"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "javascript",
+      "recommended": [
+        "Basic HTML & CSS",
+        "Comfort with a code editor"
+      ]
+    },
+    {
+      "name": "general regenerate matches by position",
+      "course": {
+        "subject": "Cooking",
+        "title": "Kitchen basics",
+        "difficulty": "Advanced"
+      },
+      "goal": {
+        "level": "Advanced"
+      },
+      "old": [
+        {
+          "id": "M0",
+          "title": "Build your foundation",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Define the core concepts",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Explore the essential vocabulary",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L00"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Connect ideas with examples",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Put knowledge to work",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Break down a real problem",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L02"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Practice the key techniques",
+              "video": null,
+              "locked": false,
+              "status": "completed",
+              "prerequisites": [
+                "L10"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Apply your understanding",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Make it your own",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Review & strengthen weak areas",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L12"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Create a small project",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L20"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Reflect & plan your next step",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "prerequisites": [
+                "L21"
+              ]
+            }
+          ]
+        }
+      ],
+      "result": [
+        {
+          "id": "M0",
+          "title": "Build your foundation",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L00",
+              "title": "Define the core concepts",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain define the core concepts in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": []
+            },
+            {
+              "id": "L01",
+              "title": "Explore the essential vocabulary",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain explore the essential vocabulary in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Define the core concepts"
+              ]
+            },
+            {
+              "id": "L02",
+              "title": "Connect ideas with examples",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall"
+              ],
+              "objectives": [
+                "Explain connect ideas with examples in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Explore the essential vocabulary"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M1",
+          "title": "Put knowledge to work",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L10",
+              "title": "Break down a real problem",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain break down a real problem in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Connect ideas with examples"
+              ]
+            },
+            {
+              "id": "L11",
+              "title": "Practice the key techniques",
+              "video": null,
+              "locked": false,
+              "status": "completed",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain practice the key techniques in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Break down a real problem"
+              ]
+            },
+            {
+              "id": "L12",
+              "title": "Apply your understanding",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Practice"
+              ],
+              "objectives": [
+                "Explain apply your understanding in your own words",
+                "Apply practice in a practical example"
+              ],
+              "prerequisites": [
+                "Practice the key techniques"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M2",
+          "title": "Make it your own",
+          "locked": false,
+          "lessons": [
+            {
+              "id": "L20",
+              "title": "Review & strengthen weak areas",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 16,
+              "videoMinutes": 10,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain review & strengthen weak areas in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Apply your understanding"
+              ]
+            },
+            {
+              "id": "L21",
+              "title": "Create a small project",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 18.200000000000003,
+              "videoMinutes": 12,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain create a small project in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Review & strengthen weak areas"
+              ]
+            },
+            {
+              "id": "L22",
+              "title": "Reflect & plan your next step",
+              "video": null,
+              "locked": false,
+              "status": "not-started",
+              "minutes": 21.5,
+              "videoMinutes": 15,
+              "suggestedSkip": false,
+              "topicIds": [
+                "Recall",
+                "Practice"
+              ],
+              "objectives": [
+                "Explain reflect & plan your next step in your own words",
+                "Apply recall in a practical example"
+              ],
+              "prerequisites": [
+                "Create a small project"
+              ]
+            }
+          ]
+        }
+      ],
+      "subjectKey": "general",
+      "recommended": [
+        "A clear learning objective"
+      ]
+    }
+  ],
+  "subjectCases": [
+    {
+      "subject": "Web development",
+      "title": "x",
+      "key": "javascript"
+    },
+    {
+      "subject": "",
+      "title": "Intro to JavaScript",
+      "key": "javascript"
+    },
+    {
+      "subject": "Frontend",
+      "title": "x",
+      "key": "javascript"
+    },
+    {
+      "subject": "",
+      "title": "UI basics",
+      "key": "design"
+    },
+    {
+      "subject": "",
+      "title": "Build a guide",
+      "key": "general"
+    },
+    {
+      "subject": "UX research",
+      "title": "x",
+      "key": "design"
+    },
+    {
+      "subject": "",
+      "title": "Python",
+      "key": "python"
+    },
+    {
+      "subject": "Data Science",
+      "title": "x",
+      "key": "python"
+    },
+    {
+      "subject": "History",
+      "title": "Rome",
+      "key": "general"
     }
   ]
 }

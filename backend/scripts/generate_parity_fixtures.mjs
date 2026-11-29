@@ -99,7 +99,105 @@ const topicCases = [
 const durationCases = [[10, 'Beginner'], [12, 'Intermediate'], [15, 'Advanced'], [null, 'Beginner'], [0, 'Intermediate'], [7.5, 'Advanced']]
   .map(([videoMinutes, level]) => ({ videoMinutes, level: level.toLowerCase(), minutes: D.estimate(videoMinutes, level) }));
 
-const fixtures = { generatedFrom: 'src/domain.js', progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases };
+// ---------- F5 planner ----------
+// JS availability is keyed by getDay() (0 = Sunday); the backend uses mon…sun names.
+const DAYNAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const byName = (av) => Object.fromEntries(Object.entries(av).map(([d, m]) => [DAYNAMES[d], m]));
+const weekdays = (m) => ({ 0: 0, 1: m, 2: m, 3: m, 4: m, 5: m, 6: 0 });
+let MONDAY = '2026-11-30';
+while (new Date(`${MONDAY}T12:00:00`).getDay() !== 1) MONDAY = D.addDays(MONDAY, 1);
+const plesson = (id, minutes, extra = {}) => ({ id, title: `Lesson ${id}`, minutes, status: 'not-started', topicIds: [], prerequisites: [], ...extra });
+const chain = (ls) => ls.map((l, i) => ({ ...l, prerequisites: i ? [ls[i - 1].id] : [] }));
+const tenLessons = chain(Array.from({ length: 10 }, (_, i) => plesson(`L${i + 1}`, 30)));
+const runPlan = ({ lessons, availability, startDate = MONDAY, deadline, today = MONDAY, fromToday = true, plan = [], revisions = [] }) => {
+  const state = { planner: { startDate, deadline, availability, courseId: 'c1' }, courses: [{ id: 'c1', modules: [{ lessons }] }], plan, revisions };
+  return D.schedule(state, today, fromToday);
+};
+const plannerScenario = (name, input) => {
+  const r = runPlan(input);
+  return { name, input: { ...input, availability: byName(input.availability), startDate: input.startDate || MONDAY, today: input.today || MONDAY, fromToday: input.fromToday ?? true,
+      lessons: input.lessons.map(({ id, title, minutes, status, prerequisites }) => ({ id, title, minutes, status, prerequisites })),
+      plan: (input.plan || []).map(({ date, lessonId, revisionTopicId, minutes, status, title }) => ({ date, lessonId, revisionTopicId: revisionTopicId || null, minutes, status, title })),
+      revisions: (input.revisions || []).map(({ topic, sourceLessonId }) => ({ topic, sourceLessonId })) },
+    result: { error: r.error || '', health: r.health, shortfall: r.shortfall, finishDate: r.finishDate || null,
+      tasks: (r.tasks || []).map(t => ({ date: t.date, lessonId: t.lessonId, revisionTopicId: t.revisionTopicId || null, minutes: t.minutes, status: t.status, longSession: !!t.longSession })) } };
+};
+const firstPlan = runPlan({ lessons: tenLessons, availability: weekdays(60), deadline: D.addDays(MONDAY, 13) }).tasks;
+const missedMonday = firstPlan.map(t => t.date === MONDAY ? { ...t, status: 'missed' } : t);
+const doneAndMissed = firstPlan.map(t => t.date === MONDAY ? { ...t, status: t.lessonId === 'L1' ? 'done' : 'missed' } : t);
+const plannerCases = [
+  plannerScenario('PRD: 10 lessons x 30 min, 60 min Mon-Fri, two weeks -> On track', { lessons: tenLessons, availability: weekdays(60), deadline: D.addDays(MONDAY, 13) }),
+  plannerScenario('PRD: halved time, two-week deadline still fits', { lessons: tenLessons, availability: weekdays(30), deadline: D.addDays(MONDAY, 13) }),
+  plannerScenario('PRD: halved time, deadline no longer feasible -> At risk', { lessons: tenLessons, availability: weekdays(30), deadline: D.addDays(MONDAY, 8) }),
+  plannerScenario('PRD: Monday missed, reschedule from Tuesday without duplicates', { lessons: tenLessons, availability: weekdays(60), deadline: D.addDays(MONDAY, 13), today: D.addDays(MONDAY, 1), plan: missedMonday }),
+  plannerScenario('reschedule keeps a done task and its minutes on its day', { lessons: tenLessons.map(l => l.id === 'L1' ? { ...l, status: 'completed' } : l), availability: weekdays(60), deadline: D.addDays(MONDAY, 13), today: MONDAY, plan: doneAndMissed }),
+  plannerScenario('long session goes alone on the next available day', { lessons: chain([plesson('A', 20), plesson('B', 90), plesson('C', 20)]), availability: weekdays(60), deadline: D.addDays(MONDAY, 6) }),
+  plannerScenario('prerequisite later in the path is scheduled first', { lessons: [plesson('A', 30), plesson('B', 30, { prerequisites: ['C'] }), plesson('C', 30)], availability: weekdays(60), deadline: D.addDays(MONDAY, 6) }),
+  plannerScenario('revision tasks follow the lesson that introduces the topic', { lessons: chain([plesson('A', 30, { status: 'completed' }), plesson('B', 30), plesson('C', 30)]), availability: weekdays(60), deadline: D.addDays(MONDAY, 6), revisions: [{ id: 'r1', courseId: 'c1', topic: 'DOM', sourceLessonId: 'B' }, { id: 'r2', courseId: 'c1', topic: 'Arrays', sourceLessonId: 'A' }] }),
+  plannerScenario('completed and skipped lessons are not scheduled', { lessons: chain([plesson('A', 30, { status: 'completed' }), plesson('B', 30, { status: 'skipped' }), plesson('C', 30, { status: 'in-progress' })]), availability: weekdays(60), deadline: D.addDays(MONDAY, 6) }),
+  plannerScenario('weekend-only availability', { lessons: chain([plesson('A', 45), plesson('B', 45), plesson('C', 45)]), availability: { 0: 90, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 45 }, deadline: D.addDays(MONDAY, 20) }),
+  plannerScenario('start in the past without fromToday -> missed, Behind', { lessons: chain([plesson('A', 30), plesson('B', 30), plesson('C', 30)]), availability: weekdays(30), startDate: MONDAY, today: D.addDays(MONDAY, 2), fromToday: false, deadline: D.addDays(MONDAY, 13) }),
+  plannerScenario('circular prerequisites -> error', { lessons: [plesson('A', 30, { prerequisites: ['B'] }), plesson('B', 30, { prerequisites: ['A'] })], availability: weekdays(60), deadline: D.addDays(MONDAY, 6) }),
+  plannerScenario('deadline before start -> error', { lessons: tenLessons, availability: weekdays(60), deadline: D.addDays(MONDAY, -1) }),
+  plannerScenario('no study time in the week -> error', { lessons: tenLessons, availability: weekdays(0), deadline: D.addDays(MONDAY, 6) }),
+];
+const healthCases = [
+  ['on track', firstPlan, D.addDays(MONDAY, 13), MONDAY],
+  ['behind: an open task in the past', firstPlan, D.addDays(MONDAY, 13), D.addDays(MONDAY, 1)],
+  ['done tasks in the past are fine', firstPlan.map(t => t.date === MONDAY ? { ...t, status: 'done' } : t), D.addDays(MONDAY, 13), D.addDays(MONDAY, 1)],
+  ['at risk: open tasks after the deadline', firstPlan, D.addDays(MONDAY, 2), MONDAY],
+].map(([name, plan, deadline, today]) => {
+  const r = D.planHealth({ plan, planner: { deadline } }, today);
+  return { name, deadline, today, plan: plan.map(({ date, lessonId, minutes, status }) => ({ date, lessonId, minutes, status })), result: { health: r.health, shortfall: r.shortfall, finishDate: r.finishDate } };
+});
+const validationCases = [
+  [MONDAY, D.addDays(MONDAY, 6), weekdays(60)], [MONDAY, MONDAY, weekdays(60)], [MONDAY, D.addDays(MONDAY, -1), weekdays(60)],
+  [MONDAY, D.addDays(MONDAY, 6), weekdays(0)], [MONDAY, D.addDays(MONDAY, 6), { ...weekdays(60), 3: 1441 }], [MONDAY, D.addDays(MONDAY, 6), { ...weekdays(0), 6: 1 }],
+].map(([startDate, deadline, availability]) => ({ startDate, deadline, availability: byName(availability), error: D.validatePlan({ startDate, deadline, availability }) }));
+
+// ---------- F1 path generator ----------
+const shape = (modules, oldStatuses = {}) => {
+  const titleOf = Object.fromEntries(modules.flatMap(m => m.lessons.map(l => [l.id, l.title])));
+  const isOld = (id) => id in oldStatuses;
+  return modules.map(m => ({ id: m.id.startsWith('M') ? m.id : 'new', title: m.title, locked: !!m.locked,
+    lessons: m.lessons.map(l => ({ id: isOld(l.id) ? l.id : 'new', title: l.title, video: l.video || null, locked: !!l.locked,
+      status: l.status, minutes: l.minutes, videoMinutes: l.videoMinutes, suggestedSkip: !!l.suggestedSkip, topicIds: l.topicIds, objectives: l.objectives,
+      prerequisites: (l.prerequisites || []).map(p => titleOf[p] || p) })) }));
+};
+// Give generated ids stable names so they can be used as "old" input in later scenarios.
+const named = (modules) => modules.map((m, i) => ({ ...m, id: `M${i}`, lessons: m.lessons.map((l, j) => ({ ...l, id: `L${i}${j}` })) }))
+  .map(m => ({ ...m, lessons: m.lessons }));
+const rewire = (modules) => D.wirePrerequisites(modules);
+const statuses = (modules) => Object.fromEntries(modules.flatMap(m => m.lessons.map(l => [l.id, l.status])));
+const oldOut = (modules) => modules.map(m => ({ id: m.id, title: m.title, locked: !!m.locked,
+  lessons: m.lessons.map(l => ({ id: l.id, title: l.title, video: l.video || null, locked: !!l.locked, status: l.status, prerequisites: l.prerequisites || [] })) }));
+const pathScenario = (name, course, goal, old = []) => ({ name, course, goal, old: oldOut(old), result: shape(D.generatePath(course, goal, structuredClone(old)), statuses(old)), subjectKey: D.subjectKey(course), recommended: D.recommendedPrerequisites(course) });
+const jsCourse = { subject: 'Web development', title: 'JavaScript Foundations', difficulty: 'Beginner' };
+const jsOld = rewire(named(D.generatePath(jsCourse, { level: 'Beginner' })));
+jsOld[0].lessons[0].status = 'completed'; jsOld[0].lessons[1].status = 'in-progress'; jsOld[2].lessons[2].status = 'completed';
+const locked = structuredClone(jsOld);
+locked[1].lessons[0] = { ...locked[1].lessons[0], title: 'My own conditionals lesson', locked: true, status: 'completed' };
+locked[3] = { ...locked[3], locked: true, title: 'My final module' };
+const moved = locked[0].lessons.splice(2, 1)[0]; locked[2].lessons.unshift({ ...moved, locked: true, title: 'Operators (moved)' });
+locked.push({ id: 'M9', title: 'Extra practice', locked: false, lessons: [{ id: 'L90', title: 'Bonus lesson', video: 'https://example.com/bonus', locked: true, status: 'not-started', minutes: 30, topicIds: ['Practice'], prerequisites: [] }, { id: 'L91', title: 'Unlocked extra', video: null, locked: false, status: 'not-started', minutes: 20, topicIds: ['Practice'], prerequisites: [] }] });
+locked.push({ id: 'M8', title: 'Dropped module', locked: false, lessons: [{ id: 'L80', title: 'Gone', video: null, locked: false, status: 'completed', minutes: 20, topicIds: [], prerequisites: [] }] });
+const generalCourse = { subject: 'Cooking', title: 'Kitchen basics', difficulty: 'Advanced' };
+const generalOld = rewire(named(D.generatePath(generalCourse, { level: 'Advanced' })));
+generalOld[1].lessons[1].status = 'completed';
+const pathCases = [
+  pathScenario('javascript, beginner, fresh', jsCourse, { level: 'Beginner' }),
+  pathScenario('python, intermediate, known topics suggest skips', { subject: 'Data science', title: 'Python 101', difficulty: 'Beginner' }, { level: 'Intermediate', knownTopics: 'types, Control Flow' }),
+  pathScenario('design, advanced', { subject: 'UX', title: 'Design thinking', difficulty: 'Advanced' }, { level: 'Advanced', knownTopics: 'research' }),
+  pathScenario('general subject: no videos', generalCourse, { level: 'Advanced' }),
+  pathScenario('regenerate keeps completion by video URL', jsCourse, { level: 'Beginner' }, jsOld),
+  pathScenario('regenerate at a new level re-estimates durations', jsCourse, { level: 'Advanced' }, jsOld),
+  pathScenario('regenerate keeps locked lessons, locked modules and locked extras', jsCourse, { level: 'Beginner' }, locked),
+  pathScenario('general regenerate matches by position', generalCourse, { level: 'Advanced' }, generalOld),
+];
+const subjectCases = [['Web development', 'x'], ['', 'Intro to JavaScript'], ['Frontend', 'x'], ['', 'UI basics'], ['', 'Build a guide'], ['UX research', 'x'], ['', 'Python'], ['Data Science', 'x'], ['History', 'Rome']]
+  .map(([subject, title]) => ({ subject, title, key: D.subjectKey({ subject, title }) }));
+
+const fixtures = { generatedFrom: 'src/domain.js', monday: MONDAY, progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases, plannerCases, healthCases, validationCases, pathCases, subjectCases };
 writeFileSync(join(out, 'parity.json'), JSON.stringify(fixtures, null, 2) + '\n');
 writeFileSync(join(here, '..', 'app', 'data', 'question_bank_javascript.json'), JSON.stringify(bank, null, 2) + '\n');
 console.log(`wrote ${join(out, 'parity.json')} and app/data/question_bank_javascript.json`);

@@ -1,5 +1,5 @@
-"""Create a demo learner with a JavaScript course and a 10-question quiz, for trying the API
-in Swagger before quiz generation exists (Phase 5).
+"""Create a demo learner with a generated JavaScript path and a 10-question quiz, for trying
+the API in Swagger before quiz generation exists (Phase 5).
 
     cd backend
     uv run alembic upgrade head
@@ -21,19 +21,6 @@ from app.models import User
 from tests.fixtures.factories import create_quiz
 
 EMAIL, PASSWORD = "demo@example.com", "learnpath-demo"   # example.com is reserved for demos
-
-# Module and lesson titles and topics from the frontend's JavaScript template (src/domain.js)
-MODULES = [
-    ("The foundations", [("Meet JavaScript", 10), ("Variables & data types", 12),
-                         ("Operators & expressions", 15)], ["Variables"]),
-    ("Think like a developer", [("Conditionals & logic", 10), ("Loops & iteration", 12),
-                                ("Functions & scope", 15)], ["Functions"]),
-    ("Work with data", [("Arrays & their methods", 10), ("Objects & destructuring", 12),
-                        ("Working with JSON", 15)], ["Arrays"]),
-    ("Bring it to life", [("The document object model", 10), ("Events & interaction", 12),
-                          ("Build a habit tracker", 15)], ["DOM"]),
-]
-
 
 def ok(response) -> dict:
     """Stop with the API's own error message if a seeding call fails."""
@@ -57,17 +44,9 @@ async def main() -> None:
             "title": "JavaScript Foundations", "subject": "Web development",
             "description": "From variables to the DOM.", "level": "beginner",
             "prerequisites": ["Basic HTML & CSS", "Comfort with a code editor"]}))
-        previous = None
-        for title, lessons, topics in MODULES:
-            module = ok(await api.post(f"/api/courses/{course['id']}/modules", headers=headers,
-                                       json={"title": title}))
-            for lesson_title, minutes in lessons:
-                lesson = ok(await api.post(
-                    f"/api/courses/{course['id']}/lessons", headers=headers,
-                    json={"module_id": module["id"], "title": lesson_title,
-                          "video_minutes": minutes, "topics": topics,
-                          "prerequisite_ids": [previous] if previous else []}))
-                previous = lesson["id"]
+        # F1: the rule-based generator builds the 12-lesson JavaScript path (no AI).
+        ok(await api.post(f"/api/courses/{course['id']}/generate-path", headers=headers,
+                          json={}))
 
     async with SessionLocal() as session:
         quiz = await create_quiz(session, uuid.UUID(course["id"]), uuid.UUID(auth["user"]["id"]),

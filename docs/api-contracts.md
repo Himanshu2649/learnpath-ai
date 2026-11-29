@@ -9,7 +9,8 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 | 1 | Conventions, errors, auth (`/api/auth/register`, `/api/auth/login`), `/api/health` |
 | 2 | Profile, courses, modules, lessons (incl. access rules) |
 | 3 | Study sessions, progress summary & activity (F3); quizzes, attempts, topic performance (F4) |
-| 4–6 | *(added as each phase is built)* |
+| 4 | Learning paths (F1 generate/regenerate), study planner (F5); lesson `suggested_skip` |
+| 5–6 | *(added as each phase is built)* |
 
 ---
 
@@ -51,7 +52,7 @@ Every error response, whatever the status code, has the same shape:
 | 401 | `unauthorized` | Missing, malformed, or expired token; wrong login credentials |
 | 403 | `forbidden` | Logged in, but the role or ownership check failed |
 | 404 | `not_found` | The resource doesn't exist *or* belongs to someone else (no existence leak) |
-| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted` | Duplicate resource, double submission, or a state rule (see each endpoint) |
+| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted`, `confirmation_required`, `locked`, `plan_not_possible`, `revision_exists`, `source_lesson_incomplete` | Duplicate resource, double submission, or a state rule (see each endpoint) |
 | 422 | `validation_error` | Body or query failed validation; `details` lists each problem |
 | 429 | `rate_limited` | Too many costly AI/transcript requests |
 | 500 | `internal_error` | Unexpected server error (details are logged, never returned) |
@@ -371,6 +372,8 @@ are removed; positions are renumbered.
    `remove_broken_prerequisites` behaviour as module reordering.
 5. **`status`** (this learner's own progress): `not-started` \| `in-progress` \| `completed` \|
    `skipped`.
+6. **`suggested_skip`** (own progress, FR-1.5): send `false` to *reject* a Suggested skip.
+   Accepting one = `status: "skipped"`.
 
 **`prerequisite_ids` rules (FR-1.4):** each must be another lesson of this course that comes
 earlier in the path. Errors are `422` with `details[0].type` = `self_prerequisite`,
@@ -381,7 +384,7 @@ earlier in the path. Errors are `422` with `details[0].type` = `self_prerequisit
 | Change | Rule |
 |---|---|
 | → `completed` | Every prerequisite must be `completed` or `skipped` for you, else `409 prerequisites_incomplete` (`details` = pending lesson IDs). A skipped lesson must be un-skipped first (`409 lesson_skipped`). Records `completed_at`, adds a `lesson_completed` activity event (F3 history and active day, learner's local date), and marks matching plan tasks `done` (FR-5.7). Repeating it changes nothing. |
-| → `skipped` | "Skip — I already know this" (FR-5.5); reversible by sending any other status. Skipped lessons are excluded from completion % (Phase 3). |
+| → `skipped` | "Skip — I already know this" (FR-5.5); reversible by sending any other status. Skipped lessons are excluded from completion %. If you have a study plan for the course, it is **re-planned from today** (done tasks kept); un-skipping re-plans too. |
 | `completed` → other | Clears `completed_at`. |
 
 **Response `200`:** `LessonOut` (with your status). **Errors:** `403`, `404`, `409`, `422`.
@@ -608,3 +611,181 @@ own practice quizzes stay private. Everyone else gets `404`.
 | Not enough data | fewer than **3 answered** questions on the topic across those attempts → `not-enough-data` |
 | Order | topics in order of your most recent attempt that included them (same as the frontend) |
 | `score_trend` | every attempt in the course, oldest → newest (per-course trend, FR-4.7) |
+
+---
+
+## Learning paths (F1)
+
+Rule-based, from the sample templates in `backend/app/data/sample_paths.json` (ported from
+`src/domain.js` and checked against the real `generatePath()`). No network calls, no AI.
+
+**Template:** chosen from the course `subject` + `title`, like the frontend's `subjectKey()`:
+`javascript` (javascript / web development / frontend), `design` (design / ux / ui), `python`
+(python / data science), else `general` (no videos).
+
+**Every generated lesson:**
+
+| Field | Rule |
+|---|---|
+| `video_url` | template video + `&t=<slot × 600>s` (general: none) |
+| `video_minutes` | 10, 12, 15 repeating within each module |
+| `duration_minutes` | `videoMinutes × paceFactor + 5` (FR-1.3), course level |
+| `topics` | the module's template topics |
+| `objectives` | `"Explain <title> in your own words"`, `"Apply <topic> in a practical example"` |
+| `prerequisite_ids` | the previous lesson in the path (FR-1.4) |
+| `suggested_skip` (yours) | `true` when **every** topic is in your known topics (FR-1.5) |
+| `locked` / `sample` | `false` / `true` |
+
+**Regeneration rules (FR-1.8, FR-1.9), same as the frontend:**
+- A **locked module** is kept exactly as it was.
+- A **locked lesson** is kept exactly as it was, in its old module and position.
+- Old modules **beyond the template** are kept only if they're locked or hold locked lessons.
+- Other lessons are matched to old ones by **video URL** (or by position when there's no video).
+  A matched lesson keeps its **ID** (so notes, plan tasks and history stay attached).
+  **Completion is kept only if the video URL is the same**; otherwise every learner's progress on
+  that lesson resets to not-started.
+- Old lessons and modules that aren't matched or kept are deleted.
+- Kept lessons keep their own prerequisites; any that would now point backwards are removed.
+
+### `POST /api/courses/{course_id}/generate-path`
+**Auth:** course owner.
+
+| Field | Type | Rules |
+|---|---|---|
+| `confirm` | bool | Default `false`. If the course already has lessons → **`409 confirmation_required`** with `details: {lessons, locked_lessons, locked_modules}`; resend with `true` (FR-1.9) |
+| `level` | level \| null | Default: course level. If sent, **updates the course level** and re-estimates every lesson |
+| `known_topics` | string[] \| null | Default: your profile's `known_topics` |
+
+**Response `200`:** `GeneratePathResponse`
+```json
+{
+  "course": { "...CourseDetail": "with the new modules and lessons, showing your status" },
+  "template": "javascript",
+  "recommended_prerequisites": ["Basic HTML & CSS", "Comfort with a code editor"],
+  "suggested_pace": { "weekly_minutes": 300, "weeks": 1, "estimated_finish_date": "2026-12-06" },
+  "summary": { "created": 0, "updated": 12, "kept_locked": 1, "completion_kept": 11, "removed": 0 },
+  "plan_needs_recalculation": true
+}
+```
+- `course.prerequisites` is set to `recommended_prerequisites` (as the frontend does).
+- `suggested_pace` (FR-1.6): `weeks = max(1, ceil(your remaining minutes ÷ weekly_minutes))`;
+  `null` weeks when your weekly time is 0. Use `POST /api/courses/{id}/study-plan` to plan it.
+- `plan_needs_recalculation`: you have a plan for this course; recalculate it (FR-5.6).
+
+**Errors:** `403` (shared course), `404`, `409 confirmation_required`, `422`.
+
+### `POST /api/modules/{module_id}/regenerate`
+**Auth:** course owner. No body. A **locked** module → **`409 locked`** (unlock it first).
+Refreshes the module's title and unlocked lessons from its template module; locked lessons in it
+are kept. Lessons you moved to another module stay there. A module that isn't from the template
+(added by hand) only has its unlocked lessons re-estimated.
+
+**Response `200`:** `{ "module": ModuleOut, "plan_needs_recalculation": bool }`.
+
+### `POST /api/lessons/{lesson_id}/regenerate`
+**Auth:** course owner. No body. A **locked** lesson → **`409 locked`**.
+Refreshes the lesson's content from the template (title, video, duration, topics, objectives)
+but **keeps its place and prerequisites**. Completion is kept only if the video URL is unchanged.
+A lesson that isn't from the template gets fresh objectives
+(`"Explain <title>"`, `"Apply <first topic> in a practical example"`) and a fresh estimate.
+
+**Response `200`:** `{ "lesson": LessonOut, "plan_needs_recalculation": bool }`.
+
+---
+
+## Study planner (F5)
+
+Pure scheduling in `backend/app/services/planner_service.py`, checked against the frontend's
+`schedule()` / `planHealth()` / `validatePlan()`.
+
+**Algorithm (PRD F5):**
+1. Queue the remaining lessons (not completed, not skipped, no done task) **in path order**; each
+   revision task goes **right after** the first lesson tagged with its topic (15 min).
+2. From the start date (or today, if later), put each task on the first day it fits: the day has
+   minutes and `already planned + task ≤ capacity`. Days only move forward.
+3. A task longer than the **biggest** day's capacity goes **alone** on the next empty available
+   day, with `long_session: true` ("Long session").
+4. A lesson is never placed before its prerequisites (the next task is the first one whose
+   prerequisites are all placed).
+5. If any task lands after the deadline the plan is **At risk**, with `shortfall_minutes` = those
+   tasks' minutes and the three options.
+
+**Keeping completed work:** every re-plan (recalculate, reschedule missed, skip/un-skip, add a
+revision) keeps all **done** and **skipped** tasks unchanged (done ones still use their day's
+minutes) and rebuilds the rest from **today**. So nothing completed is lost and no lesson appears
+twice. Missed tasks are moved forward, exactly like the frontend's `recalc()`.
+
+**Health (FR-5.8):** `at-risk` (open tasks after the deadline) › `behind` (an open task on a past
+day) › `on-track`. **This week** is Monday–Sunday, excluding skipped tasks.
+
+**Missed (FR-5.4):** a `planned` task whose day has ended becomes `missed` the next time the plan
+is read or re-planned.
+
+### `POST /api/courses/{course_id}/study-plan`
+**Auth:** anyone who can read the course (learners can plan a tutor's shared course). One plan
+per learner per course: the first call creates it, later calls **recalculate** it (FR-5.6).
+
+| Field | Type | Rules |
+|---|---|---|
+| `start_date` | date | |
+| `deadline` | date | Before `start_date` → `422 invalid_plan` "The deadline must be on or after the start date." |
+| `availability` | object \| null | `mon`…`sun`, each 0–1440. Default: your profile's. All zero → `422` "Add study time to at least one weekday." |
+
+**Response `200`:** `PlanOut`
+```json
+{
+  "id": "…", "course_id": "…", "start_date": "2026-11-30", "deadline": "2026-12-13",
+  "availability": { "mon": 60, "tue": 60, "wed": 60, "thu": 60, "fri": 60, "sat": 0, "sun": 0 },
+  "today": "2026-11-29",
+  "health": "on-track", "health_label": "On track", "shortfall_minutes": 0,
+  "finish_date": "2026-12-04",
+  "at_risk_options": null,
+  "this_week": { "start": "2026-11-23", "end": "2026-11-29", "planned_minutes": 0, "done_minutes": 0 },
+  "generated_at": "2026-11-29T10:00:00Z",
+  "view": "all",
+  "tasks": [{ "id": "…", "date": "2026-11-30", "lesson_id": "…", "revision_topic_id": null,
+              "title": "Meet JavaScript", "planned_minutes": 30, "status": "planned",
+              "long_session": false }]
+}
+```
+When `health` is `at-risk`:
+```json
+"at_risk_options": { "increase_daily_time": 13, "extend_deadline": "2026-12-11",
+                     "skip_content_minutes": 90 }
+```
+- `increase_daily_time`: extra minutes per study day left before the deadline that would cover
+  the shortfall (`null` if no study days are left).
+- `extend_deadline`: the date the current plan finishes.
+- `skip_content_minutes`: minutes of lessons to skip.
+
+Adds a `plan_rescheduled` history event ("Study plan generated" / "Future study plan
+recalculated"). **Errors:** `404`, `409 plan_not_possible` (prerequisite cycle in stored data),
+`422`.
+
+### `GET /api/study-plans/{plan_id}?view=all|day|week&date=`
+**Auth:** the plan's learner only (`404` for anyone else).
+`view=day` → tasks on `date` (default today) — the **Today** view. `view=week` → tasks in the
+Monday–Sunday week containing `date` — the **7-column** view (FR-5.2). Health and `this_week`
+always describe the whole plan and the current week. **Response `200`:** `PlanOut`.
+
+### `PATCH /api/plan-tasks/{task_id}`
+**Auth:** the plan's learner. Body `{"status": "done" | "skipped"}`.
+
+| Task | `done` | `skipped` |
+|---|---|---|
+| Lesson task | Completes the lesson (same rules as `PATCH /api/lessons/{id}`: prerequisites must be done → else `409 prerequisites_incomplete`); the task becomes `done` (FR-5.7) | Skips the lesson (FR-5.5) and re-plans; reversible from the lesson |
+| Revision task | Source lesson must be completed or skipped, else `409 source_lesson_incomplete` | The revision is dropped |
+
+**Response `200`:** `PlanOut` (whole plan, after any re-plan).
+
+### `POST /api/study-plans/{plan_id}/reschedule-missed`
+**Auth:** the plan's learner. No body. Marks ended tasks missed, then re-plans from today (FR-5.4).
+**Response `200`:** `PlanOut` + `"rescheduled": <number of missed tasks moved>`. Adds a
+`"<n> missed task(s) rescheduled"` history event when `n > 0`.
+
+### `POST /api/study-plans/{plan_id}/revision-tasks`
+**Auth:** the plan's learner. Body `{"topic_id": "…"}` (FR-4.8 "Add revision to plan").
+Adds a 15-minute `"Revise: <topic>"` task right after the first lesson (in path order) tagged with
+the topic, then re-plans. **Response `201`:** `PlanOut`.
+**Errors:** `409 revision_exists` (already pending), `422 unknown_topic` (not this course's),
+`422 no_lesson_for_topic`.

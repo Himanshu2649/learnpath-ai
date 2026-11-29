@@ -8,33 +8,25 @@ PATCH /api/lessons/{id} is the PRD's "update lesson details, position, lock, or 
 import uuid
 
 from fastapi import APIRouter, Response, status
-from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.access import AccessLevel, get_course, get_lesson, progress_by_lesson
+from app.api.lesson_status import progress_row, set_status
 from app.api.presenters import lesson_out
 from app.api.structure import (
     enforce_prerequisite_order,
     forget_lessons,
     ordered_lessons,
-    prerequisites_of,
     renumber,
 )
+from app.api.topics import resolve_topics
 from app.core.deps import CurrentUser, SessionDep
-from app.core.errors import Conflict, Forbidden, Unprocessable
-from app.core.time import local_today, now_utc
+from app.core.errors import Forbidden, Unprocessable
 from app.models import (
-    ActivityEvent,
     Course,
+    LearningPathNode,
     Lesson,
-    LessonProgress,
     Module,
-    PlanTask,
-    StudyPlan,
-    Topic,
-    User,
 )
-from app.models.enums import ActivityType, LessonStatus, PlanTaskStatus
 from app.schemas.course import LessonCreate, LessonOut, LessonUpdate
 from app.services.path_generator import estimate_duration
 from app.services.path_structure import move, prerequisite_violations
@@ -44,24 +36,6 @@ router = APIRouter(prefix="/api", tags=["lessons"])
 
 def _field_error(field: str, message: str, kind: str) -> Unprocessable:
     return Unprocessable(message, details=[{"loc": ["body", field], "msg": message, "type": kind}])
-
-
-async def _resolve_topics(session: AsyncSession, course_id: uuid.UUID,
-                          names: list[str]) -> list[Topic]:
-    """Topic names → Topic rows in this course, reusing existing ones case-insensitively
-    ("html" reuses "HTML") and creating the rest. Topics are shared by F2 concepts and F4
-    questions, so one spelling per topic matters."""
-    existing = {t.name.casefold(): t for t in await session.scalars(
-        select(Topic).where(Topic.course_id == course_id))}
-    topics = []
-    for name in names:
-        topic = existing.get(name.casefold())
-        if topic is None:
-            topic = Topic(course_id=course_id, name=name)
-            session.add(topic)
-            existing[name.casefold()] = topic
-        topics.append(topic)
-    return topics
 
 
 def _module_in_course(course: Course, module_id: uuid.UUID) -> Module:
@@ -93,59 +67,6 @@ def _apply_duration(course: Course, lesson: Lesson) -> None:
     lesson.duration_minutes, lesson.duration_unknown = estimate.minutes, estimate.unknown
 
 
-async def _progress_row(session: AsyncSession, user: User, lesson: Lesson) -> LessonProgress:
-    row = (await progress_by_lesson(session, user.id, [lesson.id])).get(lesson.id)
-    if row is None:
-        row = LessonProgress(user_id=user.id, lesson_id=lesson.id,
-                             status=LessonStatus.NOT_STARTED)
-        session.add(row)
-    return row
-
-
-async def _set_status(session: AsyncSession, user: User, course: Course, lesson: Lesson,
-                      new: LessonStatus) -> LessonProgress:
-    row = await _progress_row(session, user, lesson)
-    old = row.status
-    if new == old:
-        return row  # idempotent: no duplicate "lesson completed" events
-
-    if new == LessonStatus.COMPLETED:
-        if old == LessonStatus.SKIPPED:
-            raise Conflict("Un-skip this lesson before completing it", code="lesson_skipped")
-        # Same rule as isAvailable() in src/domain.js: each prerequisite is completed or skipped.
-        prereq_ids = [uuid.UUID(i) for i in prerequisites_of(lesson)]
-        done = {LessonStatus.COMPLETED, LessonStatus.SKIPPED}
-        progress = await progress_by_lesson(session, user.id, prereq_ids)
-        pending = [i for i in prereq_ids if (progress.get(i) and progress[i].status) not in done]
-        if pending:
-            raise Conflict("Complete the prerequisite lessons first",
-                           code="prerequisites_incomplete", details=[str(i) for i in pending])
-        today = local_today(user.timezone)
-        row.completed_at, row.completed_on = now_utc(), today
-        # F3 "Recent history" + active day for streaks
-        session.add(ActivityEvent(user_id=user.id, course_id=course.id,
-                                  type=ActivityType.LESSON_COMPLETED, ref_id=lesson.id,
-                                  title=lesson.title, local_date=today))
-        # FR-5.7: completing a lesson anywhere marks its plan task Done.
-        user_plans = select(StudyPlan.id).where(StudyPlan.user_id == user.id)
-        await session.execute(
-            update(PlanTask)
-            .where(PlanTask.plan_id.in_(user_plans), PlanTask.lesson_id == lesson.id,
-                   PlanTask.revision_topic_id.is_(None))
-            .values(status=PlanTaskStatus.DONE))
-    elif old == LessonStatus.COMPLETED:
-        row.completed_at = row.completed_on = None
-
-    if new == LessonStatus.SKIPPED:
-        # FR-5.5 "Skip — I already know this" is reversible: remember the old status.
-        # (Phase 4 adds re-planning when a skip changes the remaining lessons.)
-        row.previous_status, row.suggested_skip = old, False
-    elif old == LessonStatus.SKIPPED:
-        row.previous_status = None
-    row.status = new
-    return row
-
-
 @router.post("/courses/{course_id}/lessons", response_model=LessonOut,
              status_code=status.HTTP_201_CREATED)
 async def create_lesson(course_id: uuid.UUID, body: LessonCreate, user: CurrentUser,
@@ -156,8 +77,9 @@ async def create_lesson(course_id: uuid.UUID, body: LessonCreate, user: CurrentU
         id=uuid.uuid4(), course_id=course.id, title=body.title, video_url=body.video_url,
         video_minutes=body.video_minutes, has_practice=body.has_practice,
         objectives=body.objectives, description=body.description, locked=body.locked,
+        path_node=LearningPathNode(course_id=course.id, prerequisite_lesson_ids=[]),
     )
-    lesson.topics = await _resolve_topics(session, course.id, body.topics)
+    lesson.topics = await resolve_topics(session, course.id, body.topics)
     _apply_duration(course, lesson)
     module.lessons.insert(len(module.lessons) if body.position is None else body.position, lesson)
     renumber(course)  # also creates the lesson's learning_path_node
@@ -201,7 +123,7 @@ async def update_lesson(lesson_id: uuid.UUID, body: LessonUpdate, user: CurrentU
     if content & {"video_minutes", "has_practice"}:
         _apply_duration(course, lesson)
     if "topics" in content:
-        lesson.topics = await _resolve_topics(session, course.id, changes["topics"])
+        lesson.topics = await resolve_topics(session, course.id, changes["topics"])
     if "prerequisite_ids" in content:
         _set_prerequisites(course, lesson, changes["prerequisite_ids"])
 
@@ -215,10 +137,14 @@ async def update_lesson(lesson_id: uuid.UUID, body: LessonUpdate, user: CurrentU
     if structure:
         enforce_prerequisite_order(course, remove_broken=body.remove_broken_prerequisites)
 
-    # 6. This learner's status
+    # 6. This learner's own progress
     progress = None
     if "status" in changes:
-        progress = await _set_status(session, user, course, lesson, changes["status"])
+        progress = await set_status(session, user, course, lesson, changes["status"])
+    if "suggested_skip" in changes:
+        # FR-1.5: the learner rejects (false) a "Suggested skip"; accepting one = status skipped.
+        progress = progress or await progress_row(session, user, lesson)
+        progress.suggested_skip = changes["suggested_skip"]
 
     await session.commit()
     if progress is None:

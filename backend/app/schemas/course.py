@@ -158,6 +158,8 @@ class LessonUpdate(_LessonFields, PatchModel):
     locked: bool | None = None
     # Learner's own progress (also allowed on a tutor's shared course)
     status: LessonStatus | None = None
+    suggested_skip: bool | None = Field(
+        default=None, description="FR-1.5: false rejects a Suggested skip (accept = skipped)")
 
     CONTENT: ClassVar[frozenset[str]] = frozenset({
         "title", "video_url", "video_minutes", "has_practice", "objectives", "description",

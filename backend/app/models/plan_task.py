@@ -39,5 +39,8 @@ class PlanTask(UUIDPrimaryKey, Timestamps, Base):
         default=PlanTaskStatus.PLANNED,
     )
     long_session: Mapped[bool] = mapped_column(sa.Boolean, default=False)  # F5 step 2
+    # Order within the plan (date, then queue order). Tasks on the same day must keep their
+    # order, e.g. a lesson before its revision task. Added in migration 0003.
+    position: Mapped[int] = mapped_column(sa.Integer, default=0, server_default="0")
 
     plan: Mapped["StudyPlan"] = relationship(back_populates="tasks")  # noqa: F821

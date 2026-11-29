@@ -1,0 +1,62 @@
+{
+  "_source": "Ported from `templates`, `topicMap`, `resourceMap`, `recommendedPrerequisites` and `subjectKey` in src/domain.js. Verified against the real generatePath() by tests/unit/test_frontend_parity.py.",
+  "subjects": {
+    "javascript": {
+      "match": "javascript|web development|frontend",
+      "video": "https://www.youtube.com/watch?v=W6NZfCO5SIk",
+      "prerequisites": ["Basic HTML & CSS", "Comfort with a code editor"],
+      "modules": [
+        {"title": "The foundations", "topics": ["Variables"],
+         "lessons": ["Meet JavaScript", "Variables & data types", "Operators & expressions"]},
+        {"title": "Think like a developer", "topics": ["Functions"],
+         "lessons": ["Conditionals & logic", "Loops & iteration", "Functions & scope"]},
+        {"title": "Work with data", "topics": ["Arrays"],
+         "lessons": ["Arrays & their methods", "Objects & destructuring", "Working with JSON"]},
+        {"title": "Bring it to life", "topics": ["DOM"],
+         "lessons": ["The document object model", "Events & interaction", "Build a habit tracker"]}
+      ]
+    },
+    "design": {
+      "match": "design|ux|ui\\b",
+      "video": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU",
+      "prerequisites": ["Familiarity with digital products"],
+      "modules": [
+        {"title": "See with intention", "topics": ["Hierarchy", "Accessibility"],
+         "lessons": ["What makes good design?", "The principles of hierarchy", "Color & contrast"]},
+        {"title": "Understand your users", "topics": ["Research"],
+         "lessons": ["Research fundamentals", "User journeys & flows", "Information architecture"]},
+        {"title": "From idea to interface", "topics": ["Hierarchy", "Accessibility"],
+         "lessons": ["Wireframing essentials", "Prototyping interactions", "Usability testing"]}
+      ]
+    },
+    "python": {
+      "match": "python|data science",
+      "video": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+      "prerequisites": ["Basic computer literacy"],
+      "modules": [
+        {"title": "A new way to think", "topics": ["Types", "Control flow"],
+         "lessons": ["Hello, Python", "Variables & types", "Control flow"]},
+        {"title": "Structure your ideas", "topics": ["Functions", "Types"],
+         "lessons": ["Functions & modules", "Lists & dictionaries", "Working with files"]},
+        {"title": "Build something useful", "topics": ["Control flow"],
+         "lessons": ["Errors & debugging", "Your first Python project"]}
+      ]
+    },
+    "general": {
+      "match": "",
+      "video": null,
+      "prerequisites": ["A clear learning objective"],
+      "modules": [
+        {"title": "Build your foundation", "topics": ["Recall"],
+         "lessons": ["Define the core concepts", "Explore the essential vocabulary", "Connect ideas with examples"]},
+        {"title": "Put knowledge to work", "topics": ["Practice"],
+         "lessons": ["Break down a real problem", "Practice the key techniques", "Apply your understanding"]},
+        {"title": "Make it your own", "topics": ["Recall", "Practice"],
+         "lessons": ["Review & strengthen weak areas", "Create a small project", "Reflect & plan your next step"]}
+      ]
+    }
+  },
+  "order": ["javascript", "design", "python"],
+  "lesson_video_minutes": [10, 12, 15],
+  "seconds_per_lesson_offset": 600
+}
