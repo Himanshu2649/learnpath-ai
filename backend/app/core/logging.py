@@ -17,7 +17,8 @@ _PATTERNS = [
                    r"([\"']?)[^\"',\s}]+\2"),
         r"\1\2[REDACTED]\2",
     ),
-    # OpenAI-style keys
+    # Groq keys (gsk_...) and OpenAI-style keys (sk-...)
+    (re.compile(r"gsk_[A-Za-z0-9]{16,}"), "[REDACTED]"),
     (re.compile(r"sk-[A-Za-z0-9_\-]{16,}"), "[REDACTED]"),
 ]
 

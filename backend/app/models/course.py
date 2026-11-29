@@ -27,6 +27,9 @@ class Course(UUIDPrimaryKey, Timestamps, Base):
     # Course-level prerequisites, e.g. ["Basic HTML"] (FR-1.4)
     prerequisites: Mapped[list[str]] = mapped_column(JSONType, default=list)
     is_shared: Mapped[bool] = mapped_column(sa.Boolean, default=False)
+    # The AI-designed outline the path was built from (F1 extended), so regenerating a module or
+    # lesson keeps using it; NULL = the sample template. Added in migration 0004.
+    path_template: Mapped[dict | None] = mapped_column(JSONType)
     # Course status is *derived* from lesson progress per user (PRD §11), so it is not stored.
 
     modules: Mapped[list["Module"]] = relationship(  # noqa: F821

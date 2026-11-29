@@ -10,7 +10,8 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 | 2 | Profile, courses, modules, lessons (incl. access rules) |
 | 3 | Study sessions, progress summary & activity (F3); quizzes, attempts, topic performance (F4) |
 | 4 | Learning paths (F1 generate/regenerate), study planner (F5); lesson `suggested_skip` |
-| 5–6 | *(added as each phase is built)* |
+| 5 | AI generation (Groq / mock), notes (F2), quiz generation + recommendations (F4), AI path outlines (F1) |
+| 6 | *(added when it's built)* |
 
 ---
 
@@ -52,9 +53,9 @@ Every error response, whatever the status code, has the same shape:
 | 401 | `unauthorized` | Missing, malformed, or expired token; wrong login credentials |
 | 403 | `forbidden` | Logged in, but the role or ownership check failed |
 | 404 | `not_found` | The resource doesn't exist *or* belongs to someone else (no existence leak) |
-| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted`, `confirmation_required`, `locked`, `plan_not_possible`, `revision_exists`, `source_lesson_incomplete` | Duplicate resource, double submission, or a state rule (see each endpoint) |
+| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted`, `confirmation_required`, `locked`, `plan_not_possible`, `revision_exists`, `source_lesson_incomplete`, `no_transcript`, `nothing_to_undo` | Duplicate resource, double submission, or a state rule (see each endpoint) |
 | 422 | `validation_error` | Body or query failed validation; `details` lists each problem |
-| 429 | `rate_limited` | Too many costly AI/transcript requests |
+| 429 | `rate_limited` | Too many generation requests (`details.retry_after_seconds`) |
 | 500 | `internal_error` | Unexpected server error (details are logged, never returned) |
 | 502 | `generation_failed` | AI or transcript service failed; use manual editing instead |
 
@@ -655,12 +656,15 @@ Rule-based, from the sample templates in `backend/app/data/sample_paths.json` (p
 | `confirm` | bool | Default `false`. If the course already has lessons → **`409 confirmation_required`** with `details: {lessons, locked_lessons, locked_modules}`; resend with `true` (FR-1.9) |
 | `level` | level \| null | Default: course level. If sent, **updates the course level** and re-estimates every lesson |
 | `known_topics` | string[] \| null | Default: your profile's `known_topics` |
+| `use_ai` | bool | Default `false`. Let the AI design the outline (see **AI path outlines** below) |
 
 **Response `200`:** `GeneratePathResponse`
 ```json
 {
   "course": { "...CourseDetail": "with the new modules and lessons, showing your status" },
   "template": "javascript",
+  "source": "rule",
+  "fallback_reason": null,
   "recommended_prerequisites": ["Basic HTML & CSS", "Comfort with a code editor"],
   "suggested_pace": { "weekly_minutes": 300, "weeks": 1, "estimated_finish_date": "2026-12-06" },
   "summary": { "created": 0, "updated": 12, "kept_locked": 1, "completion_kept": 11, "removed": 0 },
@@ -789,3 +793,181 @@ Adds a 15-minute `"Revise: <topic>"` task right after the first lesson (in path 
 the topic, then re-plans. **Response `201`:** `PlanOut`.
 **Errors:** `409 revision_exists` (already pending), `422 unknown_topic` (not this course's),
 `422 no_lesson_for_topic`.
+
+---
+
+## AI generation (Phase 5)
+
+### Providers and switching
+
+| `.env` | What runs |
+|---|---|
+| `AI_PROVIDER=groq` + `GROQ_API_KEY=gsk_…` | **Groq** (OpenAI-compatible API) with `GROQ_MODEL` (default `openai/gpt-oss-120b`) |
+| `AI_PROVIDER=groq`, no key | **Mock mode** (automatic) |
+| `AI_PROVIDER=mock` | **Mock mode**: no network calls; rule-based generator, the frontend's sample notes and question banks |
+
+Check what's active without printing the key: `uv run python -m scripts.ai_check` (add
+`--ping` for one tiny real call).
+
+### How every AI response is handled
+
+```
+ask Groq (JSON mode, timeout AI_TIMEOUT_SECONDS, AI_MAX_RETRIES retries on timeout/429/5xx)
+  → JSON Schema check  (backend/app/ai/output_schemas/{notes,quiz,path}.json)
+  → PRD rule check     (e.g. summary 80–150 words, 4 distinct MCQ options)
+  → use it ("source": "ai")
+any failure → the rule-based / sample result ("source": "sample"/"rule") + "fallback_reason"
+```
+
+`fallback_reason` values: `timeout`, `rate_limited` (Groq's), `auth_failed`, `unreachable`,
+`upstream_<status>`, `truncated`, `invalid_json`, `schema_mismatch`, `rule_violation`,
+`ai_not_configured` (asked for AI in mock mode). `null` means the AI result was used, or mock
+mode where no AI was expected.
+
+**Untrusted input:** transcript text, titles and descriptions are sent to the model as JSON data
+with an instruction to treat them as data, never as part of the instructions. **Logs** record
+task, model, latency, token count and outcome only, never prompts, generated text or the key.
+
+**Rate limit:** generation endpoints (`generate-notes`, `generate-quiz`, `adaptive-quiz`,
+`generate-path`) allow `AI_RATE_LIMIT_PER_MINUTE` (default 10) calls per user per minute →
+`429 rate_limited` with `details.retry_after_seconds`.
+
+### Transcripts
+
+Fetched with `youtube-transcript-api` for YouTube links only (English first), cached per video in
+`transcripts`. `transcript_status`: `available`, `unavailable` (no captions, private, removed,
+not YouTube), `disabled` (captions turned off), `error` (network or YouTube blocking; retried
+after an hour). At most `TRANSCRIPT_MAX_CHARS` characters are sent to the AI.
+
+---
+
+## Lesson notes (F2)
+
+Notes are **per learner**: on a tutor's shared course each learner has their own.
+
+### `GET /api/lessons/{lesson_id}/notes`
+**Auth:** anyone who can read the lesson. **Response `200`:** `NotesOut`
+```json
+{
+  "lesson_id": "…",
+  "summary": "Variables give a name to values…",
+  "key_concepts": [{ "term": "Binding", "definition": "A named connection to a value…",
+                     "topic_id": "…", "topic": "Variables" }],
+  "takeaways": ["…", "…", "…"],
+  "revision_notes": "## Variables\n\n- …",
+  "revision_notes_html": "<h2>Variables</h2>\n<ul>\n<li>…</li>\n</ul>\n",
+  "practice_tasks": ["…"],
+  "show_practice_tasks": true,
+  "source": "ai", "low_confidence": false,
+  "is_edited": false, "generated_at": "…", "edited_at": null,
+  "version": 2, "can_undo": true
+}
+```
+- `revision_notes_html` is rendered from the Markdown with raw HTML disabled and then
+  sanitized (allow-listed tags; `http`/`https`/`mailto` links only). Insert it as-is.
+- `key_concepts[].topic_id` links concepts to the course topics F4 uses (FR-2.9).
+- `show_practice_tasks` is your profile preference (FR-2.5); tasks are always returned.
+
+**Errors:** `404 notes_not_found` (none yet), `404` (lesson not readable).
+
+### `POST /api/lessons/{lesson_id}/generate-notes`
+**Auth:** anyone who can read the lesson. **Rate-limited.**
+
+| Field | Type | Rules |
+|---|---|---|
+| `section` | `all` \| `summary` \| `key_concepts` \| `takeaways` \| `revision_notes` \| `practice_tasks` | Default `all`. A single section needs existing notes (`422 no_notes`) and replaces only that section (FR-2.7) |
+| `confirm` | bool | Required when your notes are edited → else `409 confirmation_required` |
+| `from_title_and_description` | bool | FR-2.8 fallback when there's no transcript |
+
+**Where the content comes from:**
+
+| Lesson | Result |
+|---|---|
+| Transcript available | AI notes from the transcript (`source: "ai"`); mock mode or AI failure → sample notes |
+| Template (sample) lesson, no transcript | The frontend's pre-written sample notes (`source: "sample"`) |
+| Other lesson, no transcript | **`409 no_transcript`**, `details: {"transcript_status": …}`: write notes manually (`PATCH`) or resend with `from_title_and_description: true` → AI notes from title/description/objectives, **`low_confidence: true`** |
+
+**AI notes must meet FR-2.1–2.5:** summary 80–150 words; 3–8 key concepts with 1–2 sentence
+definitions; 3–5 takeaways; Markdown revision notes; 0–3 practice tasks. Concepts are tagged
+with one of the lesson's topics (unknown topic → the lesson's first topic).
+
+Replacing existing notes keeps the previous version for **one Undo**.
+
+**Response `200`:** `NotesOut` + `"transcript_status"`, `"fallback_reason"`, `"model"`.
+
+### `PATCH /api/lessons/{lesson_id}/notes`
+**Auth:** anyone who can read the lesson (edits only your own notes). Either:
+- **Edit** (FR-2.6): any of `summary` (≤ 3000), `key_concepts` (≤ 20 × `{term, definition,
+  topic?}`), `takeaways` (≤ 20), `revision_notes` (≤ 20000), `practice_tasks` (≤ 10). Creates
+  hand-written notes (`source: "manual"`) if there are none. Sets `is_edited: true` (Edited
+  badge) and `edited_at`.
+- **Undo** (FR-2.7): `{"restore_previous": true}` restores the version before the last
+  regeneration, once → afterwards `can_undo: false`; nothing to restore → `409 nothing_to_undo`.
+
+**Response `200`:** `NotesOut`. **Errors:** `404`, `409`, `422` (empty body, both kinds at once).
+
+---
+
+## Quiz generation (F4)
+
+All generated quizzes are saved and taken with the Phase 3 endpoints (`GET /api/quizzes/{id}`,
+`POST /api/quizzes/{id}/attempts`). **Difficulty** (FR-4.6): 1 for your first quiz in the course,
+then +1 after an attempt ≥ 80 %, −1 after one < 50 % (between 1 and 3).
+
+### `POST /api/lessons/{lesson_id}/generate-quiz`
+**Auth:** anyone who can read the lesson. **Rate-limited.** Body `{"count": 3–10}` (default 5).
+
+The AI writes questions from **your notes** for the lesson, or its **transcript** if you have no
+notes. With neither, in mock mode, or on any AI failure, questions come from the **sample bank**
+for the lesson's topics (the frontend's lesson quiz). AI questions must have exactly `count`
+questions; MCQs need 4 distinct options; true/false options are exactly `["True", "False"]`.
+
+**Response `201`:** `QuizOut` (`scope: "lesson"`, title `"<lesson> · Practice"`) +
+`fallback_reason`. **Errors:** `404`, `422 no_questions` (no bank questions for these topics).
+
+### `POST /api/courses/{course_id}/adaptive-quiz`
+**Auth:** anyone who can read the course. **Rate-limited.** Selected from the sample bank exactly
+like the frontend's `selectQuestions()` (no AI).
+
+| Field | Type | Meaning |
+|---|---|---|
+| *(nothing)* | | **Adaptive mix** (FR-4.6): ~50 % Weak/Needs-review topics, ~30 % your 3 most recently completed lessons' topics, the rest mixed; questions nearest the target difficulty first |
+| `topic_id` | UUID | **Focused practice** on one topic (FR-4.5) |
+| `module_id` | UUID | **Module quiz** (FR-4.1) |
+| `count` | 3–10 | Default 10 |
+
+Send at most one of `topic_id` / `module_id`. Titles: `"<course> · Mixed practice"`,
+`"<topic> · Focused practice"`, `"<module> · Practice"`.
+
+**Response `201`:** `QuizOut` + `fallback_reason: null`. **Errors:** `404`,
+`422 unknown_topic` / `module_not_found` / `no_questions`.
+
+### `GET /api/courses/{course_id}/recommendations`
+**Auth:** anyone who can read the course (based on **your** attempts). FR-4.5, for each **Weak**
+topic (same rule as the frontend):
+```json
+{ "course_id": "…", "recommendations": [{
+    "topic_id": "…", "topic": "DOM", "score": 25.0,
+    "revision_lessons": [{ "lesson_id": "…", "title": "The document object model", "has_notes": true }],
+    "practice_quiz": { "method": "POST", "path": "/api/courses/…/adaptive-quiz", "body": { "topic_id": "…" } },
+    "add_to_plan": { "method": "POST", "path": "/api/study-plans/…/revision-tasks", "body": { "topic_id": "…" } }
+}]}
+```
+`revision_lessons` are the lessons tagged with the topic, in path order. `add_to_plan` is `null`
+until you have a study plan for the course (FR-4.8).
+
+---
+
+## AI path outlines (F1 extended)
+
+`POST /api/courses/{course_id}/generate-path` with `"use_ai": true`: the AI proposes the
+**outline only** (2–6 modules, each with 1–3 topics and 2–8 unique lesson titles, plus up to 5
+course prerequisites), from the course title/subject/description, your goal, level and known
+topics. The outline then goes through the **same generator** as the sample templates, so
+durations, objectives, prerequisite chaining, skip suggestions, locks and completion-by-URL all
+apply unchanged. AI lessons have no videos and `sample: false` (they get AI notes, not the
+pre-written samples).
+
+The outline is saved on the course, so `POST /api/modules/{id}/regenerate` and
+`/lessons/{id}/regenerate` keep using it. Generating again without `use_ai` returns to the sample
+template. On any failure: the sample template, `source: "rule"` and a `fallback_reason`.

@@ -16,6 +16,8 @@ class GeneratePathRequest(StrictModel):
                                 "sent, the course level is updated (sets the paceFactor).")
     known_topics: list[TopicName] | None = Field(default=None, max_length=50,
                                                  description="Default: your profile's")
+    use_ai: bool = Field(default=False, description="Let the AI design the outline (modules, "
+                         "topics, lesson titles); falls back to the sample template")
 
     @field_validator("known_topics")
     @classmethod
@@ -40,7 +42,10 @@ class GenerationSummary(BaseModel):
 
 class GeneratePathResponse(BaseModel):
     course: CourseDetail
-    template: str = Field(description="javascript | design | python | general")
+    template: str = Field(description="javascript | design | python | general | ai")
+    source: str = Field(description='"ai" or "rule"')
+    fallback_reason: str | None = Field(description="Why an AI outline wasn't used, e.g. "
+                                        "ai_not_configured, timeout, schema_mismatch")
     recommended_prerequisites: list[str]
     suggested_pace: SuggestedPaceOut
     summary: GenerationSummary

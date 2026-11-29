@@ -1,0 +1,677 @@
+{
+  "_source": "Exported from banks in src/data.js by scripts/generate_parity_fixtures.mjs",
+  "javascript": [
+    {
+      "id": "js1",
+      "topic": "Variables",
+      "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+      "options": [
+        "const",
+        "let",
+        "var",
+        "static"
+      ],
+      "answer": 1,
+      "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js2",
+      "topic": "Variables",
+      "prompt": "A const object can have its properties changed.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+      "type": "True / False"
+    },
+    {
+      "id": "js3",
+      "topic": "Functions",
+      "prompt": "What does a function return if it has no return statement?",
+      "options": [
+        "null",
+        "false",
+        "undefined",
+        "0"
+      ],
+      "answer": 2,
+      "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js4",
+      "topic": "Functions",
+      "prompt": "Which expression defines an arrow function that doubles a number?",
+      "options": [
+        "x => x * 2",
+        "x -> x * 2",
+        "function => x * 2",
+        "(x) = x * 2"
+      ],
+      "answer": 0,
+      "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js5",
+      "topic": "Arrays",
+      "prompt": "Which array method creates a new array by transforming every element?",
+      "options": [
+        "forEach()",
+        "push()",
+        "map()",
+        "find()"
+      ],
+      "answer": 2,
+      "explanation": "map() returns a new array containing the result of applying a function to each element.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js6",
+      "topic": "Arrays",
+      "prompt": "Array.filter() changes the original array.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+      "type": "True / False"
+    },
+    {
+      "id": "js7",
+      "topic": "DOM",
+      "prompt": "Which method selects the first element matching a CSS selector?",
+      "options": [
+        "document.find()",
+        "document.querySelector()",
+        "document.getAll()",
+        "document.selectFirst()"
+      ],
+      "answer": 1,
+      "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js8",
+      "topic": "DOM",
+      "prompt": "Which event is most appropriate for responding to text changes in an input?",
+      "options": [
+        "load",
+        "scroll",
+        "input",
+        "mouseover"
+      ],
+      "answer": 2,
+      "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js9",
+      "topic": "Functions",
+      "prompt": "What does lexical scope mean?",
+      "options": [
+        "Scope is based on where code is written",
+        "Scope changes with the caller",
+        "Every variable is global",
+        "Only functions can access variables"
+      ],
+      "answer": 0,
+      "explanation": "Lexical scope is determined by the location of declarations in the source code. Inner scopes can access bindings in enclosing scopes.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js10",
+      "topic": "Variables",
+      "prompt": "What is the result of typeof null?",
+      "options": [
+        "\"null\"",
+        "\"undefined\"",
+        "\"object\"",
+        "\"boolean\""
+      ],
+      "answer": 2,
+      "explanation": "typeof null returns \"object\", a long-standing JavaScript quirk. Use value === null to check for null.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js11",
+      "topic": "Variables",
+      "prompt": "Which operator compares both type and value?",
+      "options": [
+        "==",
+        "===",
+        "=",
+        "!="
+      ],
+      "answer": 1,
+      "explanation": "Strict equality (===) compares operands without performing type coercion.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js12",
+      "topic": "Variables",
+      "prompt": "What does an uninitialized let variable contain after its declaration?",
+      "options": [
+        "0",
+        "null",
+        "undefined",
+        "false"
+      ],
+      "answer": 2,
+      "explanation": "After a let declaration without an initializer, the value is undefined.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js13",
+      "topic": "Functions",
+      "prompt": "Which statement about a closure is correct?",
+      "options": [
+        "It remembers access to its lexical environment",
+        "It copies every global variable",
+        "It prevents every memory leak",
+        "It only works with arrow functions"
+      ],
+      "answer": 0,
+      "explanation": "A closure is a function together with access to the lexical environment in which it was created.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js14",
+      "topic": "Functions",
+      "prompt": "Default parameters are used when an argument is undefined.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "A default parameter is applied when the argument is omitted or explicitly undefined, but not when it is null.",
+      "type": "True / False"
+    },
+    {
+      "id": "js15",
+      "topic": "Arrays",
+      "prompt": "Which method finds the first value that passes a test?",
+      "options": [
+        "filter()",
+        "map()",
+        "find()",
+        "sort()"
+      ],
+      "answer": 2,
+      "explanation": "find() returns the first matching value, or undefined if nothing matches.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js16",
+      "topic": "Arrays",
+      "prompt": "What is the first index of a JavaScript array?",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "The array length"
+      ],
+      "answer": 0,
+      "explanation": "JavaScript arrays use zero-based indexing, so the first element has index 0.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js17",
+      "topic": "DOM",
+      "prompt": "Which property safely displays a string as text in an element?",
+      "options": [
+        "innerHTML",
+        "textContent",
+        "outerHTML",
+        "documentHTML"
+      ],
+      "answer": 1,
+      "explanation": "textContent treats the value as text instead of parsing it as HTML.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js18",
+      "topic": "DOM",
+      "prompt": "A semantic button can be activated from the keyboard without custom keyboard handlers.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Native buttons support keyboard activation and expose their role to assistive technology.",
+      "type": "True / False"
+    },
+    {
+      "id": "js19",
+      "topic": "Variables",
+      "prompt": "What is the result of Boolean(0)?",
+      "options": [
+        "true",
+        "false",
+        "undefined",
+        "null"
+      ],
+      "answer": 1,
+      "explanation": "Zero is falsy, so converting it with Boolean produces false.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js20",
+      "topic": "Functions",
+      "prompt": "An inner function can access variables from an enclosing function.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Lexical scope allows an inner function to access bindings declared in its enclosing environment.",
+      "type": "True / False"
+    },
+    {
+      "id": "js21",
+      "topic": "Arrays",
+      "prompt": "Which operation adds an element to the end of an array and mutates it?",
+      "options": [
+        "map()",
+        "filter()",
+        "push()",
+        "slice()"
+      ],
+      "answer": 2,
+      "explanation": "push() appends elements to the existing array and returns its new length.",
+      "type": "MCQ"
+    },
+    {
+      "id": "js22",
+      "topic": "DOM",
+      "prompt": "What should code expect if querySelector finds no matching element?",
+      "options": [
+        "An empty array",
+        "false",
+        "null",
+        "An exception every time"
+      ],
+      "answer": 2,
+      "explanation": "querySelector returns null when no element matches. Check the result before accessing its properties.",
+      "type": "MCQ"
+    }
+  ],
+  "design": [
+    {
+      "id": "ux1",
+      "topic": "Accessibility",
+      "prompt": "What is the minimum WCAG AA contrast ratio for normal-size text?",
+      "options": [
+        "2:1",
+        "3:1",
+        "4.5:1",
+        "7:1"
+      ],
+      "answer": 2,
+      "explanation": "WCAG AA requires at least 4.5:1 for normal text. Large text requires at least 3:1.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux2",
+      "topic": "Accessibility",
+      "prompt": "Color alone is sufficient to communicate an error.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation": "Add text, an icon, or another visual indicator so that errors can be understood without relying on color.",
+      "type": "True / False"
+    },
+    {
+      "id": "ux3",
+      "topic": "Research",
+      "prompt": "What is the main purpose of a usability test?",
+      "options": [
+        "Validate the designer’s taste",
+        "Observe how people use a design",
+        "Choose a brand color",
+        "Count page visits"
+      ],
+      "answer": 1,
+      "explanation": "Usability testing observes representative users completing tasks to identify friction and understand behavior.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux4",
+      "topic": "Research",
+      "prompt": "A leading interview question can bias the answer.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Leading questions imply an expected answer. Open, neutral questions produce more reliable evidence.",
+      "type": "True / False"
+    },
+    {
+      "id": "ux5",
+      "topic": "Hierarchy",
+      "prompt": "Which change most directly establishes a clear primary action?",
+      "options": [
+        "Make every button bright",
+        "Remove all whitespace",
+        "Give one action visual emphasis",
+        "Add more animations"
+      ],
+      "answer": 2,
+      "explanation": "A clear primary action uses consistent visual emphasis and allows supporting actions to remain subordinate.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux6",
+      "topic": "Hierarchy",
+      "prompt": "Whitespace can help show which elements belong together.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Proximity and whitespace create groups and help readers understand relationships between elements.",
+      "type": "True / False"
+    },
+    {
+      "id": "ux7",
+      "topic": "Accessibility",
+      "prompt": "What helps a keyboard user see where they are on a page?",
+      "options": [
+        "A visible focus indicator",
+        "A decorative animation",
+        "A gradient background",
+        "An extra font"
+      ],
+      "answer": 0,
+      "explanation": "A clear focus indicator shows which control will receive the next keyboard action.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux8",
+      "topic": "Research",
+      "prompt": "Which interview question is most neutral?",
+      "options": [
+        "Wouldn’t a calendar be helpful?",
+        "Do you love our new planner?",
+        "Tell me about the last time you planned a study session.",
+        "Isn’t this design easier?"
+      ],
+      "answer": 2,
+      "explanation": "Asking about a specific past experience avoids implying an expected answer.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux9",
+      "topic": "Hierarchy",
+      "prompt": "Making every control visually prominent strengthens hierarchy.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation": "If everything competes for attention, it becomes harder to identify a primary action.",
+      "type": "True / False"
+    },
+    {
+      "id": "ux10",
+      "topic": "Accessibility",
+      "prompt": "Which element is the best starting point for an action that submits a form?",
+      "options": [
+        "A styled div",
+        "A button",
+        "A paragraph",
+        "An image without text"
+      ],
+      "answer": 1,
+      "explanation": "A native button provides semantics, keyboard behavior, and support for form submission.",
+      "type": "MCQ"
+    },
+    {
+      "id": "ux11",
+      "topic": "Research",
+      "prompt": "A usability test task should describe a goal rather than name the control to click.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Goal-based tasks reveal whether participants can discover and understand the interface.",
+      "type": "True / False"
+    },
+    {
+      "id": "ux12",
+      "topic": "Hierarchy",
+      "prompt": "Which principle groups nearby elements as related?",
+      "options": [
+        "Proximity",
+        "Motion blur",
+        "Perspective",
+        "Saturation"
+      ],
+      "answer": 0,
+      "explanation": "The principle of proximity suggests that elements placed close together are perceived as a group.",
+      "type": "MCQ"
+    }
+  ],
+  "python": [
+    {
+      "id": "py1",
+      "topic": "Types",
+      "prompt": "Which Python type represents an ordered, mutable collection?",
+      "options": [
+        "tuple",
+        "list",
+        "set",
+        "bool"
+      ],
+      "answer": 1,
+      "explanation": "A list is ordered and mutable. Tuples are ordered but immutable.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py2",
+      "topic": "Types",
+      "prompt": "Python dictionaries store key-value pairs.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Dictionaries map unique, hashable keys to values.",
+      "type": "True / False"
+    },
+    {
+      "id": "py3",
+      "topic": "Functions",
+      "prompt": "Which keyword defines a function in Python?",
+      "options": [
+        "func",
+        "function",
+        "def",
+        "let"
+      ],
+      "answer": 2,
+      "explanation": "Python uses def, followed by a function name, parentheses, and a colon.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py4",
+      "topic": "Functions",
+      "prompt": "A Python function can return more than one value using a tuple.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Comma-separated return values are packed into a tuple, which a caller can unpack.",
+      "type": "True / False"
+    },
+    {
+      "id": "py5",
+      "topic": "Control flow",
+      "prompt": "What does range(3) produce when iterated?",
+      "options": [
+        "1, 2, 3",
+        "0, 1, 2",
+        "0, 1, 2, 3",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "range(3) starts at zero and stops before three, producing 0, 1, 2.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py6",
+      "topic": "Control flow",
+      "prompt": "Indentation defines blocks in Python.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Python uses indentation to group statements into blocks, such as the body of a loop or function.",
+      "type": "True / False"
+    },
+    {
+      "id": "py7",
+      "topic": "Types",
+      "prompt": "Which collection is immutable?",
+      "options": [
+        "list",
+        "dict",
+        "tuple",
+        "set"
+      ],
+      "answer": 2,
+      "explanation": "A tuple cannot have its elements reassigned after creation.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py8",
+      "topic": "Functions",
+      "prompt": "What does a function with no explicit return produce?",
+      "options": [
+        "0",
+        "None",
+        "False",
+        "An empty string"
+      ],
+      "answer": 1,
+      "explanation": "Python functions return None when they finish without returning an explicit value.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py9",
+      "topic": "Control flow",
+      "prompt": "Which keyword exits the nearest loop?",
+      "options": [
+        "returnall",
+        "skip",
+        "break",
+        "exitloop"
+      ],
+      "answer": 2,
+      "explanation": "break exits the nearest enclosing for or while loop.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py10",
+      "topic": "Types",
+      "prompt": "A dictionary key must be hashable.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Hashable keys allow a dictionary to locate values. Mutable lists cannot be dictionary keys.",
+      "type": "True / False"
+    },
+    {
+      "id": "py11",
+      "topic": "Functions",
+      "prompt": "What does a parameter represent?",
+      "options": [
+        "A named input in a function definition",
+        "A file extension",
+        "A loop counter only",
+        "An error code"
+      ],
+      "answer": 0,
+      "explanation": "A parameter names an input in a function definition; an argument is the value supplied by a call.",
+      "type": "MCQ"
+    },
+    {
+      "id": "py12",
+      "topic": "Control flow",
+      "prompt": "range(1, 4) includes 4.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation": "The stop value is excluded. range(1, 4) produces 1, 2, and 3.",
+      "type": "True / False"
+    }
+  ],
+  "general": [
+    {
+      "id": "g1",
+      "topic": "Recall",
+      "prompt": "Which technique is an example of active recall?",
+      "options": [
+        "Rereading a chapter",
+        "Answering a question from memory",
+        "Highlighting every sentence",
+        "Copying a paragraph"
+      ],
+      "answer": 1,
+      "explanation": "Retrieving an answer from memory practices recall. Checking the answer afterward gives useful feedback.",
+      "type": "MCQ"
+    },
+    {
+      "id": "g2",
+      "topic": "Recall",
+      "prompt": "Testing yourself can reveal gaps in your understanding.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "A self-test helps identify what you can retrieve and what needs more attention.",
+      "type": "True / False"
+    },
+    {
+      "id": "g3",
+      "topic": "Practice",
+      "prompt": "What is the most useful next step after a practice mistake?",
+      "options": [
+        "Ignore it",
+        "Stop studying the topic",
+        "Review the cause and try a related problem",
+        "Memorize only the answer"
+      ],
+      "answer": 2,
+      "explanation": "Understanding the reason for an error and applying the correction supports more transferable learning.",
+      "type": "MCQ"
+    },
+    {
+      "id": "g4",
+      "topic": "Practice",
+      "prompt": "Spacing practice across several days can support long-term retention.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explanation": "Distributed practice gives you repeated opportunities to retrieve and strengthen knowledge over time.",
+      "type": "True / False"
+    }
+  ]
+}

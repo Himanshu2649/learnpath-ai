@@ -10,40 +10,67 @@ with the generators in Phase 5.
 """
 
 import uuid
+from dataclasses import dataclass
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
-from app.api.access import get_course
+from app.ai.client import JSONProvider, get_ai_provider
+from app.ai.generation import ai_or_fallback
+from app.api.access import get_course, get_lesson, progress_by_lesson
+from app.api.planning import load_plan
+from app.api.structure import ordered_lessons
+from app.api.topics import course_topics, resolve_topics
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Conflict, NotFound, Unprocessable
+from app.core.rate_limit import GenerationUser
 from app.core.time import local_today, now_utc, sortable_timestamp
 from app.models import (
     ActivityEvent,
     Course,
+    LessonNotes,
     Quiz,
     QuizAttempt,
     QuizAttemptAnswer,
+    QuizQuestion,
     Topic,
     User,
 )
-from app.models.enums import ActivityType, QuestionType
+from app.models.enums import ActivityType, NotesSource, QuestionType, QuizScope
 from app.schemas.quiz import (
+    Action,
+    AdaptiveQuizRequest,
     AttemptHistory,
     AttemptResult,
     AttemptSubmit,
     AttemptSummary,
     CourseTopicPerformance,
+    GeneratedQuiz,
+    LessonQuizRequest,
     QuestionOut,
     QuizOut,
+    Recommendation,
+    Recommendations,
     ReviewOut,
+    RevisionLesson,
     TopicPerformanceOut,
     TopicResultOut,
 )
+from app.services.path_generator import subject_key
+from app.services.quiz_generator import (
+    BankQuestion,
+    PastAttempt,
+    QuizLesson,
+    bank_for,
+    next_difficulty,
+    parse_ai_questions,
+    select_questions,
+)
 from app.services.scoring_service import Question, score_quiz
-from app.services.topic_performance import AttemptTopics, topic_performance
+from app.services.topic_performance import AttemptTopics, TopicStatus, topic_performance
+from app.services.transcript_service import get_transcript
 
 router = APIRouter(prefix="/api", tags=["quizzes"])
 CHOICE_TYPES = {QuestionType.MCQ, QuestionType.TRUE_FALSE}
@@ -107,11 +134,15 @@ def _question_out(question, names: dict[str, str]) -> QuestionOut:
 async def get_quiz(quiz_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> QuizOut:
     """Questions only: correct answers and explanations are revealed after submitting."""
     quiz, course = await _get_quiz(session, user, quiz_id)
-    names = await _topic_names(session, course.id)
-    return QuizOut(id=quiz.id, course_id=quiz.course_id, title=quiz.title, scope=quiz.scope,
-                   lesson_id=quiz.lesson_id, module_id=quiz.module_id, topic_id=quiz.topic_id,
-                   difficulty=quiz.difficulty, source=quiz.source, created_at=quiz.created_at,
-                   questions=[_question_out(q, names) for q in quiz.questions])
+    return QuizOut(**_quiz_out(quiz, await _topic_names(session, course.id)))
+
+
+def _quiz_out(quiz: Quiz, names: dict[str, str]) -> dict:
+    return {"id": quiz.id, "course_id": quiz.course_id, "title": quiz.title,
+            "scope": quiz.scope, "lesson_id": quiz.lesson_id, "module_id": quiz.module_id,
+            "topic_id": quiz.topic_id, "difficulty": quiz.difficulty, "source": quiz.source,
+            "created_at": quiz.created_at,
+            "questions": [_question_out(q, names) for q in quiz.questions]}
 
 
 def _bad_answer(question_id: uuid.UUID, message: str, kind: str) -> Unprocessable:
@@ -221,3 +252,199 @@ async def course_topic_performance(course_id: uuid.UUID, user: CurrentUser,
     return CourseTopicPerformance(
         course_id=course.id, topics=_performance(attempts, names),
         score_trend=[_summary(attempt, title) for attempt, title in attempts])
+
+
+# ---------------------------------------------------------------------------------------------
+# Generation (FR-4.1, FR-4.5, FR-4.6) and recommendations (FR-4.5)
+# ---------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class _NewQuestion:
+    type: str
+    prompt: str
+    options: tuple[str, ...]
+    answer: int
+    explanation: str
+    topic: str | None
+    difficulty: int
+    source_lesson_id: uuid.UUID | None
+
+
+async def _quiz_lessons(session, user: User, course: Course) -> list[QuizLesson]:
+    lessons = ordered_lessons(course)
+    progress = await progress_by_lesson(session, user.id, [x.id for x in lessons])
+    out = []
+    for module in course.modules:
+        for lesson in module.lessons:
+            row = progress.get(lesson.id)
+            out.append(QuizLesson(
+                id=lesson.id, module_id=module.id,
+                topics=tuple(sorted(t.name for t in lesson.topics)),
+                status=row.status if row else "not-started",
+                completed_at=sortable_timestamp(row.completed_at)
+                if row and row.completed_at else ""))
+    return out
+
+
+async def _past_attempts(session, user: User, course: Course,
+                         names: dict[str, str]) -> list[PastAttempt]:
+    """This learner's attempts, with topic IDs turned into names (the banks use names)."""
+    return [PastAttempt(completed_at=sortable_timestamp(a.completed_at), score=a.score,
+                        difficulty=a.difficulty,
+                        topics={names[t]: v for t, v in a.topic_results.items() if t in names})
+            for a, _ in await _course_attempts(session, user, course.id)]
+
+
+async def _save_quiz(session, user: User, course: Course, *, scope: QuizScope, title: str,
+                     difficulty: int, source: str, questions: list[_NewQuestion],
+                     lesson_id=None, module_id=None, topic_id=None) -> Quiz:
+    topics = await resolve_topics(session, course.id,
+                                  list(dict.fromkeys(q.topic for q in questions if q.topic)),
+                                  await course_topics(session, course.id))
+    await session.flush()    # new topics get their IDs when saved
+    by_name = {t.name.casefold(): t.id for t in topics}
+    quiz = Quiz(course_id=course.id, created_by=user.id, scope=scope, title=title,
+                difficulty=difficulty, source=source, lesson_id=lesson_id, module_id=module_id,
+                topic_id=topic_id, questions=[
+                    QuizQuestion(position=i, type=q.type, prompt=q.prompt, options=list(q.options),
+                                 correct_answer=str(q.answer), explanation=q.explanation,
+                                 topic_id=by_name.get(q.topic.casefold()) if q.topic else None,
+                                 difficulty=q.difficulty, source_lesson_id=q.source_lesson_id)
+                    for i, q in enumerate(questions)])
+    session.add(quiz)
+    await session.flush()
+    return quiz
+
+
+def _from_bank(questions: list[BankQuestion]) -> list[_NewQuestion]:
+    return [_NewQuestion(q.type, q.prompt, q.options, q.answer, q.explanation, q.topic,
+                         q.difficulty, q.source_lesson_id) for q in questions]
+
+
+def _no_questions(reason: str | None) -> Unprocessable:
+    return Unprocessable("No sample questions match this lesson's topic tags. Try the course "
+                         "practice.", details=[{"loc": ["path"], "msg": "No questions",
+                                                "type": "no_questions",
+                                                "fallback_reason": reason}])
+
+
+@router.post("/lessons/{lesson_id}/generate-quiz", response_model=GeneratedQuiz,
+             status_code=201)
+async def generate_lesson_quiz(lesson_id: uuid.UUID, body: LessonQuizRequest,
+                               user: GenerationUser, session: SessionDep,
+                               provider: JSONProvider | None = Depends(get_ai_provider),
+                               ) -> GeneratedQuiz:
+    """Practice questions for one lesson (FR-4.1). AI writes them from your notes for the
+    lesson (or its transcript); with nothing to base them on, in mock mode, or if the AI output
+    fails validation, they come from the sample bank for the lesson's topics."""
+    course, lesson, _ = await get_lesson(session, user, lesson_id)
+    names = await _topic_names(session, course.id)
+    lessons = await _quiz_lessons(session, user, course)
+    attempts = await _past_attempts(session, user, course, names)
+    difficulty = next_difficulty(attempts)
+    topics = sorted(t.name for t in lesson.topics)
+
+    notes = await session.scalar(select(LessonNotes).where(
+        LessonNotes.lesson_id == lesson.id, LessonNotes.user_id == user.id))
+    source_text: dict = {}
+    if notes is not None:
+        source_text["notes"] = {"summary": notes.summary, "takeaways": notes.takeaways,
+                                "key_concepts": [{"term": c["term"], "definition": c["definition"]}
+                                                 for c in notes.key_concepts]}
+    else:
+        transcript = await get_transcript(session, lesson.video_url)
+        if transcript.text:
+            source_text["transcript_excerpt"] = transcript.text
+
+    def fallback() -> list[_NewQuestion]:
+        return _from_bank(select_questions(bank_for(subject_key(course.subject, course.title)),
+                                           lessons, attempts, lesson_id=lesson.id,
+                                           count=body.count))
+
+    def parse(data: dict) -> list[_NewQuestion]:
+        return [_NewQuestion(q.type, q.prompt, q.options, q.answer, q.explanation, q.topic,
+                             q.difficulty, lesson.id)
+                for q in parse_ai_questions(data, topics, body.count)]
+
+    outcome = await ai_or_fallback(
+        provider if source_text else None, task="quiz",
+        data={"lesson_title": lesson.title, "lesson_topics": topics, "count": body.count,
+              "target_difficulty": difficulty, **source_text},
+        parse=parse, fallback=fallback)
+    if not outcome.value:
+        await session.commit()     # keep any cached transcript status
+        raise _no_questions(outcome.fallback_reason)
+    quiz = await _save_quiz(session, user, course, scope=QuizScope.LESSON,
+                            title=f"{lesson.title} · Practice", difficulty=difficulty,
+                            source=NotesSource.AI if outcome.source == "ai" else NotesSource.SAMPLE,
+                            questions=outcome.value, lesson_id=lesson.id)
+    await session.commit()
+    return GeneratedQuiz(**_quiz_out(quiz, await _topic_names(session, course.id)),
+                         fallback_reason=outcome.fallback_reason)
+
+
+@router.post("/courses/{course_id}/adaptive-quiz", response_model=GeneratedQuiz, status_code=201)
+async def adaptive_quiz(course_id: uuid.UUID, body: AdaptiveQuizRequest, user: GenerationUser,
+                        session: SessionDep) -> GeneratedQuiz:
+    """FR-4.6 adaptive mix, FR-4.5 topic practice, or a module quiz, selected from the sample
+    question bank exactly like the frontend's selectQuestions()."""
+    course, _ = await get_course(session, user, course_id, structure=True)
+    names = await _topic_names(session, course.id)
+    lessons = await _quiz_lessons(session, user, course)
+    attempts = await _past_attempts(session, user, course, names)
+    topic_name = module = None
+    if body.topic_id is not None:
+        topic_name = names.get(str(body.topic_id))
+        if topic_name is None:
+            raise Unprocessable("Topic not found in this course", details=[
+                {"loc": ["body", "topic_id"], "msg": "Unknown topic", "type": "unknown_topic"}])
+    if body.module_id is not None:
+        module = next((m for m in course.modules if m.id == body.module_id), None)
+        if module is None:
+            raise Unprocessable("Module not found in this course", details=[
+                {"loc": ["body", "module_id"], "msg": "Unknown module",
+                 "type": "module_not_found"}])
+
+    picked = select_questions(bank_for(subject_key(course.subject, course.title)), lessons,
+                              attempts, topic=topic_name,
+                              module_id=module.id if module else None, count=body.count)
+    if not picked:
+        raise _no_questions(None)
+    if topic_name:
+        scope, title = QuizScope.TOPIC, f"{topic_name} · Focused practice"
+    elif module:
+        scope, title = QuizScope.MODULE, f"{module.title} · Practice"
+    else:
+        scope, title = QuizScope.ADAPTIVE, f"{course.title} · Mixed practice"
+    quiz = await _save_quiz(session, user, course, scope=scope, title=title,
+                            difficulty=next_difficulty(attempts), source=NotesSource.SAMPLE,
+                            questions=_from_bank(picked), module_id=body.module_id,
+                            topic_id=body.topic_id)
+    await session.commit()
+    return GeneratedQuiz(**_quiz_out(quiz, await _topic_names(session, course.id)),
+                         fallback_reason=None)
+
+
+@router.get("/courses/{course_id}/recommendations", response_model=Recommendations)
+async def recommendations(course_id: uuid.UUID, user: CurrentUser,
+                          session: SessionDep) -> Recommendations:
+    """FR-4.5: for each Weak topic, the lessons tagged with it (in path order) with a link to
+    your revision notes, a focused practice quiz, and "Add revision to plan" (FR-4.8)."""
+    course, _ = await get_course(session, user, course_id, structure=True)
+    names = await _topic_names(session, course.id)
+    attempts = await _course_attempts(session, user, course.id)
+    weak = [t for t in _performance(attempts, names) if t.status == TopicStatus.WEAK]
+    lessons = ordered_lessons(course)
+    with_notes = set(await session.scalars(select(LessonNotes.lesson_id).where(
+        LessonNotes.user_id == user.id, LessonNotes.lesson_id.in_([x.id for x in lessons]))))
+    plan = await load_plan(session, user, course.id)
+    return Recommendations(course_id=course.id, recommendations=[Recommendation(
+        topic_id=t.topic_id, topic=t.topic, score=t.score,
+        revision_lessons=[RevisionLesson(lesson_id=x.id, title=x.title,
+                                         has_notes=x.id in with_notes)
+                          for x in lessons if any(tp.id == t.topic_id for tp in x.topics)],
+        practice_quiz=Action(method="POST", path=f"/api/courses/{course.id}/adaptive-quiz",
+                             body={"topic_id": str(t.topic_id)}),
+        add_to_plan=Action(method="POST", path=f"/api/study-plans/{plan.id}/revision-tasks",
+                           body={"topic_id": str(t.topic_id)}) if plan else None)
+        for t in weak])

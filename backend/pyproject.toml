@@ -16,6 +16,11 @@ dependencies = [
     "pwdlib[argon2]>=0.2",
     # 26.x ships a broken compiled module on some macOS/Intel setups; 25.x works everywhere.
     "argon2-cffi-bindings>=21.2,<26",
+    "openai>=1.40",
+    "jsonschema>=4.22",
+    "youtube-transcript-api>=1.0",
+    "markdown-it-py>=3.0",
+    "nh3>=0.2.17",
 ]
 
 [dependency-groups]

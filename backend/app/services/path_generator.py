@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
+from app.services.notes_generator import clean_text
 from app.services.path_structure import wire_prerequisites
 
 # FR-1.3 / F1 business rules
@@ -130,13 +131,16 @@ def _new_id() -> str:
 
 def generate_path(key: str, level: str, known_topics: Sequence[str] = (),
                   old_modules: Sequence[OldModule] = (), resources: Sequence[str] = (),
-                  new_id: Callable[[], str] = _new_id) -> list[PathModule]:
+                  new_id: Callable[[], str] = _new_id,
+                  template: dict | None = None) -> list[PathModule]:
     """Build (or rebuild) a course path from the sample template for `key`.
 
     `old_modules` is the current path (empty for a new course). `resources` are optional video
-    URLs per lesson slot (from an imported playlist, Phase 6).
+    URLs per lesson slot (from an imported playlist, Phase 6). `template` replaces the sample
+    template, e.g. an AI-designed outline from `parse_ai_template`; every other rule (durations,
+    locks, completion by video URL, prerequisites, skip suggestions) applies unchanged.
     """
-    template = SAMPLE_PATHS["subjects"][key]
+    template = template or SAMPLE_PATHS["subjects"][key]
     known = {topic.strip().casefold() for topic in known_topics if topic.strip()}
     old = [lesson for module in old_modules for lesson in module.lessons]
     claimed: set[str] = set()
@@ -227,3 +231,31 @@ def suggested_pace(remaining_minutes: float, weekly_minutes: int, today: date) -
         return SuggestedPace(weekly_minutes, None, None)
     weeks = max(1, math.ceil(remaining_minutes / weekly_minutes))
     return SuggestedPace(weekly_minutes, weeks, today + timedelta(weeks=weeks))
+
+
+def parse_ai_template(data: dict) -> dict:
+    """Schema-valid AI path outline → a template for generate_path(), or ValueError.
+
+    The AI only proposes structure (modules, topics, lesson titles). Durations, objectives,
+    prerequisites and locks still come from the rules above, so an AI path can't skip them.
+    """
+    modules, titles, problems = [], set(), []
+    for index, raw in enumerate(data["modules"]):
+        lessons = [clean_text(title) for title in raw["lessons"]]
+        if not 2 <= len(lessons) <= 8:                      # FR-1.2
+            problems.append(f"module {index + 1} needs 2-8 lessons")
+        for title in lessons:
+            if title.casefold() in titles:
+                problems.append(f"duplicate lesson title in module {index + 1}")
+            titles.add(title.casefold())
+        topics = []
+        for topic in (clean_text(t) for t in raw["topics"]):    # one spelling per topic
+            if topic and topic.casefold() not in {x.casefold() for x in topics}:
+                topics.append(topic)
+        if not topics:
+            problems.append(f"module {index + 1} has no topics")
+        modules.append({"title": clean_text(raw["title"]), "topics": topics, "lessons": lessons})
+    if problems:
+        raise ValueError("; ".join(problems))
+    return {"video": None, "modules": modules,
+            "prerequisites": [clean_text(p) for p in data["prerequisites"]]}

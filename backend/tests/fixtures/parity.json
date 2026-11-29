@@ -6399,5 +6399,795 @@
       "title": "Rome",
       "key": "general"
     }
+  ],
+  "selectCases": [
+    {
+      "name": "no history: easiest first, mixed",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [],
+      "scope": {},
+      "count": 10,
+      "result": [
+        {
+          "id": "js1",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js4",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js7",
+          "difficulty": 1,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js10",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js13",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js16",
+          "difficulty": 1,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js19",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js22",
+          "difficulty": 1,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js2",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        }
+      ]
+    },
+    {
+      "name": "topic scope",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [],
+      "scope": {
+        "topic": "Arrays"
+      },
+      "count": 10,
+      "result": [
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js6",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js15",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js16",
+          "difficulty": 1,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js21",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        }
+      ]
+    },
+    {
+      "name": "lesson scope",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [],
+      "scope": {
+        "lessonId": "b"
+      },
+      "count": 10,
+      "result": [
+        {
+          "id": "js3",
+          "difficulty": 3,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js4",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js9",
+          "difficulty": 3,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js13",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js14",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js20",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        }
+      ]
+    },
+    {
+      "name": "module scope",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [],
+      "scope": {
+        "moduleId": "m2"
+      },
+      "count": 10,
+      "result": [
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js6",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js7",
+          "difficulty": 1,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js8",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js15",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js16",
+          "difficulty": 1,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js17",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js18",
+          "difficulty": 3,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js21",
+          "difficulty": 3,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js22",
+          "difficulty": 1,
+          "sourceLessonId": "d"
+        }
+      ]
+    },
+    {
+      "name": "score >= 80 raises difficulty",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-28T10:00:00Z",
+          "score": 90,
+          "difficulty": 1,
+          "topics": {
+            "Variables": {
+              "correct": 9,
+              "total": 10,
+              "answered": 10
+            }
+          }
+        }
+      ],
+      "scope": {},
+      "count": 10,
+      "result": [
+        {
+          "id": "js2",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js8",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js11",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js14",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js17",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js20",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js1",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js3",
+          "difficulty": 3,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js4",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        }
+      ]
+    },
+    {
+      "name": "score < 50 lowers difficulty",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-28T10:00:00Z",
+          "score": 40,
+          "difficulty": 3,
+          "topics": {
+            "Variables": {
+              "correct": 4,
+              "total": 10,
+              "answered": 10
+            }
+          }
+        }
+      ],
+      "scope": {},
+      "count": 10,
+      "result": [
+        {
+          "id": "js2",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js11",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js1",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js10",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js12",
+          "difficulty": 3,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js8",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js14",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js17",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js20",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        }
+      ]
+    },
+    {
+      "name": "weak topics first, then recent lessons",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "completed",
+                "completedAt": "2026-11-20"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "completed",
+                "completedAt": "2026-11-27"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-28T10:00:00Z",
+          "score": 60,
+          "difficulty": 2,
+          "topics": {
+            "DOM": {
+              "correct": 0,
+              "total": 4,
+              "answered": 4
+            },
+            "Functions": {
+              "correct": 3,
+              "total": 4,
+              "answered": 4
+            }
+          }
+        }
+      ],
+      "scope": {},
+      "count": 10,
+      "result": [
+        {
+          "id": "js8",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js14",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js17",
+          "difficulty": 2,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js20",
+          "difficulty": 2,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js3",
+          "difficulty": 3,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js2",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js5",
+          "difficulty": 2,
+          "sourceLessonId": "c"
+        },
+        {
+          "id": "js11",
+          "difficulty": 2,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js1",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js4",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        }
+      ]
+    },
+    {
+      "name": "count smaller than pool",
+      "course": {
+        "id": "c1",
+        "modules": [
+          {
+            "id": "m1",
+            "lessons": [
+              {
+                "id": "a",
+                "topicIds": [
+                  "Variables"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "b",
+                "topicIds": [
+                  "Functions"
+                ],
+                "status": "not-started"
+              }
+            ]
+          },
+          {
+            "id": "m2",
+            "lessons": [
+              {
+                "id": "c",
+                "topicIds": [
+                  "Arrays"
+                ],
+                "status": "not-started"
+              },
+              {
+                "id": "d",
+                "topicIds": [
+                  "DOM"
+                ],
+                "status": "not-started"
+              }
+            ]
+          }
+        ]
+      },
+      "attempts": [],
+      "scope": {},
+      "count": 4,
+      "result": [
+        {
+          "id": "js1",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        },
+        {
+          "id": "js4",
+          "difficulty": 1,
+          "sourceLessonId": "b"
+        },
+        {
+          "id": "js7",
+          "difficulty": 1,
+          "sourceLessonId": "d"
+        },
+        {
+          "id": "js10",
+          "difficulty": 1,
+          "sourceLessonId": "a"
+        }
+      ]
+    }
   ]
 }

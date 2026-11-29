@@ -1,7 +1,7 @@
 """Test-data builders shared by integration tests and the demo seed script.
 
 Quizzes are inserted directly because quiz *generation* endpoints arrive in Phase 5. The
-questions come from the frontend's own sample bank (app/data/question_bank_javascript.json,
+questions come from the frontend's own sample bank (app/data/question_banks.json,
 exported by scripts/generate_parity_fixtures.mjs), so both sides score the same questions.
 """
 
@@ -16,7 +16,7 @@ from app.models import Quiz, QuizQuestion, Topic
 from app.models.enums import NotesSource, QuestionType, QuizScope
 
 BANK = json.loads((Path(__file__).parents[2] / "app" / "data"
-                   / "question_bank_javascript.json").read_text())
+                   / "question_banks.json").read_text())["javascript"]
 BANK_BY_ID = {q["id"]: q for q in BANK}
 FRONTEND_TYPES = {"MCQ": QuestionType.MCQ, "True / False": QuestionType.TRUE_FALSE}
 

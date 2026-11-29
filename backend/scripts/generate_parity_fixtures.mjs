@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from '../../src/domain.js';
-import { banks } from '../../src/data.js';
+import { banks, sampleNotes } from '../../src/data.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '..', 'tests', 'fixtures');
@@ -197,7 +197,34 @@ const pathCases = [
 const subjectCases = [['Web development', 'x'], ['', 'Intro to JavaScript'], ['Frontend', 'x'], ['', 'UI basics'], ['', 'Build a guide'], ['UX research', 'x'], ['', 'Python'], ['Data Science', 'x'], ['History', 'Rome']]
   .map(([subject, title]) => ({ subject, title, key: D.subjectKey({ subject, title }) }));
 
-const fixtures = { generatedFrom: 'src/domain.js', monday: MONDAY, progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases, plannerCases, healthCases, validationCases, pathCases, subjectCases };
+// ---------- F4 adaptive question selection ----------
+const jsBank = banks.javascript;
+const qCourse = (statuses = {}) => ({ id: 'c1', modules: [
+  { id: 'm1', lessons: [{ id: 'a', topicIds: ['Variables'] }, { id: 'b', topicIds: ['Functions'] }] },
+  { id: 'm2', lessons: [{ id: 'c', topicIds: ['Arrays'] }, { id: 'd', topicIds: ['DOM'] }] }]
+  .map(m => ({ ...m, lessons: m.lessons.map(l => ({ ...l, status: statuses[l.id]?.[0] || 'not-started', completedAt: statuses[l.id]?.[1] })) })) });
+const qAttempt = (completedAt, score, difficulty, topics) => ({ courseId: 'c1', completedAt, score, difficulty, topics });
+const selectCases = [
+  ['no history: easiest first, mixed', qCourse(), [], {}],
+  ['topic scope', qCourse(), [], { topic: 'Arrays' }],
+  ['lesson scope', qCourse(), [], { lessonId: 'b' }],
+  ['module scope', qCourse(), [], { moduleId: 'm2' }],
+  ['score >= 80 raises difficulty', qCourse(), [qAttempt('2026-11-28T10:00:00Z', 90, 1, { Variables: t(9, 10) })], {}],
+  ['score < 50 lowers difficulty', qCourse(), [qAttempt('2026-11-28T10:00:00Z', 40, 3, { Variables: t(4, 10) })], {}],
+  ['weak topics first, then recent lessons', qCourse({ c: ['completed', '2026-11-27'], a: ['completed', '2026-11-20'] }),
+    [qAttempt('2026-11-28T10:00:00Z', 60, 2, { DOM: t(0, 4), Functions: t(3, 4) })], {}],
+  ['count smaller than pool', qCourse(), [], {}, 4],
+].map(([name, course, attempts, scope, count = 10]) => ({ name, course, attempts, scope, count,
+  result: D.selectQuestions(jsBank, course, attempts, scope, count).map(q => ({ id: q.id, difficulty: q.difficulty, sourceLessonId: q.sourceLessonId || null })) }));
+
+// ---------- sample content for the backend's no-AI fallback ----------
+const notesTopics = ['Variables', 'Functions', 'Arrays', 'DOM', 'Hierarchy', 'Accessibility', 'Research', 'Types', 'Control flow', 'Recall', 'Practice'];
+const toNotes = (n) => ({ summary: n.summary, keyConcepts: n.keyConcepts.map(({ term, definition }) => ({ term, definition })), takeaways: n.takeaways, revisionNotes: n.revisionNotes, practiceTasks: n.practiceTasks });
+const sampleNotesOut = { byTopic: Object.fromEntries(notesTopics.map(k => [k, toNotes(sampleNotes({ topicIds: [k] }))])),
+  pythonFunctions: toNotes(sampleNotes({ topicIds: ['Functions'], sampleSubject: 'python' })) };
+writeFileSync(join(here, '..', 'app', 'data', 'sample_notes.json'), JSON.stringify({ _source: 'Exported from sampleNotes() in src/data.js by scripts/generate_parity_fixtures.mjs', ...sampleNotesOut }, null, 2) + '\n');
+writeFileSync(join(here, '..', 'app', 'data', 'question_banks.json'), JSON.stringify({ _source: 'Exported from banks in src/data.js by scripts/generate_parity_fixtures.mjs', ...banks }, null, 2) + '\n');
+
+const fixtures = { generatedFrom: 'src/domain.js', monday: MONDAY, progressCases, minuteCases, weekCases, streakCases, scoreCases, topicCases, durationCases, plannerCases, healthCases, validationCases, pathCases, subjectCases, selectCases };
 writeFileSync(join(out, 'parity.json'), JSON.stringify(fixtures, null, 2) + '\n');
-writeFileSync(join(here, '..', 'app', 'data', 'question_bank_javascript.json'), JSON.stringify(bank, null, 2) + '\n');
-console.log(`wrote ${join(out, 'parity.json')} and app/data/question_bank_javascript.json`);
+console.log('wrote tests/fixtures/parity.json, app/data/sample_notes.json, app/data/question_banks.json');

@@ -16,6 +16,10 @@ _db_file = os.path.join(tempfile.mkdtemp(prefix="learnpath-test-"), "test.db")
 os.environ["ENVIRONMENT"] = "test"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256-signing"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", f"sqlite+aiosqlite:///{_db_file}")
+# Never call a real AI service from tests, even if backend/.env holds a real GROQ_API_KEY:
+# real environment variables win over .env values.
+os.environ["AI_PROVIDER"] = "mock"
+os.environ["GROQ_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
@@ -106,3 +110,66 @@ def build(client):
         return ids
 
     return _build
+
+
+# ---------- AI and transcripts: no network in tests ----------
+
+class FakeProvider:
+    """Scripted stand-in for GroqProvider. `responses[task]` is a dict to return, or an
+    exception to raise. Records every call so tests can inspect what was sent."""
+
+    name, model = "fake", "fake-model"
+
+    def __init__(self):
+        self.responses: dict = {}
+        self.calls: list[dict] = []
+
+    async def complete_json(self, *, task: str, system: str, user: str):
+        from app.ai.client import AIResult
+
+        self.calls.append({"task": task, "system": system, "user": user})
+        response = self.responses.get(task)
+        if isinstance(response, Exception):
+            raise response
+        if response is None:
+            raise AssertionError(f"FakeProvider has no response for task {task!r}")
+        return AIResult(data=response, model=self.model, latency_ms=1, total_tokens=10)
+
+
+@pytest.fixture
+def fake_ai(app):
+    from app.ai.client import get_ai_provider
+
+    provider = FakeProvider()
+    app.dependency_overrides[get_ai_provider] = lambda: provider
+    yield provider
+    app.dependency_overrides.pop(get_ai_provider, None)
+
+
+@pytest.fixture(autouse=True)
+def transcripts(monkeypatch):
+    """Every video has no transcript unless a test adds one: `transcripts["abcdefghijk"] = ...`
+    (text, or a TranscriptMissing to raise)."""
+    from app.models.enums import TranscriptStatus
+    from app.services import transcript_service
+
+    known: dict = {}
+
+    def fake_fetch(video_id: str) -> str:
+        value = known.get(video_id, transcript_service.TranscriptMissing(
+            TranscriptStatus.UNAVAILABLE, "NoTranscriptFound"))
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    monkeypatch.setattr(transcript_service, "fetch_transcript_text", fake_fetch)
+    return known
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    from app.core.rate_limit import limiter
+
+    limiter.reset()
+    yield
+    limiter.reset()

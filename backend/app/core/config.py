@@ -5,9 +5,9 @@ Secrets such as JWT_SECRET and OPENAI_API_KEY live only in the environment, neve
 """
 
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -29,11 +29,32 @@ class Settings(BaseSettings):
     # NoDecode: don't try to parse the env value as JSON first; split_origins handles it.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
-    # AI + transcripts (used from Phase 5)
-    openai_api_key: str | None = None
-    openai_model: str = "gpt-4o-mini"
-    openai_timeout_seconds: float = 30.0
-    openai_max_retries: int = 2
+    # ---- AI generation (F1 paths, F2 notes, F4 quizzes) ----
+    # "groq" uses Groq's OpenAI-compatible API *when GROQ_API_KEY is set*; otherwise, or with
+    # "mock", nothing leaves the server and the rule-based generator / sample content is used.
+    ai_provider: Literal["groq", "mock"] = "groq"
+    # SecretStr: printing or logging the settings shows '**********', never the key.
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "openai/gpt-oss-120b"   # change with GROQ_MODEL=... in .env
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    ai_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    ai_max_retries: int = Field(default=2, ge=0, le=5)   # retries on timeouts, 429 and 5xx
+    ai_max_output_tokens: int = Field(default=2048, ge=256, le=8192)
+    ai_rate_limit_per_minute: int = Field(default=10, ge=1)   # per user, costly operations
+
+    # ---- Transcripts (youtube-transcript-api) ----
+    transcript_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
+    transcript_max_chars: int = Field(default=12000, ge=1000)   # excerpt sent to the AI
+
+    @field_validator("groq_api_key", mode="before")
+    @classmethod
+    def blank_key_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def active_ai_provider(self) -> Literal["groq", "mock"]:
+        """What actually runs: Groq only if it's selected *and* a key is present."""
+        return "groq" if self.ai_provider == "groq" and self.groq_api_key else "mock"
 
     @field_validator("cors_origins", mode="before")
     @classmethod

@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, Field, StrictInt, StrictStr
+from pydantic import BaseModel, Field, StrictInt, StrictStr, model_validator
 
 from app.models.enums import NotesSource, QuestionType, QuizScope
 from app.schemas.common import StrictModel
@@ -111,3 +111,56 @@ class CourseTopicPerformance(BaseModel):
     topics: list[TopicPerformanceOut]
     score_trend: list[AttemptSummary] = Field(description="All your attempts in this course, "
                                                           "oldest → newest (FR-4.7)")
+
+
+# ---------- generation (FR-4.1, FR-4.5, FR-4.6) ----------
+
+class LessonQuizRequest(StrictModel):
+    count: int = Field(default=5, ge=3, le=10)
+
+
+class AdaptiveQuizRequest(StrictModel):
+    """No scope → adaptive mix (FR-4.6). topic_id → focused practice (FR-4.5). module_id →
+    module quiz (FR-4.1). Send at most one."""
+
+    topic_id: uuid.UUID | None = None
+    module_id: uuid.UUID | None = None
+    count: int = Field(default=10, ge=3, le=10)
+
+    @model_validator(mode="after")
+    def _one_scope(self):
+        if self.topic_id and self.module_id:
+            raise ValueError("Send topic_id or module_id, not both")
+        return self
+
+
+class GeneratedQuiz(QuizOut):
+    fallback_reason: str | None = Field(description="Why AI output wasn't used; null if it "
+                                                    "was, or for bank-only quizzes")
+
+
+class RevisionLesson(BaseModel):
+    lesson_id: uuid.UUID
+    title: str
+    has_notes: bool = Field(description="Your revision notes exist for this lesson")
+
+
+class Action(BaseModel):
+    method: str
+    path: str
+    body: dict
+
+
+class Recommendation(BaseModel):
+    topic_id: uuid.UUID
+    topic: str
+    score: float
+    revision_lessons: list[RevisionLesson] = Field(description="Tagged with the topic, in path "
+                                                               "order")
+    practice_quiz: Action
+    add_to_plan: Action | None = Field(description="Needs a study plan for this course")
+
+
+class Recommendations(BaseModel):
+    course_id: uuid.UUID
+    recommendations: list[Recommendation]

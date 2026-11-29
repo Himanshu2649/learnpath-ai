@@ -11,10 +11,12 @@ path, then apply only the part that was asked for, just like the frontend.
 import uuid
 from dataclasses import dataclass
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.client import JSONProvider, get_ai_provider
+from app.ai.generation import ai_or_fallback
 from app.api.access import get_course, get_lesson, get_module, progress_by_lesson
 from app.api.lesson_status import progress_row
 from app.api.planning import load_plan
@@ -29,6 +31,7 @@ from app.api.structure import (
 from app.api.topics import course_topics, resolve_topics
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Conflict
+from app.core.rate_limit import GenerationUser
 from app.core.time import local_today
 from app.models import (
     Course,
@@ -56,6 +59,7 @@ from app.services.path_generator import (
     PathModule,
     estimate_duration,
     generate_path,
+    parse_ai_template,
     recommended_prerequisites,
     subject_key,
     suggested_pace,
@@ -78,11 +82,12 @@ async def _profile(session: AsyncSession, user: User) -> LearnerProfile | None:
 
 async def _fresh(session: AsyncSession, user: User, course: Course,
                  known: list[str] | None = None) -> list[PathModule]:
+    """Regenerate over the current path, from the course's saved AI outline if it has one."""
     if known is None:
         profile = await _profile(session, user)
         known = profile.known_topics if profile else []
     return generate_path(subject_key(course.subject, course.title), course.level, known,
-                         old_structure(course))
+                         old_structure(course), template=course.path_template)
 
 
 @dataclass
@@ -96,6 +101,7 @@ class _Counts:
 async def _apply_lesson(session: AsyncSession, course: Course, spec: PathLesson,
                         existing: Lesson | None, reset: set[uuid.UUID],
                         counts: _Counts, topics: dict) -> Lesson:
+    """`sample` stays true only for sample-template lessons, which have pre-written notes."""
     """Create or refresh one lesson row from a generated lesson (kept lessons untouched)."""
     if spec.kept and existing is not None:
         counts.kept_locked += 1
@@ -116,7 +122,7 @@ async def _apply_lesson(session: AsyncSession, course: Course, spec: PathLesson,
                                                             spec.video_minutes)
     lesson.duration_minutes, lesson.duration_unknown = spec.minutes, spec.duration_unknown
     lesson.has_practice, lesson.objectives, lesson.description = True, spec.objectives, ""
-    lesson.locked, lesson.sample = False, True
+    lesson.locked, lesson.sample = False, course.path_template is None
     lesson.topics = await resolve_topics(session, course.id, spec.topics, topics)
     return lesson
 
@@ -153,7 +159,9 @@ async def _finish(session: AsyncSession, user: User, course: Course,
 
 @router.post("/courses/{course_id}/generate-path", response_model=GeneratePathResponse)
 async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
-                               user: CurrentUser, session: SessionDep) -> GeneratePathResponse:
+                               user: GenerationUser, session: SessionDep,
+                               provider: JSONProvider | None = Depends(get_ai_provider),
+                               ) -> GeneratePathResponse:
     course, access = await get_course(session, user, course_id, write=True, structure=True)
     existing_lessons = ordered_lessons(course)
     if existing_lessons and not body.confirm:
@@ -170,7 +178,27 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
             estimate = estimate_duration(lesson.video_minutes, course.level, lesson.has_practice)
             lesson.duration_minutes, lesson.duration_unknown = estimate.minutes, estimate.unknown
 
-    generated = await _fresh(session, user, course, body.known_topics)
+    profile = await _profile(session, user)
+    known = body.known_topics if body.known_topics is not None else (
+        profile.known_topics if profile else [])
+    # Extended F1: the AI may design the outline. Our schema + rules decide whether it's used.
+    outline = None
+    reason = None
+    if body.use_ai:
+        if provider is None:
+            reason = "ai_not_configured"
+        else:
+            result = await ai_or_fallback(
+                provider, task="path",
+                data={"course_title": course.title, "subject": course.subject,
+                      "description": course.description, "learner_goal":
+                      profile.goal if profile else "", "learner_level": course.level,
+                      "known_topics": known},
+                parse=parse_ai_template, fallback=lambda: None)
+            outline, reason = result.value, result.fallback_reason
+    course.path_template = outline
+    generated = generate_path(subject_key(course.subject, course.title), course.level, known,
+                              old_structure(course), template=outline)
     old_modules = {m.id: m for m in course.modules}
     old_lessons = {x.id: x for x in existing_lessons}
     counts, reset, specs = _Counts(), set(), {}
@@ -194,7 +222,8 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
             new_modules.append(module)
         course.modules = new_modules      # modules/lessons left out are deleted (orphans)
     removed = set(old_lessons) - set(specs)
-    course.prerequisites = recommended_prerequisites(subject_key(course.subject, course.title))
+    course.prerequisites = (outline["prerequisites"] if outline else
+                            recommended_prerequisites(subject_key(course.subject, course.title)))
     await _finish(session, user, course, specs, reset, removed)
     await session.commit()
 
@@ -202,12 +231,12 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
     states = [ps.LessonState(status=progress[x.id].status if x.id in progress
                              else LessonStatus.NOT_STARTED, minutes=x.duration_minutes)
               for x in ordered_lessons(course)]
-    profile = await _profile(session, user)
     pace = suggested_pace(ps.remaining(states), profile.weekly_minutes if profile else 0,
                           local_today(user.timezone))
     return GeneratePathResponse(
         course=course_detail(course, access, progress),
-        template=subject_key(course.subject, course.title),
+        template="ai" if outline else subject_key(course.subject, course.title),
+        source="ai" if outline else "rule", fallback_reason=reason,
         recommended_prerequisites=course.prerequisites,
         suggested_pace=SuggestedPaceOut(**vars(pace)),
         summary=GenerationSummary(**vars(counts), removed=len(removed)),
