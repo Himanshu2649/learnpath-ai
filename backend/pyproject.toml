@@ -14,6 +14,7 @@ dependencies = [
     "alembic>=1.13",
     "pyjwt>=2.8",
     "pwdlib[argon2]>=0.2",
+    "httpx>=0.27",            # used directly by app/ai/client.py and scripts/
     # 26.x ships a broken compiled module on some macOS/Intel setups; 25.x works everywhere.
     "argon2-cffi-bindings>=21.2,<26",
     "openai>=1.40",

@@ -13,6 +13,7 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 | 5 | AI generation (Groq / mock), notes (F2), quiz generation + recommendations (F4), AI path outlines (F1) |
 | 6 | Playlist import, background tasks, `use_ai` auto mode, Swagger tags and error responses |
 | 7 | Course `completion_percent`/`status` + `?status=`, module `total_minutes`, course `plan_id`; topic practice uses generated questions too |
+| 8 | No endpoint changes. Deployment, Docker and environment variables are documented in the README |
 
 ---
 
@@ -22,7 +23,7 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
   F4-Quizzes, F5-Planner (plus Meta). Every endpoint shows its summary, description, success
   model and the error responses it can return, all in the error format below.
 
-- **Base URL:** `http://localhost:8000` in development. All endpoints start with `/api`.
+- **Base URL:** `http://localhost:8000` in development (`uv run uvicorn …` or `docker compose up`). All endpoints start with `/api`. Browsers may call it only from origins listed in `CORS_ORIGINS`.
 - **Format:** JSON request and response bodies (`Content-Type: application/json`).
 - **IDs:** UUID strings, e.g. `"3f9c1c2e-6a8e-4a43-9a51-2b0f0d6f8e11"`.
 - **Dates:** `YYYY-MM-DD` for calendar days (the learner's local date); ISO 8601 with time zone

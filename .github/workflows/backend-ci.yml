@@ -1,0 +1,139 @@
+# Backend CI (PRD §16 backend-ci.yml: ruff, pytest + coverage, Alembic check).
+# Runs only when backend files change, so frontend-only work isn't slowed down.
+name: Backend CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "backend/**"
+      - "docker-compose.yml"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "docker-compose.yml"
+      - ".github/workflows/backend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:                       # a newer push cancels the older run of the same branch
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+env:
+  # Mock AI: CI never calls Groq and never needs (or sees) a real key.
+  AI_PROVIDER: mock
+  GROQ_API_KEY: ""
+  # Throwaway values for CI only; they protect nothing.
+  JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+  POSTGRES_URL: postgresql+asyncpg://learnpath:learnpath@localhost:5432/learnpath_test
+
+jobs:
+  test:
+    name: Lint, migrations and tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:                    # a real PostgreSQL 16, only for this job
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: learnpath
+          POSTGRES_PASSWORD: learnpath
+          POSTGRES_DB: learnpath_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U learnpath -d learnpath_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install dependencies from the lockfile
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Migrations on a clean database (upgrade, model drift, downgrade, upgrade)
+        env:
+          DATABASE_URL: ${{ env.POSTGRES_URL }}
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Tests on PostgreSQL with coverage (total ≥ 85 %)
+        env:
+          TEST_DATABASE_URL: ${{ env.POSTGRES_URL }}
+        run: >
+          uv run pytest -W error -rfEs
+          --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=85
+
+      - name: Service coverage ≥ 85 % (PRD §17)
+        run: uv run coverage report --include="app/services/*" --fail-under=85
+
+      - name: Tests on SQLite (the default local setup)
+        run: uv run pytest -q -p no:cacheprovider
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image builds and starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: learnpath
+          POSTGRES_PASSWORD: learnpath
+          POSTGRES_DB: learnpath
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U learnpath -d learnpath"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t learnpath-backend:ci .
+
+      - name: Migrate and start the container in production mode
+        run: |
+          RUN="docker run --rm --network host
+            -e ENVIRONMENT=production
+            -e DATABASE_URL=postgresql+asyncpg://learnpath:learnpath@localhost:5432/learnpath
+            -e JWT_SECRET=$JWT_SECRET -e AI_PROVIDER=mock
+            -e CORS_ORIGINS=https://example.com"
+          $RUN learnpath-backend:ci alembic upgrade head
+          $RUN -d --name api learnpath-backend:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && exit 0
+            sleep 2
+          done
+          docker logs api
+          exit 1
+
+      - name: Runs as a non-root user and contains no secrets or tests
+        run: |
+          test "$(docker run --rm learnpath-backend:ci id -u)" != "0"
+          docker run --rm learnpath-backend:ci sh -c \
+            'test ! -e /app/.env && test ! -e /app/tests && ! ls /app/*.db 2>/dev/null'

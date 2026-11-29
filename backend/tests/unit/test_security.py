@@ -102,3 +102,40 @@ def test_redaction_filter_applies_to_formatted_log_args():
 
 def test_cors_origins_accept_a_list():
     assert Settings(cors_origins=["http://a.test"]).cors_origins == ["http://a.test"]
+
+
+def test_the_env_example_placeholder_secret_is_refused():
+    from app.core.config import PLACEHOLDER_JWT_SECRET
+
+    with pytest.raises(ValidationError, match="placeholder"):
+        Settings(jwt_secret=PLACEHOLDER_JWT_SECRET)
+
+
+@pytest.mark.parametrize("overrides, problem", [
+    ({"database_url": "sqlite+aiosqlite:///./prod.db"}, "PostgreSQL"),
+    ({"cors_origins": ["*"]}, "can't be \\*"),
+    ({"cors_origins": ["http://myapp.example.com"]}, "https"),
+])
+def test_unsafe_production_settings_are_refused(overrides, problem):
+    base = {"jwt_secret": "p" * 48, "environment": "production",
+            "database_url": "postgresql+asyncpg://u:p@db:5432/learnpath",
+            "cors_origins": ["https://himanshu2649.github.io"]}
+    with pytest.raises(ValidationError, match=problem):
+        Settings(**{**base, **overrides})
+
+
+def test_safe_production_settings_are_accepted():
+    settings = Settings(jwt_secret="p" * 48, environment="production",
+                        database_url="postgresql+asyncpg://u:p@db:5432/learnpath",
+                        cors_origins=["https://himanshu2649.github.io", "http://localhost:5173"])
+    assert settings.environment == "production"
+
+
+def test_env_example_documents_exactly_the_real_settings():
+    import re
+    from pathlib import Path
+
+    example = (Path(__file__).parents[2] / ".env.example").read_text()
+    documented = set(re.findall(r"^([A-Z_]+)=", example, re.MULTILINE))
+    assert documented == {name.upper() for name in Settings.model_fields}
+    assert re.search(r"^GROQ_API_KEY=$", example, re.MULTILINE)        # never a real key

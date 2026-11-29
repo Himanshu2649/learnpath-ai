@@ -1,5 +1,5 @@
-"""Create a demo learner with a generated JavaScript path and a 10-question quiz, for trying
-the API in Swagger before quiz generation exists (Phase 5).
+"""Create a demo learner with the sample JavaScript path and a 10-question quiz, for trying
+the API in Swagger. Works in Docker too: docker compose exec backend python -m scripts.seed_demo
 
     cd backend
     uv run alembic upgrade head
@@ -10,7 +10,6 @@ exactly as for a real client. Re-running it is safe: an existing demo account is
 """
 
 import asyncio
-import uuid
 
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
@@ -18,7 +17,6 @@ from sqlalchemy import select
 from app.db.session import SessionLocal
 from app.main import app
 from app.models import User
-from tests.fixtures.factories import create_quiz
 
 EMAIL, PASSWORD = "demo@example.com", "learnpath-demo"   # example.com is reserved for demos
 
@@ -46,14 +44,14 @@ async def main() -> None:
             "prerequisites": ["Basic HTML & CSS", "Comfort with a code editor"]}))
         # F1: the rule-based generator builds the 12-lesson JavaScript path (no AI).
         ok(await api.post(f"/api/courses/{course['id']}/generate-path", headers=headers,
-                          json={}))
+                          json={"use_ai": False}))   # the sample path: no AI credits used
+        # A 10-question practice quiz from the frontend's sample question bank.
+        quiz = ok(await api.post(f"/api/courses/{course['id']}/adaptive-quiz", headers=headers,
+                                 json={"count": 10}))
 
-    async with SessionLocal() as session:
-        quiz = await create_quiz(session, uuid.UUID(course["id"]), uuid.UUID(auth["user"]["id"]),
-                                 [f"js{i}" for i in range(1, 11)])
     print(f"Log in with {EMAIL} / {PASSWORD}")
     print(f"course_id = {course['id']}")
-    print(f"quiz_id   = {quiz.id}")
+    print(f"quiz_id   = {quiz['id']}")
 
 
 if __name__ == "__main__":

@@ -7,8 +7,10 @@ Secrets such as JWT_SECRET and OPENAI_API_KEY live only in the environment, neve
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+PLACEHOLDER_JWT_SECRET = "change-me-to-a-long-random-string-of-at-least-32-chars"  # .env.example
 
 
 class Settings(BaseSettings):
@@ -55,6 +57,26 @@ class Settings(BaseSettings):
     @classmethod
     def blank_key_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def _refuse_unsafe_settings(self):
+        """Fail at startup, with a clear message, instead of running insecurely."""
+        if self.jwt_secret == PLACEHOLDER_JWT_SECRET:
+            raise ValueError("JWT_SECRET is still the placeholder from .env.example. Generate "
+                             "one: python -c \"import secrets; print(secrets.token_urlsafe(48))\"")
+        if self.environment == "production":
+            problems = []
+            if self.database_url.startswith("sqlite"):
+                problems.append("DATABASE_URL must be PostgreSQL in production")
+            if "*" in self.cors_origins:
+                problems.append("CORS_ORIGINS can't be * in production; list your frontend")
+            insecure = [o for o in self.cors_origins if o.startswith("http://")
+                        and not o.startswith(("http://localhost", "http://127.0.0.1"))]
+            if insecure:
+                problems.append(f"CORS_ORIGINS must use https in production: {insecure}")
+            if problems:
+                raise ValueError("Unsafe production settings: " + "; ".join(problems))
+        return self
 
     @property
     def active_ai_provider(self) -> Literal["groq", "mock"]:

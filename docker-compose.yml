@@ -1,0 +1,95 @@
+# LearnPath AI: local stack with Docker Compose (PRD §16: postgres, backend, frontend; Redis is
+# an optional stretch goal and isn't needed).
+#
+#   cp backend/.env.example backend/.env    # then set JWT_SECRET (and GROQ_API_KEY if you have one)
+#   docker compose up --build               # db → migrate → backend; API on http://localhost:8000
+#   docker compose --profile frontend up    # also the Vite frontend on http://localhost:5173
+#   docker compose down                     # stop (data stays in the pgdata volume)
+#   docker compose down -v                  # stop AND delete the database volume
+#
+# Inside Compose every service is reachable by its service name on a private network, so the
+# backend connects to PostgreSQL at host "db", not "localhost".
+
+name: learnpath
+
+x-backend: &backend
+  build: ./backend
+  image: learnpath-backend:local
+  env_file:
+    - path: ./backend/.env          # JWT_SECRET, GROQ_API_KEY, CORS_ORIGINS, ...
+      required: false
+  environment:
+    # Always use the Compose database, whatever backend/.env says for local development.
+    DATABASE_URL: postgresql+asyncpg://learnpath:${POSTGRES_PASSWORD:-learnpath}@db:5432/learnpath
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: learnpath
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-learnpath}
+      POSTGRES_DB: learnpath
+    volumes:
+      - pgdata:/var/lib/postgresql/data      # survives restarts and `docker compose down`
+    ports:
+      - "127.0.0.1:5432:5432"                # only from this machine (for psql, DB tools)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnpath -d learnpath"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Applies Alembic migrations once, then exits. The backend waits for it to succeed.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Optional: the existing Vite frontend, unchanged (GitHub deployment is unaffected).
+  frontend:
+    profiles: ["frontend"]
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"]
+    volumes:
+      - ./:/app
+      - frontend_node_modules:/app/node_modules   # Linux packages, separate from your Mac's
+    ports:
+      - "5173:5173"
+
+  # Optional: a throwaway PostgreSQL for the test suite (data lives in memory, never touches
+  # the development database). See README "Testing on PostgreSQL".
+  db-test:
+    profiles: ["test"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: learnpath
+      POSTGRES_PASSWORD: learnpath
+      POSTGRES_DB: learnpath_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnpath -d learnpath_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
+  frontend_node_modules:

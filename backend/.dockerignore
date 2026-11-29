@@ -1,0 +1,25 @@
+# Everything Docker must NOT copy into the image build context.
+# Secrets and local configuration (your Groq key lives in .env)
+.env
+.env.*
+!.env.example
+
+# Local databases and coverage output
+*.db
+*.sqlite3
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environments and caches (the image builds its own .venv)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Not needed to run the API
+tests/
+Dockerfile
+.dockerignore
+*.md

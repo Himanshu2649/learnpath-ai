@@ -1,6 +1,6 @@
 # LearnPath AI · Learning Atlas
 
-A complete frontend demonstration of LearnPath AI (PST_PD_168), following the four-week core scope of PRD v0.3. Built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. No backend is required.
+A complete frontend demonstration of LearnPath AI (PST_PD_168), following the four-week core scope of PRD v0.3. Built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. The frontend runs on its own, with no backend required. The extended-track **FastAPI + PostgreSQL backend** lives in [`backend/`](backend/); see [Backend (extended track)](#backend-extended-track) below.
 
 ## Run locally
 
@@ -75,3 +75,276 @@ No real playlist ingestion, transcript extraction, AI API, authentication, backe
 
 - Himanshu Rai ([@Himanshu2649](https://github.com/Himanshu2649))
 - Muskan Yadav ([@muskan28-afk](https://github.com/muskan28-afk))
+
+---
+
+## Backend (extended track)
+
+A FastAPI + PostgreSQL REST API for features F1–F5 of PRD v0.3, with JWT login and learner/tutor roles. It can generate learning paths, notes and quizzes with Groq (an OpenAI-compatible AI service). Every generation is checked against a schema, and when AI isn't available or fails, the backend falls back to the same rules and sample content as the frontend. The frontend above still runs without it. Connecting the two is planned in [docs/frontend-integration-plan.md](docs/frontend-integration-plan.md).
+
+| | |
+|---|---|
+| Language / framework | Python 3.12, FastAPI, Pydantic v2, async SQLAlchemy 2, Alembic |
+| Database | PostgreSQL 16 (SQLite works for quick local runs and tests) |
+| Auth | JWT bearer tokens (PyJWT), Argon2id password hashing, learner/tutor roles |
+| AI | Groq via the `openai` SDK, plus our own JSON-schema and rule validation. Mock mode needs no key |
+| External data | `youtube-transcript-api` (transcripts) and `yt-dlp` (playlist video lists) |
+| Tooling | uv (dependencies and lockfile), pytest, ruff, Docker, Docker Compose, GitHub Actions |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    FE["Frontend<br/>(Vite app or Swagger UI)"] -- "HTTPS + Bearer JWT" --> API
+
+    subgraph Backend ["FastAPI backend (backend/app)"]
+        API["api/routes<br/>auth · courses · lessons · paths · notes<br/>progress · quizzes · planner · playlists · tasks"]
+        DEPS["core<br/>JWT auth · roles · ownership (api/access.py)<br/>rate limit · errors · log redaction"]
+        SVC["services (pure rules)<br/>durations · prerequisites · path generator<br/>progress · streaks · scoring · topics · planner"]
+        AI["ai<br/>Groq client · prompts · JSON schemas<br/>validate → else fallback"]
+        WORK["workers<br/>playlist import (background task)"]
+        API --> DEPS
+        API --> SVC
+        API --> AI
+        API -- "202 + task id" --> WORK
+        WORK --> SVC
+        WORK --> AI
+    end
+
+    API <--> DB[("PostgreSQL<br/>21 tables, Alembic migrations")]
+    WORK <--> DB
+    AI -- "chat/completions (JSON mode)" --> GROQ["Groq API"]
+    API -- "transcripts" --> YT["YouTube<br/>(transcripts · playlists)"]
+    WORK -- "playlist video list (yt-dlp)" --> YT
+```
+
+What each layer does, and why they're separate:
+- **Routes** load and save data, check access and translate HTTP. They contain no business rules.
+- **Services** are pure functions, with no database, network or clock: for example `estimate_duration`, `streaks`, `score_quiz`, `topic_performance`, `schedule` and `generate_path`. That makes them easy to unit-test and to compare one-to-one with `src/domain.js`. The parity fixtures do exactly that, by running the real frontend functions in Node.
+- **AI** is never trusted on its own:
+  1. Groq is asked for JSON.
+  2. The answer is checked against `app/ai/output_schemas/*.json` and then against the PRD rules (e.g. "summary is 80–150 words").
+  3. If any check fails, the rule-based or sample result is used, with a `fallback_reason`.
+- **Background tasks** (playlist import) return `202 Accepted` with a task ID straight away; you poll `GET /api/tasks/{id}` for the result.
+
+### Folder structure
+
+```
+backend/
+├── app/
+│   ├── main.py              # FastAPI app, CORS, error handlers, router registration
+│   ├── core/                # config (pydantic-settings), security (JWT), deps, errors,
+│   │                        #   logging + redaction, rate limit, local-date helpers
+│   ├── db/                  # async engine/session, Base + shared column types
+│   ├── models/              # 21 SQLAlchemy models (one file each) + enums
+│   ├── schemas/             # Pydantic request/response models
+│   ├── api/
+│   │   ├── routes/          # auth, profile, courses, lessons, paths, playlists, tasks,
+│   │   │                    #   notes, progress, quizzes, planner
+│   │   ├── access.py        # ownership + sharing rules for every course/module/lesson
+│   │   ├── openapi_meta.py  # Swagger tag/summary/description/errors for every endpoint
+│   │   └── …                # presenters, path structure, planning glue, lesson status
+│   ├── services/            # pure business rules (100 % test coverage)
+│   ├── ai/                  # Groq client, generation flow, prompts/, output_schemas/
+│   ├── workers/             # playlist import background job
+│   └── data/                # sample paths, notes and question banks (exported from src/)
+├── alembic/versions/        # 0001 initial … 0005 playlist import
+├── scripts/                 # seed_demo, ai_check, benchmark, generate_parity_fixtures.mjs
+├── tests/                   # unit/, integration/, fixtures/ (parity.json), conftest.py
+├── Dockerfile · .dockerignore · pyproject.toml · uv.lock · alembic.ini · .env.example
+docker-compose.yml           # (repo root) db · migrate · backend · optional frontend, db-test
+.github/workflows/backend-ci.yml
+```
+
+### Database
+
+Every primary key is a UUID. The main relationships:
+- **Accounts:** `users` 1─1 `learner_profiles`, and `users` 1─* `courses`.
+- **Course content:** `courses` 1─* `modules` 1─* `lessons`.
+  - `learning_path_nodes`: each lesson's position in the path and its prerequisites.
+  - `topics` *─* `lessons` (through `lesson_topics`).
+- **Per learner:** `lesson_progress` (status per user and lesson), `lesson_notes` (one per user per lesson, with one undo), `study_sessions` and `activity_events`.
+- **Quizzes:** `quizzes` 1─* `quiz_questions`, each tagged with a topic. `quiz_attempts` 1─* `quiz_attempt_answers`.
+- **Planner:** `study_plans` (one per user per course) 1─* `plan_tasks`.
+- **Imports:** `playlists`, `transcripts` (cached per video) and `background_tasks`.
+
+The database itself enforces the PRD rules too, through CHECK, UNIQUE and foreign-key constraints:
+- **Ranges:** daily goal 10–240, sessions 1–1440 minutes, plan deadline on or after its start.
+- **No duplicates:** one attempt per `submission_key`, and one running import per course.
+- **Deletes:** deleting a course cascades to everything inside it but keeps study history.
+
+### Run locally with uv (no Docker)
+
+You need Python 3.12 (uv installs it if missing) and [uv](https://docs.astral.sh/uv/).
+
+```bash
+cd backend
+uv sync                                   # install from uv.lock (+ dev tools)
+cp .env.example .env                      # then edit: set JWT_SECRET, optionally GROQ_API_KEY
+#   for a database-free start use DATABASE_URL=sqlite+aiosqlite:///./dev.db
+uv run alembic upgrade head               # create / update the tables
+uv run python -m scripts.seed_demo        # optional demo: demo@example.com / learnpath-demo
+uv run uvicorn app.main:app --reload      # http://localhost:8000/docs
+```
+
+### Run with Docker Compose
+
+You need Docker Desktop, or Docker Engine with Compose v2.24 or newer.
+
+```bash
+cp backend/.env.example backend/.env      # set JWT_SECRET (and GROQ_API_KEY if you have one)
+docker compose up --build                 # PostgreSQL → migrations → API on :8000
+docker compose exec backend python -m scripts.seed_demo   # optional demo data
+docker compose --profile frontend up      # also the Vite frontend on :5173
+docker compose logs -f backend            # follow the API logs
+docker compose down                       # stop (the database volume is kept)
+docker compose down -v                    # stop and DELETE the database volume
+```
+
+What Compose starts:
+1. **`db`** (PostgreSQL 16) stores its files in the named volume `pgdata`, so they survive restarts.
+2. **`migrate`** runs `alembic upgrade head` once, after `db` is healthy, then exits.
+3. **`backend`** starts only after the migrations succeed.
+
+Inside Compose, the backend reaches the database at host **`db`**: each service is reachable by its name on a private Docker network. Compose sets `DATABASE_URL` for you; the rest of the settings come from `backend/.env`.
+
+**The image itself** (`backend/Dockerfile`):
+- A two-stage build on `python:3.12-slim`; dependencies come from `uv.lock` with `--frozen --no-dev`.
+- It runs as a non-root user and defaults to `ENVIRONMENT=production`.
+- It has a built-in health check on `/api/health`.
+- It never contains `.env`, tests, local databases or caches; `.dockerignore` keeps them out.
+
+### Database migrations (Alembic)
+
+```bash
+uv run alembic upgrade head                          # apply all migrations
+uv run alembic current                               # which revision the database is at
+uv run alembic revision --autogenerate -m "message"  # after changing a model, then review the file
+uv run alembic check                                 # models and migrations agree (CI runs this)
+uv run alembic downgrade -1                          # undo the last migration
+```
+
+### Environment variables
+
+All of these are read by `app/core/config.py` and listed in `backend/.env.example`. A test keeps the two in sync.
+
+| Variable | Default | Required | Notes |
+|---|---|---|---|
+| `ENVIRONMENT` | `development` | | `production` refuses SQLite, `CORS_ORIGINS=*`, and plain-http origins other than localhost |
+| `LOG_LEVEL` | `INFO` | | SQL statements and parameters are never logged, even at `DEBUG` |
+| `DATABASE_URL` | local PostgreSQL | ✓ (prod) | Must use an async driver: `postgresql+asyncpg://…` or `sqlite+aiosqlite:///…` |
+| `JWT_SECRET` | — | **✓** | At least 32 characters; the `.env.example` placeholder is refused |
+| `JWT_ALGORITHM` | `HS256` | | |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | | 5–1440 |
+| `CORS_ORIGINS` | `http://localhost:5173` | | Comma-separated frontend origins |
+| `AI_PROVIDER` | `groq` | | `groq` (used only when a key is set) or `mock` |
+| `GROQ_API_KEY` | empty | | Empty means mock mode. Keep it only in `backend/.env` |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | | Any chat model your Groq key can use |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | | |
+| `AI_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` / `AI_MAX_OUTPUT_TOKENS` | `30` / `2` / `2048` | | Retries cover timeouts, 429 and 5xx |
+| `AI_RATE_LIMIT_PER_MINUTE` | `10` | | Per user, for generation and import endpoints |
+| `TRANSCRIPT_TIMEOUT_SECONDS` / `TRANSCRIPT_MAX_CHARS` | `15` / `12000` | | |
+| `PLAYLIST_MAX_VIDEOS` / `PLAYLIST_TIMEOUT_SECONDS` | `100` / `30` | | |
+| `TASK_STALE_MINUTES` | `30` | | An unfinished background task is reported as interrupted after this |
+| `TEST_DATABASE_URL` | SQLite temp file | | Tests only. Point it at an **empty** PostgreSQL test database, because tests drop and recreate tables there |
+| `POSTGRES_PASSWORD` | `learnpath` | | Docker Compose only |
+
+**CORS and your deployed frontend.** Browsers only let a page call an API on another origin if that API allows the page's origin. When the frontend is connected, add its exact deployed origin (for example `https://<user>.github.io`) to `CORS_ORIGINS` and restart the backend. Tokens travel in the `Authorization` header, not in cookies, so credentials mode stays off.
+
+### Groq AI and mock mode
+
+| `backend/.env` | What runs |
+|---|---|
+| `AI_PROVIDER=groq` + `GROQ_API_KEY=gsk_…` | Groq generation (paths, notes, quizzes, playlist grouping) |
+| `AI_PROVIDER=groq`, no key, or `AI_PROVIDER=mock` | **Mock mode**: no network calls; the rule-based generator and the frontend's sample notes and question banks |
+
+Check your setup without ever printing the key: `uv run python -m scripts.ai_check --ping`.
+
+Responses say where content came from: `source` (`ai`, `sample` or `rule`) and `fallback_reason` (`timeout`, `schema_mismatch`, `rule_violation`, …). Transcripts and titles are sent to the model as JSON *data*, never as instructions. The logs record only the task, model, latency, tokens and outcome.
+
+### API, Swagger and authentication
+
+- **Swagger UI:** http://localhost:8000/docs. **ReDoc:** http://localhost:8000/redoc. **OpenAPI JSON:** `/openapi.json`.
+- Endpoints are grouped by feature: Auth, Courses, F1-Paths, F2-Notes, F3-Progress, F4-Quizzes, F5-Planner and Meta.
+- The full request and response contracts are in [docs/api-contracts.md](docs/api-contracts.md); a test checks that every documented endpoint exists and every endpoint is documented.
+
+**Logging in:**
+1. Call `POST /api/auth/register` or `POST /api/auth/login`; the response contains an `access_token`.
+2. Send it as `Authorization: Bearer <token>`. In Swagger, click **Authorize** and paste it.
+3. Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES`; log in again after that.
+
+**Who can do what:**
+- You can always read and change your own courses.
+- A tutor's shared course is read-only for learners, who track only their own progress in it.
+- Anything else answers `404`, so the API never confirms that an item exists.
+
+Every error has the same shape: `{"error": {"code", "message", "details"}}`.
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET`/`PUT /api/me/profile` |
+| Courses | `GET`/`POST /api/courses`, `GET`/`PATCH`/`DELETE /api/courses/{id}`, `POST /api/courses/{id}/modules`, `PATCH`/`DELETE /api/modules/{id}`, `POST /api/courses/{id}/lessons`, `PATCH`/`DELETE /api/lessons/{id}` |
+| F1 Paths | `POST /api/courses/{id}/generate-path`, `POST /api/modules/{id}/regenerate`, `POST /api/lessons/{id}/regenerate`, `POST /api/courses/{id}/import-playlist`, `GET /api/tasks/{id}` |
+| F2 Notes | `GET`/`PATCH /api/lessons/{id}/notes`, `POST /api/lessons/{id}/generate-notes` |
+| F3 Progress | `POST`/`GET /api/study-sessions`, `DELETE /api/study-sessions/{id}`, `GET /api/progress/summary`, `GET /api/progress/activity` |
+| F4 Quizzes | `GET /api/quizzes/{id}`, `POST`/`GET /api/quizzes/{id}/attempts`, `GET /api/courses/{id}/topic-performance`, `POST /api/lessons/{id}/generate-quiz`, `POST /api/courses/{id}/adaptive-quiz`, `GET /api/courses/{id}/recommendations` |
+| F5 Planner | `POST /api/courses/{id}/study-plan`, `GET /api/study-plans/{id}`, `PATCH /api/plan-tasks/{id}`, `POST /api/study-plans/{id}/reschedule-missed`, `POST /api/study-plans/{id}/revision-tasks` |
+
+### Testing
+
+```bash
+cd backend
+uv run ruff check .                                   # lint
+uv run pytest                                         # whole suite (SQLite, no network)
+uv run pytest --cov=app --cov-report=term-missing     # with coverage (PRD target ≥ 85 %)
+uv run coverage report --include="app/services/*"     # business-rule coverage
+uv run pytest tests/unit                              # fast rule tests only
+node scripts/generate_parity_fixtures.mjs             # after changing src/domain.js
+```
+
+**Testing on PostgreSQL.** Use an empty test database, never your development database, because the tests drop and recreate every table:
+
+```bash
+docker compose --profile test up -d db-test           # throwaway PostgreSQL on 127.0.0.1:5433
+TEST_DATABASE_URL="postgresql+asyncpg://learnpath:learnpath@localhost:5433/learnpath_test" uv run pytest
+docker compose --profile test down
+```
+
+Some things the test suite guarantees:
+- **No real network:** a guard blocks internet access, so tests never call Groq or YouTube and cost nothing.
+- **Security:** every endpoint is checked for missing tokens (401) and for other users' data (404).
+- **Frontend parity:** shared fixtures compare the Python rules with the frontend's own functions.
+- **Speed:** the PRD's 50-lesson responsiveness target is checked. `scripts/benchmark.py` measures endpoint latency against a running server (PRD target: under 150 ms).
+
+**CI** (`.github/workflows/backend-ci.yml`) runs on pushes and pull requests that touch the backend:
+1. Ruff.
+2. Alembic upgrade, check, downgrade and upgrade on a fresh PostgreSQL 16.
+3. The full suite on PostgreSQL, failing below 85 % total or 85 % service coverage.
+4. The suite on SQLite.
+5. A Docker build that migrates and starts the image in production mode, and checks it runs as non-root without secrets.
+
+CI always runs in mock AI mode, so it never needs or uses a Groq key.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `JWT_SECRET … Field required` or `still the placeholder` | Set a real `JWT_SECRET` in `backend/.env` |
+| `Unsafe production settings: …` | `ENVIRONMENT=production` needs PostgreSQL, explicit https CORS origins (localhost allowed) |
+| `ping failed: upstream_404` from `ai_check` | Your key can't use that model. Run `ai_check`, then set `GROQ_MODEL` to a model listed in your Groq console |
+| `ping failed: auth_failed` | Wrong or revoked `GROQ_API_KEY` |
+| Generation returns `source: "sample"` | Read `fallback_reason`. `null` means mock mode (no key); anything else is the reason the AI result wasn't used |
+| `409 no_transcript` | The video has no captions. Write notes manually, or resend with `from_title_and_description: true` |
+| Playlist import task `failed` | Read `result.error_code`: `playlist_unavailable` (private or missing), `timeout`, `fetch_failed` (YouTube blocked or changed; update yt-dlp) |
+| Browser shows a CORS error | Add the page's exact origin to `CORS_ORIGINS` and restart |
+| `connection refused` to PostgreSQL | Start it (`docker compose up -d db`) and check `DATABASE_URL`: host `db` inside Compose, `localhost` from your Mac |
+| `alembic check` reports differences | A model changed without a migration: `alembic revision --autogenerate -m "…"` |
+
+### Known limitations
+
+- **One server process.** The rate limiter and background imports live in memory in that process. Running several workers needs a shared store such as Redis (a PRD stretch goal), so the image runs one worker. If the server restarts mid-import, that import is reported as `failed` with `"Interrupted"` and can simply be started again.
+- **Playlist import scrapes YouTube** with yt-dlp, with no official API key. A YouTube change can break it until yt-dlp is updated, and private playlists aren't supported.
+- **Transcripts** exist only for YouTube videos that have captions. Other lessons use the no-transcript fallbacks.
+- **AI quizzes:** lesson quizzes are AI-written. Module and topic quizzes are selected from the sample bank plus questions already generated for the course.
+- **Plan recalculation:** changing a course's level re-estimates its lessons but doesn't flag the study plan (`generate-path` does, via `plan_needs_recalculation`).
+- **Not connected yet:** the frontend still uses localStorage; see the integration plan.
