@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     ai_max_retries: int = Field(default=2, ge=0, le=5)   # retries on timeouts, 429 and 5xx
     ai_max_output_tokens: int = Field(default=2048, ge=256, le=8192)
     ai_rate_limit_per_minute: int = Field(default=10, ge=1)   # per user, costly operations
+    # Failed logins per window (Phase 10B): per client IP + account, and per client IP.
+    login_max_failures_per_account_ip: int = Field(default=5, ge=1, le=100)
+    login_max_failures_per_ip: int = Field(default=20, ge=1, le=1000)
+    login_window_seconds: int = Field(default=900, ge=60, le=86_400)
 
     # ---- Playlist import (yt-dlp) and background tasks ----
     playlist_max_videos: int = Field(default=100, ge=1, le=500)

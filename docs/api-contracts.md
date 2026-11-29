@@ -141,6 +141,22 @@ Public.
 timing are the same whether the email is unknown or the password is wrong, so the endpoint
 can't be used to find out which emails have accounts.
 
+**Failed-login limits (Phase 10B).** Only failed attempts count, in a sliding window of
+`LOGIN_WINDOW_SECONDS` (900):
+
+| Key | Default limit | Stops |
+|---|---|---|
+| client IP + lower-cased email | `LOGIN_MAX_FAILURES_PER_ACCOUNT_IP` = 5 | guessing one account's password |
+| client IP | `LOGIN_MAX_FAILURES_PER_IP` = 20 | one machine trying many accounts |
+
+Over a limit → **`429 rate_limited`** "Too many login attempts. Please wait and try again.",
+`details.retry_after_seconds` and a `Retry-After` header; no password check is done. A success
+clears that IP + email counter. There's deliberately **no account-wide limit** (it would let
+anyone lock any user out), and unknown emails count exactly like wrong passwords, so a 429
+reveals nothing about which accounts exist. The client IP is the connection's address;
+`X-Forwarded-For` is honoured only from proxies in `FORWARDED_ALLOW_IPS` (the image trusts only
+127.0.0.1). Counters are in memory: one worker, reset on restart (see README).
+
 ---
 
 ## Access rules for courses, modules and lessons

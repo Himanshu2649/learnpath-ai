@@ -66,7 +66,11 @@ app.add_middleware(
 
 @app.exception_handler(ApiError)
 async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
-    return JSONResponse(status_code=exc.status_code,
+    headers = None
+    if exc.status_code == 429 and isinstance(exc.details, dict) \
+            and "retry_after_seconds" in exc.details:
+        headers = {"Retry-After": str(exc.details["retry_after_seconds"])}   # standard header
+    return JSONResponse(status_code=exc.status_code, headers=headers,
                         content=error_body(exc.code, exc.message, exc.details))
 
 

@@ -57,5 +57,8 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # One worker on purpose: the rate limiter and background imports live in this process (see
 # README "Known limitations"). Scale with more containers only after moving those to Redis.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
-     "--proxy-headers", "--forwarded-allow-ips", "*"]
+# X-Forwarded-For is believed only from FORWARDED_ALLOW_IPS (uvicorn reads this variable). The
+# default trusts nobody but this container, so a caller can't fake its IP to dodge the login
+# limits. Behind a reverse proxy, set FORWARDED_ALLOW_IPS to that proxy's address.
+ENV FORWARDED_ALLOW_IPS=127.0.0.1
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

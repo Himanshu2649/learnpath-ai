@@ -1,17 +1,22 @@
-"""Per-user limit on costly operations (AI generation, transcript fetching). PRD §15: "Apply
-sensible request limits to costly transcript and AI-generation operations."
+"""In-memory sliding-window limits.
 
-A sliding window kept in memory: each user may make `AI_RATE_LIMIT_PER_MINUTE` calls in any
-60-second window. Limits are per server process; Phase 8's optional Redis can share them
-between processes.
+1. Costly operations (AI generation, transcript fetching), per user. PRD §15: "Apply sensible
+   request limits to costly transcript and AI-generation operations." Each user may make
+   `AI_RATE_LIMIT_PER_MINUTE` calls in any 60-second window.
+2. Failed logins (Phase 10B), per client IP + account and per client IP: see `LoginGuard`.
+
+Single-worker limitation: the counters live in this process's memory. With several uvicorn
+workers or containers each would count separately (an attacker gets N times the attempts), and
+a restart forgets them. The image runs ONE worker on purpose; share the counters (e.g. Redis)
+before scaling out.
 """
 
 import math
 import time
-from collections import defaultdict, deque
+from collections import deque
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 
 from app.core.config import get_settings
 from app.core.deps import CurrentUser
@@ -22,19 +27,60 @@ WINDOW_SECONDS = 60.0
 
 
 class SlidingWindowLimiter:
-    def __init__(self) -> None:
-        self._calls: dict[str, deque[float]] = defaultdict(deque)
+    """`limit` events per `window` seconds per key. Keys with no recent events are dropped, so
+    keys chosen by outsiders (IP addresses, typed emails) can't grow memory without bound."""
 
-    def hit(self, key: str, limit: int, now: float | None = None) -> float:
-        """Record a call. Returns 0 if allowed, else seconds until the next one is allowed."""
-        now = time.monotonic() if now is None else now
-        calls = self._calls[key]
-        while calls and calls[0] <= now - WINDOW_SECONDS:
+    MAX_KEYS = 100_000
+
+    def __init__(self) -> None:
+        self._calls: dict[str, deque[float]] = {}
+
+    def _recent(self, key: str, window: float, now: float) -> deque[float] | None:
+        calls = self._calls.get(key)
+        if calls is None:
+            return None
+        while calls and calls[0] <= now - window:
             calls.popleft()
-        if len(calls) >= limit:
-            return calls[0] + WINDOW_SECONDS - now
+        if not calls:
+            del self._calls[key]
+            return None
+        return calls
+
+    def wait(self, key: str, limit: int, window: float = WINDOW_SECONDS,
+             now: float | None = None) -> float:
+        """Seconds until one more event is allowed (0 = allowed now). Records nothing."""
+        now = time.monotonic() if now is None else now
+        calls = self._recent(key, window, now)
+        if calls is None or len(calls) < limit:
+            return 0.0
+        return calls[-limit] + window - now
+
+    def record(self, key: str, window: float = WINDOW_SECONDS, now: float | None = None) -> None:
+        now = time.monotonic() if now is None else now
+        calls = self._recent(key, window, now)
+        if calls is None:
+            if len(self._calls) >= self.MAX_KEYS:
+                self._evict_oldest()
+            calls = self._calls[key] = deque()
         calls.append(now)
-        return 0.0
+
+    def hit(self, key: str, limit: int, now: float | None = None,
+            window: float = WINDOW_SECONDS) -> float:
+        """Record a call if allowed. Returns 0 if allowed, else seconds until the next one."""
+        now = time.monotonic() if now is None else now
+        wait = self.wait(key, limit, window, now)
+        if not wait:
+            self.record(key, window, now)
+        return wait
+
+    def clear(self, key: str) -> None:
+        self._calls.pop(key, None)
+
+    def _evict_oldest(self) -> None:
+        # Under a flood of distinct keys, forget the tenth whose last event is oldest.
+        stale = sorted(self._calls, key=lambda k: self._calls[k][-1])[: self.MAX_KEYS // 10]
+        for key in stale:
+            del self._calls[key]
 
     def reset(self) -> None:
         self._calls.clear()
@@ -53,3 +99,43 @@ async def generation_limit(user: CurrentUser) -> User:
 
 
 GenerationUser = Annotated[User, Depends(generation_limit)]
+
+
+def client_ip(request: Request) -> str:
+    """The caller's address as uvicorn reports it. X-Forwarded-For is only honoured from
+    proxies listed in FORWARDED_ALLOW_IPS (uvicorn's setting), so callers can't pick an IP."""
+    return request.client.host if request.client else "unknown"
+
+
+class LoginGuard:
+    """Failed-login limits (brute force) that don't hand attackers an account lockout.
+
+    - per client IP + account (lower-cased email): stops guessing one account's password;
+    - per client IP: stops one machine trying many accounts ("password spraying").
+    There is deliberately NO per-account limit across all IPs: anyone could then lock any
+    user out by failing on purpose. Only failures count; a success clears that IP+account
+    counter. Unknown emails count exactly like wrong passwords, so the 429 reveals nothing
+    about which accounts exist.
+    """
+
+    def __init__(self, request: Request, email: str) -> None:
+        settings = get_settings()
+        ip = client_ip(request)
+        self.window = float(settings.login_window_seconds)
+        self.pair = f"login:{ip}:{email.strip().lower()}"
+        self.ip = f"login-ip:{ip}"
+        self.limits = ((self.pair, settings.login_max_failures_per_account_ip),
+                       (self.ip, settings.login_max_failures_per_ip))
+
+    def check(self) -> None:
+        wait = max(limiter.wait(key, limit, self.window) for key, limit in self.limits)
+        if wait:
+            raise TooManyRequests("Too many login attempts. Please wait and try again.",
+                                  details={"retry_after_seconds": math.ceil(wait)})
+
+    def failed(self) -> None:
+        for key, _ in self.limits:
+            limiter.record(key, self.window)
+
+    def succeeded(self) -> None:
+        limiter.clear(self.pair)

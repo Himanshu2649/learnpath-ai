@@ -342,9 +342,8 @@ CI always runs in mock AI mode, so it never needs or uses a Groq key.
 
 ### Known limitations
 
-- **One server process.** The rate limiter and background imports live in memory in that process. Running several workers needs a shared store such as Redis (a PRD stretch goal), so the image runs one worker. If the server restarts mid-import, that import is reported as `failed` with `"Interrupted"` and can simply be started again.
+- **One server process.** The rate limiters (AI generation and failed logins) and background imports live in memory in that process; with several workers each would count separately, and a restart forgets the counters. Running several workers needs a shared store such as Redis (a PRD stretch goal), so the image runs one worker. If the server restarts mid-import, that import is reported as `failed` with `"Interrupted"` and can simply be started again.
 - **Playlist import scrapes YouTube** with yt-dlp, with no official API key. A YouTube change can break it until yt-dlp is updated, and private playlists aren't supported.
 - **Transcripts** exist only for YouTube videos that have captions. Other lessons use the no-transcript fallbacks.
-- **AI quizzes:** lesson quizzes are AI-written. Module and topic quizzes are selected from the sample bank plus questions already generated for the course.
-- **Plan recalculation:** changing a course's level re-estimates its lessons but doesn't flag the study plan (`generate-path` does, via `plan_needs_recalculation`).
-- **Not connected yet:** the frontend still uses localStorage; see the integration plan.
+- **Reverse proxies:** set `FORWARDED_ALLOW_IPS` to the proxy's address, otherwise every request appears to come from the proxy and shares one login limit.
+- **Frontend integration** is in progress (Phase 10): with `VITE_API_URL` set the frontend uses accounts and the profile; other screens are connected step by step (docs/phase-10-progress.md).

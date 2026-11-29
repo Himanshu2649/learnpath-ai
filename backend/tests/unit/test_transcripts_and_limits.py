@@ -172,3 +172,22 @@ async def test_whitespace_only_transcript_is_unavailable(session, transcripts):
     transcripts[VIDEO] = "   "
     result = await get_transcript(session, URL)
     assert (result.status, result.text) == ("unavailable", None)
+
+
+def test_sliding_window_wait_record_clear_and_memory_bound(monkeypatch):
+    limiter = SlidingWindowLimiter()
+    for t in (0, 10, 20):
+        limiter.record("k", window=100, now=t)
+    assert limiter.wait("k", 3, window=100, now=30) == pytest.approx(70)   # oldest at 0
+    assert limiter.wait("k", 2, window=100, now=30) == pytest.approx(80)   # 2nd newest at 10
+    assert limiter.wait("k", 4, window=100, now=30) == 0
+    assert limiter.wait("k", 1, window=100, now=200) == 0
+    assert "k" not in limiter._calls                       # expired keys are dropped
+    limiter.record("k", window=100, now=0)
+    limiter.clear("k")
+    assert limiter.wait("k", 1, window=100, now=1) == 0
+    monkeypatch.setattr(SlidingWindowLimiter, "MAX_KEYS", 10)
+    for i in range(25):
+        limiter.record(f"ip{i}", window=1000, now=i)
+    assert len(limiter._calls) <= 10                       # attacker-chosen keys stay bounded
+    assert "ip24" in limiter._calls and "ip0" not in limiter._calls
