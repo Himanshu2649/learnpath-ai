@@ -1,0 +1,1437 @@
+{
+  "generatedFrom": "src/domain.js",
+  "progressCases": [
+    {
+      "name": "empty course",
+      "lessons": [],
+      "progress": 0,
+      "courseStatus": "not-started",
+      "duration": 0,
+      "remaining": 0
+    },
+    {
+      "name": "nothing started",
+      "lessons": [
+        {
+          "status": "not-started",
+          "minutes": 17.5
+        },
+        {
+          "status": "not-started",
+          "minutes": 23
+        }
+      ],
+      "progress": 0,
+      "courseStatus": "not-started",
+      "duration": 40.5,
+      "remaining": 40.5
+    },
+    {
+      "name": "one of eight done (12.5% rounds half up)",
+      "lessons": [
+        {
+          "status": "completed",
+          "minutes": 23
+        },
+        {
+          "status": "not-started",
+          "minutes": 16.5
+        },
+        {
+          "status": "not-started",
+          "minutes": 20
+        },
+        {
+          "status": "not-started",
+          "minutes": 17.5
+        },
+        {
+          "status": "not-started",
+          "minutes": 23
+        },
+        {
+          "status": "not-started",
+          "minutes": 16.5
+        },
+        {
+          "status": "not-started",
+          "minutes": 20
+        },
+        {
+          "status": "not-started",
+          "minutes": 17.5
+        }
+      ],
+      "progress": 13,
+      "courseStatus": "in-progress",
+      "duration": 154,
+      "remaining": 131
+    },
+    {
+      "name": "skipped excluded",
+      "lessons": [
+        {
+          "status": "completed",
+          "minutes": 16.5
+        },
+        {
+          "status": "skipped",
+          "minutes": 20
+        },
+        {
+          "status": "not-started",
+          "minutes": 17.5
+        },
+        {
+          "status": "in-progress",
+          "minutes": 23
+        }
+      ],
+      "progress": 33,
+      "courseStatus": "in-progress",
+      "duration": 57,
+      "remaining": 40.5
+    },
+    {
+      "name": "all skipped",
+      "lessons": [
+        {
+          "status": "skipped",
+          "minutes": 20
+        },
+        {
+          "status": "skipped",
+          "minutes": 17.5
+        }
+      ],
+      "progress": 0,
+      "courseStatus": "not-started",
+      "duration": 0,
+      "remaining": 0
+    },
+    {
+      "name": "complete except skipped",
+      "lessons": [
+        {
+          "status": "completed",
+          "minutes": 17.5
+        },
+        {
+          "status": "completed",
+          "minutes": 23
+        },
+        {
+          "status": "skipped",
+          "minutes": 16.5
+        }
+      ],
+      "progress": 100,
+      "courseStatus": "completed",
+      "duration": 40.5,
+      "remaining": 0
+    },
+    {
+      "name": "two of three (66.67%)",
+      "lessons": [
+        {
+          "status": "completed",
+          "minutes": 23
+        },
+        {
+          "status": "completed",
+          "minutes": 16.5
+        },
+        {
+          "status": "in-progress",
+          "minutes": 20
+        }
+      ],
+      "progress": 67,
+      "courseStatus": "in-progress",
+      "duration": 59.5,
+      "remaining": 20
+    },
+    {
+      "name": "in progress only",
+      "lessons": [
+        {
+          "status": "in-progress",
+          "minutes": 16.5
+        },
+        {
+          "status": "not-started",
+          "minutes": 20
+        }
+      ],
+      "progress": 0,
+      "courseStatus": "in-progress",
+      "duration": 36.5,
+      "remaining": 36.5
+    }
+  ],
+  "minuteCases": [
+    {
+      "date": null,
+      "courseId": null,
+      "minutes": 120.5
+    },
+    {
+      "date": "2026-11-29",
+      "courseId": null,
+      "minutes": 50.5
+    },
+    {
+      "date": "2026-11-29",
+      "courseId": "c1",
+      "minutes": 12.5
+    },
+    {
+      "date": null,
+      "courseId": "c2",
+      "minutes": 35
+    },
+    {
+      "date": "2026-11-28",
+      "courseId": null,
+      "minutes": 0
+    }
+  ],
+  "weekCases": [
+    {
+      "courseId": null,
+      "today": "2026-11-29",
+      "minutes": 80.5
+    },
+    {
+      "courseId": "c1",
+      "today": "2026-11-29",
+      "minutes": 37.5
+    },
+    {
+      "courseId": "c2",
+      "today": "2026-11-29",
+      "minutes": 35
+    }
+  ],
+  "streakCases": [
+    {
+      "name": "no activity",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [],
+      "history": [],
+      "attempts": [],
+      "current": 0,
+      "longest": 0,
+      "dates": []
+    },
+    {
+      "name": "three days ending today",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-27",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 15,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 30,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 3,
+      "longest": 3,
+      "dates": [
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29"
+      ]
+    },
+    {
+      "name": "today not active yet: streak ends yesterday",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-27",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 15,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 2,
+      "longest": 2,
+      "dates": [
+        "2026-11-27",
+        "2026-11-28"
+      ]
+    },
+    {
+      "name": "gap resets current, keeps longest",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-20",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-21",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-22",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-23",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 10,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 10,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 2,
+      "longest": 4,
+      "dates": [
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-28",
+        "2026-11-29"
+      ]
+    },
+    {
+      "name": "under 10 minutes is not active, but sessions add up",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-29",
+          "minutes": 9.5,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 6,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-28",
+          "minutes": 4,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 1,
+      "longest": 1,
+      "dates": [
+        "2026-11-28"
+      ]
+    },
+    {
+      "name": "lesson completion or quiz alone makes a day active",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [],
+      "history": [
+        {
+          "type": "lesson",
+          "date": "2026-11-28",
+          "courseId": "c1"
+        }
+      ],
+      "attempts": [
+        {
+          "completedAt": "2026-11-29T12:00:00",
+          "courseId": "c1"
+        }
+      ],
+      "current": 2,
+      "longest": 2,
+      "dates": [
+        "2026-11-28",
+        "2026-11-29"
+      ]
+    },
+    {
+      "name": "two days ago only: current is 0",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-27",
+          "minutes": 60,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 0,
+      "longest": 1,
+      "dates": [
+        "2026-11-27"
+      ]
+    },
+    {
+      "name": "course filter",
+      "today": "2026-11-29",
+      "courseId": "c1",
+      "sessions": [
+        {
+          "date": "2026-11-28",
+          "minutes": 20,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-11-29",
+          "minutes": 20,
+          "courseId": "c2"
+        }
+      ],
+      "history": [
+        {
+          "type": "lesson",
+          "date": "2026-11-29",
+          "courseId": "c1"
+        }
+      ],
+      "attempts": [],
+      "current": 2,
+      "longest": 2,
+      "dates": [
+        "2026-11-28",
+        "2026-11-29"
+      ]
+    },
+    {
+      "name": "future dates ignored for longest",
+      "today": "2026-11-29",
+      "courseId": null,
+      "sessions": [
+        {
+          "date": "2026-11-29",
+          "minutes": 20,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-12-01",
+          "minutes": 20,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-12-02",
+          "minutes": 20,
+          "courseId": "c1"
+        },
+        {
+          "date": "2026-12-03",
+          "minutes": 20,
+          "courseId": "c1"
+        }
+      ],
+      "history": [],
+      "attempts": [],
+      "current": 1,
+      "longest": 1,
+      "dates": [
+        "2026-11-29",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03"
+      ]
+    }
+  ],
+  "scoreCases": [
+    {
+      "name": "10 questions, 6 correct = 60% (PRD acceptance)",
+      "questions": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False"
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js5",
+          "topic": "Arrays",
+          "prompt": "Which array method creates a new array by transforming every element?",
+          "options": [
+            "forEach()",
+            "push()",
+            "map()",
+            "find()"
+          ],
+          "answer": 2,
+          "explanation": "map() returns a new array containing the result of applying a function to each element.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js6",
+          "topic": "Arrays",
+          "prompt": "Array.filter() changes the original array.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 1,
+          "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+          "type": "True / False"
+        },
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js9",
+          "topic": "Functions",
+          "prompt": "What does lexical scope mean?",
+          "options": [
+            "Scope is based on where code is written",
+            "Scope changes with the caller",
+            "Every variable is global",
+            "Only functions can access variables"
+          ],
+          "answer": 0,
+          "explanation": "Lexical scope is determined by the location of declarations in the source code. Inner scopes can access bindings in enclosing scopes.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js10",
+          "topic": "Variables",
+          "prompt": "What is the result of typeof null?",
+          "options": [
+            "\"null\"",
+            "\"undefined\"",
+            "\"object\"",
+            "\"boolean\""
+          ],
+          "answer": 2,
+          "explanation": "typeof null returns \"object\", a long-standing JavaScript quirk. Use value === null to check for null.",
+          "type": "MCQ"
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 0,
+        "js3": 2,
+        "js4": 0,
+        "js5": 2,
+        "js6": 1,
+        "js7": 2,
+        "js8": 3,
+        "js9": 1,
+        "js10": 3
+      },
+      "result": {
+        "score": 60,
+        "correct": 6,
+        "total": 10,
+        "topics": {
+          "Variables": {
+            "correct": 2,
+            "total": 3,
+            "answered": 3
+          },
+          "Functions": {
+            "correct": 2,
+            "total": 3,
+            "answered": 3
+          },
+          "Arrays": {
+            "correct": 2,
+            "total": 2,
+            "answered": 2
+          },
+          "DOM": {
+            "correct": 0,
+            "total": 2,
+            "answered": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "8 questions, 1 correct = 12.5% rounds to 13",
+      "questions": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False"
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js5",
+          "topic": "Arrays",
+          "prompt": "Which array method creates a new array by transforming every element?",
+          "options": [
+            "forEach()",
+            "push()",
+            "map()",
+            "find()"
+          ],
+          "answer": 2,
+          "explanation": "map() returns a new array containing the result of applying a function to each element.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js6",
+          "topic": "Arrays",
+          "prompt": "Array.filter() changes the original array.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 1,
+          "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+          "type": "True / False"
+        },
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ"
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 1,
+        "js3": 3,
+        "js4": 1,
+        "js5": 3,
+        "js6": 0,
+        "js7": 2,
+        "js8": 3
+      },
+      "result": {
+        "score": 13,
+        "correct": 1,
+        "total": 8,
+        "topics": {
+          "Variables": {
+            "correct": 1,
+            "total": 2,
+            "answered": 2
+          },
+          "Functions": {
+            "correct": 0,
+            "total": 2,
+            "answered": 2
+          },
+          "Arrays": {
+            "correct": 0,
+            "total": 2,
+            "answered": 2
+          },
+          "DOM": {
+            "correct": 0,
+            "total": 2,
+            "answered": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "unanswered count as incorrect",
+      "questions": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False"
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js5",
+          "topic": "Arrays",
+          "prompt": "Which array method creates a new array by transforming every element?",
+          "options": [
+            "forEach()",
+            "push()",
+            "map()",
+            "find()"
+          ],
+          "answer": 2,
+          "explanation": "map() returns a new array containing the result of applying a function to each element.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js6",
+          "topic": "Arrays",
+          "prompt": "Array.filter() changes the original array.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 1,
+          "explanation": "filter() creates a new array containing the elements that pass its test. It does not mutate the original.",
+          "type": "True / False"
+        },
+        {
+          "id": "js7",
+          "topic": "DOM",
+          "prompt": "Which method selects the first element matching a CSS selector?",
+          "options": [
+            "document.find()",
+            "document.querySelector()",
+            "document.getAll()",
+            "document.selectFirst()"
+          ],
+          "answer": 1,
+          "explanation": "querySelector() returns the first matching element, or null if there is no match.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js8",
+          "topic": "DOM",
+          "prompt": "Which event is most appropriate for responding to text changes in an input?",
+          "options": [
+            "load",
+            "scroll",
+            "input",
+            "mouseover"
+          ],
+          "answer": 2,
+          "explanation": "The input event fires when a user changes an input value, including typing, pasting, and deleting.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js9",
+          "topic": "Functions",
+          "prompt": "What does lexical scope mean?",
+          "options": [
+            "Scope is based on where code is written",
+            "Scope changes with the caller",
+            "Every variable is global",
+            "Only functions can access variables"
+          ],
+          "answer": 0,
+          "explanation": "Lexical scope is determined by the location of declarations in the source code. Inner scopes can access bindings in enclosing scopes.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js10",
+          "topic": "Variables",
+          "prompt": "What is the result of typeof null?",
+          "options": [
+            "\"null\"",
+            "\"undefined\"",
+            "\"object\"",
+            "\"boolean\""
+          ],
+          "answer": 2,
+          "explanation": "typeof null returns \"object\", a long-standing JavaScript quirk. Use value === null to check for null.",
+          "type": "MCQ"
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 0,
+        "js3": 2,
+        "js4": 0,
+        "js5": 3,
+        "js6": 0,
+        "js7": 2
+      },
+      "result": {
+        "score": 40,
+        "correct": 4,
+        "total": 10,
+        "topics": {
+          "Variables": {
+            "correct": 2,
+            "total": 3,
+            "answered": 2
+          },
+          "Functions": {
+            "correct": 2,
+            "total": 3,
+            "answered": 2
+          },
+          "Arrays": {
+            "correct": 0,
+            "total": 2,
+            "answered": 2
+          },
+          "DOM": {
+            "correct": 0,
+            "total": 2,
+            "answered": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "all correct",
+      "questions": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False"
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ"
+        }
+      ],
+      "answers": {
+        "js1": 1,
+        "js2": 0,
+        "js3": 2
+      },
+      "result": {
+        "score": 100,
+        "correct": 3,
+        "total": 3,
+        "topics": {
+          "Variables": {
+            "correct": 2,
+            "total": 2,
+            "answered": 2
+          },
+          "Functions": {
+            "correct": 1,
+            "total": 1,
+            "answered": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing answered",
+      "questions": [
+        {
+          "id": "js1",
+          "topic": "Variables",
+          "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+          "options": [
+            "const",
+            "let",
+            "var",
+            "static"
+          ],
+          "answer": 1,
+          "explanation": "let is block-scoped and allows reassignment. const is also block-scoped, but its binding cannot be reassigned.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js2",
+          "topic": "Variables",
+          "prompt": "A const object can have its properties changed.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": 0,
+          "explanation": "const prevents rebinding the variable. It does not freeze the object or its properties.",
+          "type": "True / False"
+        },
+        {
+          "id": "js3",
+          "topic": "Functions",
+          "prompt": "What does a function return if it has no return statement?",
+          "options": [
+            "null",
+            "false",
+            "undefined",
+            "0"
+          ],
+          "answer": 2,
+          "explanation": "A JavaScript function without an explicit return statement returns undefined.",
+          "type": "MCQ"
+        },
+        {
+          "id": "js4",
+          "topic": "Functions",
+          "prompt": "Which expression defines an arrow function that doubles a number?",
+          "options": [
+            "x => x * 2",
+            "x -> x * 2",
+            "function => x * 2",
+            "(x) = x * 2"
+          ],
+          "answer": 0,
+          "explanation": "An arrow function uses =>. With an expression body, the expression is returned implicitly.",
+          "type": "MCQ"
+        }
+      ],
+      "answers": {},
+      "result": {
+        "score": 0,
+        "correct": 0,
+        "total": 4,
+        "topics": {
+          "Variables": {
+            "correct": 0,
+            "total": 2,
+            "answered": 0
+          },
+          "Functions": {
+            "correct": 0,
+            "total": 2,
+            "answered": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "empty quiz",
+      "questions": [],
+      "answers": {},
+      "result": {
+        "score": 0,
+        "correct": 0,
+        "total": 0,
+        "topics": {}
+      }
+    }
+  ],
+  "topicCases": [
+    {
+      "name": "1 of 4 correct is Weak (PRD acceptance)",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-27T10:00:00Z",
+          "topics": {
+            "DOM": {
+              "correct": 0,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-28T10:00:00Z",
+          "topics": {
+            "DOM": {
+              "correct": 1,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "DOM",
+          "correct": 1,
+          "total": 4,
+          "answered": 4,
+          "score": 25,
+          "status": "Weak"
+        }
+      ]
+    },
+    {
+      "name": "only the last 3 attempts with the topic count",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-20T10:00:00Z",
+          "topics": {
+            "Arrays": {
+              "correct": 0,
+              "total": 5,
+              "answered": 5
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-21T10:00:00Z",
+          "topics": {
+            "Arrays": {
+              "correct": 2,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-22T10:00:00Z",
+          "topics": {
+            "Arrays": {
+              "correct": 2,
+              "total": 2,
+              "answered": 2
+            },
+            "DOM": {
+              "correct": 1,
+              "total": 1,
+              "answered": 1
+            }
+          }
+        },
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-23T10:00:00Z",
+          "topics": {
+            "Arrays": {
+              "correct": 2,
+              "total": 2,
+              "answered": 2
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "Arrays",
+          "correct": 6,
+          "total": 6,
+          "answered": 6,
+          "score": 100,
+          "status": "Strong"
+        },
+        {
+          "topic": "DOM",
+          "correct": 1,
+          "total": 1,
+          "answered": 1,
+          "score": 100,
+          "status": "Not enough data"
+        }
+      ]
+    },
+    {
+      "name": "boundaries: 60 Needs review, 80 Strong, 59.x Weak",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 3,
+              "total": 5,
+              "answered": 5
+            },
+            "B": {
+              "correct": 4,
+              "total": 5,
+              "answered": 5
+            },
+            "C": {
+              "correct": 16,
+              "total": 27,
+              "answered": 27
+            },
+            "D": {
+              "correct": 79,
+              "total": 100,
+              "answered": 100
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 3,
+          "total": 5,
+          "answered": 5,
+          "score": 60,
+          "status": "Needs review"
+        },
+        {
+          "topic": "B",
+          "correct": 4,
+          "total": 5,
+          "answered": 5,
+          "score": 80,
+          "status": "Strong"
+        },
+        {
+          "topic": "C",
+          "correct": 16,
+          "total": 27,
+          "answered": 27,
+          "score": 59.3,
+          "status": "Weak"
+        },
+        {
+          "topic": "D",
+          "correct": 79,
+          "total": 100,
+          "answered": 100,
+          "score": 79,
+          "status": "Needs review"
+        }
+      ]
+    },
+    {
+      "name": "fewer than 3 answered is Not enough data",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 2,
+              "total": 2,
+              "answered": 2
+            },
+            "B": {
+              "correct": 0,
+              "total": 5,
+              "answered": 2
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 2,
+          "total": 2,
+          "answered": 2,
+          "score": 100,
+          "status": "Not enough data"
+        },
+        {
+          "topic": "B",
+          "correct": 0,
+          "total": 5,
+          "answered": 2,
+          "score": 0,
+          "status": "Not enough data"
+        }
+      ]
+    },
+    {
+      "name": "legacy attempt without answered uses total",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 3,
+              "total": 3
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 3,
+          "total": 3,
+          "answered": 3,
+          "score": 100,
+          "status": "Strong"
+        }
+      ]
+    },
+    {
+      "name": "one decimal score (2 of 3 = 66.7)",
+      "attempts": [
+        {
+          "courseId": "c1",
+          "completedAt": "2026-11-25T10:00:00Z",
+          "topics": {
+            "A": {
+              "correct": 2,
+              "total": 3,
+              "answered": 3
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "topic": "A",
+          "correct": 2,
+          "total": 3,
+          "answered": 3,
+          "score": 66.7,
+          "status": "Needs review"
+        }
+      ]
+    }
+  ],
+  "durationCases": [
+    {
+      "videoMinutes": 10,
+      "level": "beginner",
+      "minutes": 20
+    },
+    {
+      "videoMinutes": 12,
+      "level": "intermediate",
+      "minutes": 20
+    },
+    {
+      "videoMinutes": 15,
+      "level": "advanced",
+      "minutes": 21.5
+    },
+    {
+      "videoMinutes": null,
+      "level": "beginner",
+      "minutes": 20
+    },
+    {
+      "videoMinutes": 0,
+      "level": "intermediate",
+      "minutes": 17.5
+    },
+    {
+      "videoMinutes": 7.5,
+      "level": "advanced",
+      "minutes": 13.25
+    }
+  ]
+}

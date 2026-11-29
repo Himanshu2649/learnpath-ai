@@ -27,6 +27,8 @@ class Quiz(UUIDPrimaryKey, Timestamps, Base):
     topic_id: Mapped[uuid.UUID | None] = mapped_column(
         sa.ForeignKey("topics.id", ondelete="SET NULL")
     )
+    # Shown in history ("JavaScript · Mixed practice · 60%"); added in migration 0002.
+    title: Mapped[str] = mapped_column(sa.String(200), default="", server_default="")
     difficulty: Mapped[int] = mapped_column(sa.Integer, default=1)
     source: Mapped[str] = mapped_column(enum_column(*values(NotesSource), name="quiz_source"))
 

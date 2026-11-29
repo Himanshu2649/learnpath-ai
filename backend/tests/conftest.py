@@ -78,3 +78,31 @@ def register(client):
         return {**data, "headers": {"Authorization": f"Bearer {data['access_token']}"}}
 
     return _register
+
+
+@pytest.fixture
+def build(client):
+    """Factory: create a course with modules of lessons through the API.
+
+    `ids = await build(user, {"M1": ["A", "B"]})` → {"course": id, "M1": id, "A": id, ...}.
+    Each lesson has 10 video minutes (20 estimated minutes at beginner level)."""
+
+    async def _build(user, modules: dict[str, list[str]], level="beginner", **course_extra):
+        course = (await client.post("/api/courses", headers=user["headers"], json={
+            "title": "Course", "level": level, **course_extra})).json()
+        ids = {"course": course["id"]}
+        for module_title, lessons in modules.items():
+            module = (await client.post(f"/api/courses/{course['id']}/modules",
+                                        json={"title": module_title},
+                                        headers=user["headers"])).json()
+            ids[module_title] = module["id"]
+            for title in lessons:
+                response = await client.post(f"/api/courses/{course['id']}/lessons",
+                                             headers=user["headers"], json={
+                                                 "module_id": module["id"], "title": title,
+                                                 "video_minutes": 10})
+                assert response.status_code == 201, response.text
+                ids[title] = response.json()["id"]
+        return ids
+
+    return _build

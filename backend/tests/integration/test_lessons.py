@@ -7,31 +7,6 @@ from sqlalchemy import select
 from app.models import ActivityEvent, PlanTask, StudyPlan
 
 
-@pytest.fixture
-def build(client):
-    """Factory: create a course with modules of lessons. Returns ids by title."""
-
-    async def _build(user, modules: dict[str, list[str]], level="beginner", **course_extra):
-        course = (await client.post("/api/courses", headers=user["headers"], json={
-            "title": "Course", "level": level, **course_extra})).json()
-        ids = {"course": course["id"]}
-        for module_title, lessons in modules.items():
-            module = (await client.post(f"/api/courses/{course['id']}/modules",
-                                        json={"title": module_title},
-                                        headers=user["headers"])).json()
-            ids[module_title] = module["id"]
-            for title in lessons:
-                response = await client.post(f"/api/courses/{course['id']}/lessons",
-                                             headers=user["headers"], json={
-                                                 "module_id": module["id"], "title": title,
-                                                 "video_minutes": 10})
-                assert response.status_code == 201, response.text
-                ids[title] = response.json()["id"]
-        return ids
-
-    return _build
-
-
 async def _detail(client, user, course_id):
     return (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
 

@@ -8,7 +8,8 @@ the live, always-current version is the Swagger UI at `http://localhost:8000/doc
 |---|---|
 | 1 | Conventions, errors, auth (`/api/auth/register`, `/api/auth/login`), `/api/health` |
 | 2 | Profile, courses, modules, lessons (incl. access rules) |
-| 3–6 | *(added as each phase is built)* |
+| 3 | Study sessions, progress summary & activity (F3); quizzes, attempts, topic performance (F4) |
+| 4–6 | *(added as each phase is built)* |
 
 ---
 
@@ -50,7 +51,7 @@ Every error response, whatever the status code, has the same shape:
 | 401 | `unauthorized` | Missing, malformed, or expired token; wrong login credentials |
 | 403 | `forbidden` | Logged in, but the role or ownership check failed |
 | 404 | `not_found` | The resource doesn't exist *or* belongs to someone else (no existence leak) |
-| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped` | Duplicate resource, double submission, or a state rule (see each endpoint) |
+| 409 | `conflict`, `email_taken`, `prerequisite_order`, `prerequisites_incomplete`, `lesson_skipped`, `unanswered_questions`, `already_submitted` | Duplicate resource, double submission, or a state rule (see each endpoint) |
 | 422 | `validation_error` | Body or query failed validation; `details` lists each problem |
 | 429 | `rate_limited` | Too many costly AI/transcript requests |
 | 500 | `internal_error` | Unexpected server error (details are logged, never returned) |
@@ -390,3 +391,220 @@ earlier in the path. Errors are `422` with `details[0].type` = `self_prerequisit
 links to it are removed; positions are renumbered.
 
 **Response `204`.** **Errors:** `403`, `404`.
+
+---
+
+## Local dates and rounding (F3, F4)
+
+- **"Today"** is always the learner's local date from their profile time zone
+  (`PUT /api/me/profile` → `timezone`), never the server's. This drives active days, streaks,
+  the daily goal, "this week", and the date stored on completions and quiz attempts (FR-3.5).
+- **Rounding matches the frontend's `Math.round`**: halves round *up* (12.5 % → 13 %). Topic
+  scores keep one decimal (66.7). Plain Python `round()` would give 12.
+
+---
+
+## Study sessions (F3)
+
+### `POST /api/study-sessions`
+**Auth:** logged in. Logs time from the study timer (FR-3.1) or by hand (FR-3.2).
+
+| Field | Type | Rules |
+|---|---|---|
+| `date` | date | Your local date; a future date → `422 date_in_future` |
+| `minutes` | number | `> 0` and `≤ 1440`; **under 1 minute → `422 session_too_short`** (FR-3.1 "discarded") |
+| `source` | `"timer"` \| `"manual"` | |
+| `lesson_id` | UUID \| null | Must be a lesson you can read; sets `course_id` automatically |
+| `course_id` | UUID \| null | Must be a course you can read; must match the lesson's (`422 course_mismatch`) |
+
+**Response `201`:** `StudySessionOut`
+```json
+{ "id": "…", "date": "2026-11-29", "minutes": 25, "source": "timer",
+  "course_id": "…", "lesson_id": "…", "created_at": "2026-11-29T10:15:00Z" }
+```
+Also adds a `session_logged` history event titled like the frontend: `"25 min study session"`.
+**Errors:** `404` (lesson/course not readable), `422`.
+
+### `GET /api/study-sessions?course_id=&limit=50`
+*Not in the PRD §15 table; FR-3.2 needs a list to choose a mistaken log from.*
+**Auth:** logged in; **only your own** sessions, newest date first. `limit` 1–200.
+**Response `200`:** `StudySessionOut[]`.
+
+### `DELETE /api/study-sessions/{session_id}`
+**Auth:** the session's owner (anyone else gets `404`). Also removes its history event, so
+totals, active days and history all update (FR-3.2). **Response `204`.**
+
+---
+
+## Progress (F3)
+
+### `GET /api/progress/summary?course_id=`
+**Auth:** logged in. All metrics from PRD F3 "Metrics and rules", derived from stored data on
+every request (nothing cached), for **all your courses** or **one course** (FR-3.3).
+
+"All your courses" = courses you own, plus tutor-shared courses you've started (have any lesson
+progress in). With `course_id`, the course must be readable (`404` otherwise).
+
+**Response `200`:** `ProgressSummary`
+```json
+{
+  "course_id": null,
+  "today": "2026-11-29",
+  "completion_percent": 50,
+  "lessons": { "total": 4, "completed": 2, "remaining": 2, "skipped": 0 },
+  "estimated_total_minutes": 80,
+  "estimated_remaining_minutes": 40,
+  "study_minutes": { "today": 15, "week": 35, "all_time": 120 },
+  "daily_goal": { "goal_minutes": 30, "today_minutes": 15, "percent": 50.0,
+                  "minutes_left": 15, "reached": false },
+  "streak": { "current": 2, "longest": 5, "today_active": true,
+              "message": "Keep showing up for yourself." },
+  "courses": [{ "course_id": "…", "title": "JavaScript Foundations", "completion_percent": 50,
+                "status": "in-progress",
+                "lessons": { "total": 4, "completed": 2, "remaining": 2, "skipped": 0 },
+                "estimated_remaining_minutes": 40 }]
+}
+```
+
+| Field | Rule (PRD F3) |
+|---|---|
+| `completion_percent` | completed ÷ (total − skipped) × 100, JS-rounded; across several courses it is over *all* their lessons, not an average |
+| `lessons.remaining` | not-started + in-progress; skipped counted separately |
+| `estimated_remaining_minutes` | sum of durations of non-skipped, incomplete lessons |
+| `study_minutes.week` | last 7 days including today (rolling, like the frontend) |
+| `daily_goal` | today's minutes **across all courses** ÷ goal (the goal is personal); `percent` capped at 100; `minutes_left` rounded up |
+| `streak.current` | consecutive active days ending today, or yesterday if today isn't active yet |
+| `streak.longest` | longest run of consecutive active days |
+| `streak.message` | `"Keep showing up for yourself."`, or `"New streak started — keep going!"` when `current` is 0 (FR-3.6) |
+| active day | ≥ 10 study minutes (sessions add up), **or** a completed lesson, **or** a quiz attempt |
+| `courses[].status` | derived: 100 % → `completed`; any completed/in-progress lesson → `in-progress`; else `not-started` |
+
+With `course_id`, the study minutes and streak use only that course's sessions, completions and
+attempts (sessions without a course don't count); the daily goal still uses all courses.
+
+### `GET /api/progress/activity?days=7&course_id=`
+**Auth:** logged in. `days` 1–90 (default 7).
+
+**Response `200`:** `ActivityOut`
+```json
+{
+  "days": [{ "date": "2026-11-23", "minutes": 0 }, …, { "date": "2026-11-29", "minutes": 15 }],
+  "recent": [{ "id": "…", "type": "lesson_completed", "title": "Variables & data types",
+               "course_id": "…", "ref_id": "…", "local_date": "2026-11-29",
+               "created_at": "2026-11-29T10:15:00Z" }]
+}
+```
+- `days`: study minutes per local day, **oldest → today**, including zero days (weekly chart + accessible table).
+- `recent`: your **last 10** events, newest first. `type` is `lesson_completed`,
+  `quiz_submitted` (title `"<quiz title> · 60%"`), `session_logged`, or `plan_rescheduled`
+  (Phase 4). `ref_id` points at the lesson, attempt, session or plan.
+
+---
+
+## Quizzes and attempts (F4)
+
+Quiz *generation* (`/generate-quiz`, `/adaptive-quiz`) and `/recommendations` arrive in
+Phase 5. Until then, `uv run python -m scripts.seed_demo` creates a demo quiz.
+
+**Who can see a quiz:** you must be able to read its course **and** the quiz must be yours or
+the course owner's. So learners can take a tutor's quizzes in a shared course, but a learner's
+own practice quizzes stay private. Everyone else gets `404`.
+
+### `GET /api/quizzes/{quiz_id}`
+**Response `200`:** `QuizOut`. Questions come **without** `correct_answer` or `explanation`
+(they're revealed after submitting, FR-4.2).
+```json
+{
+  "id": "…", "course_id": "…", "title": "JavaScript · Mixed practice", "scope": "adaptive",
+  "lesson_id": null, "module_id": null, "topic_id": null, "difficulty": 1, "source": "sample",
+  "created_at": "2026-11-29T10:00:00Z",
+  "questions": [{ "id": "…", "position": 0, "type": "mcq",
+                  "prompt": "Which declaration creates a block-scoped variable that can be reassigned?",
+                  "options": ["const", "let", "var", "static"],
+                  "topic_id": "…", "topic": "Variables", "difficulty": 1 }]
+}
+```
+`type` is `mcq`, `true-false` (options `["True", "False"]`), or `short-answer` (extended).
+
+### `POST /api/quizzes/{quiz_id}/attempts`
+**Request:** `AttemptSubmit`
+
+| Field | Type | Rules |
+|---|---|---|
+| `submission_key` | UUID | Generate one when the quiz opens and resend it on retries |
+| `answers` | object | `question_id → answer`. **mcq / true-false:** the option **index** as a JSON number (`1`, not `"1"` or `true`; out-of-range → `422 invalid_answer`). **short-answer:** text ≤ 500, compared ignoring case and extra spaces. Missing, `null`, or blank = unanswered. Unknown question IDs → `422 unknown_question`. |
+| `allow_unanswered` | bool | Default `false` |
+
+```json
+{ "submission_key": "6f1c…", "answers": { "<question-id>": 1, "<question-id>": 0 },
+  "allow_unanswered": false }
+```
+
+**Rules:**
+- **Unanswered (FR-4.9):** with `allow_unanswered: false`, any unanswered question →
+  `409 unanswered_questions`, `details` = their IDs. Resend with `true` to submit; they count
+  as incorrect.
+- **Double submission (FR-4.9):** a `submission_key` already used → `409 already_submitted`,
+  `details: {"attempt_id": "…"}`. Enforced by a database `UNIQUE` constraint, so even
+  simultaneous requests create only one attempt.
+- **Score (FR-4.2):** correct ÷ total × 100, JS-rounded.
+- Records a `quiz_submitted` history event and makes today an active day (F3).
+
+**Response `201`:** `AttemptResult`
+```json
+{
+  "id": "…", "quiz_id": "…", "quiz_title": "JavaScript · Mixed practice",
+  "score": 60, "correct": 6, "total": 10, "difficulty": 1,
+  "completed_at": "2026-11-29T10:20:00Z",
+  "topic_results": [{ "topic_id": "…", "topic": "DOM", "correct": 0, "total": 2, "answered": 2 }],
+  "review": [{ "question_id": "…", "prompt": "…", "type": "mcq", "options": ["…"],
+               "selected": "0", "correct_answer": "1", "is_correct": false,
+               "explanation": "let is block-scoped and allows reassignment…",
+               "topic": "Variables" }],
+  "topic_performance": [{ "topic_id": "…", "topic": "Variables", "correct": 2, "total": 3,
+                          "answered": 3, "score": 66.7, "status": "needs-review",
+                          "label": "Needs review" }]
+}
+```
+`selected` and `correct_answer` are text: an option index such as `"1"`, or the short answer.
+`topic_performance` is your updated labels for the whole course (same as the endpoint below).
+
+**Errors:** `404`, `409`, `422`.
+
+### `GET /api/quizzes/{quiz_id}/attempts`
+**Auth:** as `GET /api/quizzes/{id}`. **Only your own** attempts.
+
+**Response `200`:** `AttemptHistory`
+```json
+{ "attempts": [{ "id": "…", "quiz_id": "…", "quiz_title": "…", "score": 0, "correct": 0,
+                 "total": 2, "difficulty": 1, "completed_at": "…" }],
+  "trend": [50, 100, 0] }
+```
+`attempts` is newest first; `trend` is the scores oldest → newest for the per-quiz chart
+(FR-4.7). The frontend provides the chart's text alternative.
+
+---
+
+## Topic performance (F4)
+
+### `GET /api/courses/{course_id}/topic-performance`
+**Auth:** owner or shared (you only ever see **your own** attempts).
+
+**Response `200`:** `CourseTopicPerformance`
+```json
+{
+  "course_id": "…",
+  "topics": [{ "topic_id": "…", "topic": "DOM", "correct": 1, "total": 4, "answered": 4,
+               "score": 25.0, "status": "weak", "label": "Weak" }],
+  "score_trend": [{ "id": "…", "quiz_id": "…", "quiz_title": "…", "score": 50, "correct": 1,
+                    "total": 2, "difficulty": 1, "completed_at": "…" }]
+}
+```
+
+| Rule | |
+|---|---|
+| Accuracy (FR-4.3) | correct ÷ total over your **last 3 attempts that included the topic**; unanswered count as incorrect; `score` has one decimal |
+| Labels (FR-4.4) | `weak` < 60 %, `needs-review` 60–79.9 %, `strong` ≥ 80 % (unrounded accuracy) |
+| Not enough data | fewer than **3 answered** questions on the topic across those attempts → `not-enough-data` |
+| Order | topics in order of your most recent attempt that included them (same as the frontend) |
+| `score_trend` | every attempt in the course, oldest → newest (per-course trend, FR-4.7) |

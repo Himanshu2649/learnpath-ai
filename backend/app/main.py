@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import auth, courses, lessons, profile
+from app.api.routes import auth, courses, lessons, profile, progress, quizzes
 from app.core.config import get_settings
 from app.core.errors import ApiError, error_body
 from app.core.logging import configure_logging
@@ -67,3 +67,5 @@ app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(courses.router)
 app.include_router(lessons.router)
+app.include_router(progress.router)
+app.include_router(quizzes.router)
