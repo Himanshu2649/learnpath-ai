@@ -1,0 +1,1874 @@
+PRD: LearnPath AI
+
+1. Header
+
+ Field                     Value
+
+ Product                   LearnPath AI
+
+ ID/Track                  PST_PD_168
+
+ Batch / Level             2026 Level 3 (Core)
+
+ Duration                  4 weeks (core demo); 7 weeks (extended full-stack track)
+
+ Student/Team              Student fills (2-student team)
+
+ PRD version               v0.3
+
+
+Revision history
+
+ Version     Summary of changes
+
+ v0.2        Baseline PRD: course management dashboard, lessons, playlist import, learning pathway, quizzes,
+             extended FastAPI track.
+
+ v0.3        Added five features: F1 Personalized AI Learning Paths, F2 Transcript-Based Lesson Summaries &
+             Notes, F3 Progress Dashboard, Study Time & Streaks, F4 Adaptive Quizzes & Weak-Topic Detection,
+             F5 Personalized Study Planner. Added Section 7 (Feature specifications) and Section 16 (GitHub
+             repository structure). Updated overview, personas, journeys, scope, user stories, screens,
+             components, data model, UI states, API endpoints, milestones, and evaluation to match.
+
+
+
+
+2. Overview
+LearnPath AI is an educational technology platform that turns raw video playlists into structured,
+personalized learning courses. It helps self-learners and tutors organize video resources into modules
+and ordered lessons, read transcript-based summaries and revision notes, track progress, study time
+and streaks, practise with adaptive quizzes that surface weak topics, and follow a personalized study
+plan built around their available time and deadlines.
+
+The core four-week OJT deliverable is a responsive curriculum dashboard with create/edit forms, local
+persistence, a progress dashboard, a rule-based study planner, and quiz scoring with weak-topic
+detection. All of these run on sample data. The extended implementation adds a Python FastAPI
+backend, PostgreSQL database, authentication, transcript processing, and AI generation of learning
+paths, summaries and notes, and adaptive quizzes.
+
+         Industry: EdTech
+         Theme: Personalized Learning and Curriculum Generation
+         Primary users: Self-learners, Tutors
+      Product promise: A learner can turn a playlist or a set of video links into an organized,
+      personalized course plan with a study schedule in under 30 seconds, using sample data or an
+      available transcript source.
+      Core value: Replace scattered video bookmarks with an ordered learning plan containing
+      modules, lessons, learning objectives, notes, practice, a study schedule, and progress tracking.
+      MVP approach: Build the frontend workflow first; introduce real transcript extraction and AI-
+      generated content only when the core course-management flow works.
+
+Feature set at a glance
+
+ ID   Feature                Core demo (4 weeks)                          Extended track (7 weeks)
+
+ F1   Personalized AI        Rule-based path from sample paths,           AI-generated modules and lessons from
+      Learning Paths         filtered by goal, level and known topics;    goals, level and transcripts; per-lesson
+                             full manual editing                          or per-module regeneration
+
+ F2   Transcript-Based       Pre-written sample summaries and             AI summaries, key concepts, takeaways,
+      Lesson Summaries &     notes; user editing                          revision notes, and practice tasks
+      Notes                                                               generated from transcripts; regeneration
+
+ F3   Progress Dashboard,    Full feature on localStorage (timer, daily   Server-side study sessions and analytics
+      Study Time & Streaks   goal, streak, weekly activity)               per user
+
+ F4   Adaptive Quizzes &     Sample question bank tagged by topic;        AI-generated, topic-tagged quizzes from
+      Weak-Topic             scoring, topic performance, weak             transcripts and notes; adaptive selection
+      Detection              topics, recommendations                      and difficulty
+
+ F5   Personalized Study     Rule-based daily/weekly scheduler with       Server-side plans, persisted tasks,
+      Planner                reschedule, skip, and recalculation          recalculation that uses quiz results
+
+
+
+  Important scope distinction: A four-week frontend demo can simulate curriculum, summary, and
+  quiz generation using sample data. Reliable playlist ingestion, transcript extraction, AI processing,
+  authentication, and persistent multi-user data require additional backend work and are part of the
+  extended track. Progress tracking, streaks, quiz scoring, weak-topic detection, and study planning
+  are deterministic logic and must work in the core demo without any AI service.
+
+
+
+
+3. Problem statement
+Self-learners often collect tutorials and video playlists without a clear learning sequence. They may not
+know which lesson to complete first, what prerequisites they need, what they should learn from each
+video, how to fit study into the time they actually have, which topics they have not yet understood, or
+how to measure their progress. Tutors face a similar challenge when turning scattered online resources
+into a structured course for students.
+
+LearnPath AI addresses this problem by organizing video resources into personalized courses with
+modules, ordered lessons, estimated durations, learning objectives, lesson notes, a study schedule, and
+progress tracking. Adaptive quizzes identify weak topics and point learners back to the lessons they
+need to revise. In the extended version, transcript parsing and AI generation produce the learning path,
+summaries, and quizzes.
+Problem statement: Build a platform that transforms unstructured video resources into structured,
+personalized, and manageable learning pathways, reducing the effort required to plan, follow, revise, and
+complete a course.
+
+Student must validate:
+
+      How learners currently collect and organize educational videos.
+      What makes a playlist difficult to follow as a course.
+      Which course details matter most: sequence, prerequisites, duration, objectives, notes, or quizzes.
+      How much time learners realistically have each week, and whether a schedule helps them finish.
+      Whether streaks and daily goals motivate learners or add pressure.
+      Whether weak-topic recommendations are understandable and useful.
+      Whether the proposed workflow is understandable to both learners and tutors.
+
+Success statement: A user can create a course, generate or organize its modules and lessons, read
+lesson notes, follow a study plan, take quizzes, see weak topics, and track completion, study time and
+streaks, without losing data after a page refresh.
+
+
+
+4. Personas
+
+Persona 1: Self-learner
+
+      Goal: Learn a topic independently through online video resources by a target date.
+      Needs: A personalized lesson plan that skips what they already know, estimated time, clear
+      learning objectives, short lesson summaries and revision notes, a realistic study schedule,
+      progress and streak tracking, and practice questions that show where they are weak.
+      Pain points: Scattered bookmarks, unclear prerequisites, inconsistent study schedules,
+      rewatching whole videos to revise, falling behind with no way to re-plan, and difficulty measuring
+      progress.
+      Key actions: Set a goal and level, generate a learning path, add video links, read notes, follow the
+      daily plan, mark lessons complete, log study time, take quizzes, and revise weak topics.
+
+Persona 2: Tutor
+
+      Goal: Organize video resources into a structured learning plan for students.
+      Needs: Editable course structure with modules, lesson sequencing, learning objectives, editable
+      summaries and notes, topic-tagged practice questions, and reusable learning resources.
+      Pain points: Manually organizing videos, repeatedly preparing course plans and notes, and
+      difficulty identifying gaps in learning material or in student understanding.
+      Key actions: Create a course, generate and edit a path, review and correct generated notes,
+      generate practice questions, review topic-wise performance, and share or export the plan.
+
+
+
+5. Key user journeys
+
+Journey 1: Create a learning course
+
+   1. The user opens the LearnPath AI dashboard.
+    2. The user selects Create Course.
+    3. The user enters a course title, subject, description, target level, and optional video playlist URL.
+    4. The application validates the form.
+    5. The course is saved and appears on the dashboard.
+    6. The user opens the course to generate a path or add and organize lessons.
+
+Success condition: A valid course is created, persists after refresh, and can be opened for editing.
+
+Journey 2: Generate a personalized learning path (F1)
+
+    1. The user opens a course and adds video links or selects a sample playlist.
+    2. The user completes the Learning goal step: goal statement, current knowledge level, topics
+       already known, weekly available time, and optional target date.
+    3. The application generates a path grouped into modules and lessons, each with an estimated
+       duration, objectives, and prerequisites, plus a suggested pace (for example, "about 5 h/week,
+       finishing in 4 weeks").
+    4. The user reviews the path, then edits, reorders, removes, or regenerates individual lessons or
+       modules.
+    5. The user saves the path and can choose Create study plan (Journey 6).
+
+In the core demo, a rule-based generator builds the path from sample data. In the extended version, the
+backend tries to retrieve available transcripts and uses AI to generate the path, falling back to metadata-
+only generation or manual editing when transcripts cannot be obtained.
+
+Success condition: The user receives an editable, module-based sequence of lessons with durations
+and prerequisites, and can save the final path.
+
+Journey 3: Study a lesson with summaries and notes (F2)
+
+    1. The user opens a lesson from the path or from today's plan.
+    2. The lesson view shows the video link, objectives, and a Notes panel with summary, key concepts
+       and definitions, takeaways, revision notes, and optional practice tasks.
+    3. The user starts the study timer, watches the video, and reads the notes.
+    4. The user edits the notes or regenerates the summary (extended).
+    5. The user marks the lesson complete; the timer session is saved.
+
+Success condition: Notes are shown when available, user edits persist, and the lesson's completion
+and study time are recorded.
+
+Journey 4: Track progress, study time, and streaks (F3)
+
+    1. The user opens the Progress dashboard.
+    2. The dashboard shows completion percentage, completed and remaining lessons, study time,
+       estimated time remaining, today's goal progress, the current and longest streak, a seven-day
+       activity chart, and recent learning history.
+    3. The user changes the daily study goal.
+    4. After completing a lesson or study session, the dashboard and streak update.
+
+Success condition: Progress, study time, and streak are calculated consistently from stored data and
+remain available after refresh.
+Journey 5: Practise with adaptive quizzes and revise weak topics (F4)
+
+   1. The user opens a quiz for a lesson, a module, or a weak topic.
+   2. The user answers questions and submits the attempt.
+   3. The application scores the attempt automatically and shows the score, correct answers, and
+      explanations.
+   4. The application shows topic-wise performance and labels each topic Strong, Needs review, or
+      Weak.
+   5. The application recommends revision lessons and a practice quiz focused on weak topics; the
+      user can add a revision task to the study plan.
+   6. The user views their attempt and score history.
+
+Success condition: Scores and topic performance are calculated correctly, weak topics map to specific
+lessons, and attempt history persists.
+
+Journey 6: Plan and follow a study schedule (F5)
+
+   1. The user opens the Study Planner and confirms available minutes per weekday, a start date, and
+      a target deadline.
+   2. The user marks lessons they already know as Skip.
+   3. The application distributes the remaining lessons across available days, respecting lesson order
+      and prerequisites, and shows daily and weekly views.
+   4. Each day, the user works through Today's tasks.
+   5. Tasks not done by the end of their day are shown as Missed; the user selects Reschedule
+      missed tasks.
+   6. When the user changes their goal, deadline, or available time, the application recalculates future
+      tasks and keeps completed ones.
+
+Success condition: A feasible schedule is produced, or the user is warned that the deadline cannot be
+met and offered options. Rescheduling and recalculation never lose completed work.
+
+
+
+6. Scope
+
+Must have: MVP (four-week core demo)
+
+      Responsive LearnPath AI dashboard with course cards or a course table.
+      Create and edit course forms with client-side validation.
+      Add, edit, reorder, and remove lessons, grouped into modules.
+      F1: Learning-goal form (goal, level, known topics, weekly time, deadline) and a rule-based path
+      generator using sample data, with estimated durations, prerequisites, and a suggested pace.
+      Users can edit, reorder, remove, and regenerate lessons.
+      F2: Lesson notes panel that shows sample summaries, key concepts and definitions, takeaways,
+      revision notes, and practice tasks. Users can edit them.
+      F3: Progress dashboard with completion percentage, completed and remaining lessons, study
+      timer and manual time logging, estimated time remaining, daily goal, current streak, seven-day
+      activity, and recent history.
+      F4: Quizzes from a topic-tagged sample question bank, with automatic scoring, topic-wise
+      performance, weak-topic detection, revision recommendations, and attempt history.
+     F5: Rule-based study planner with daily and weekly views, skip content, reschedule missed tasks,
+     and recalculation when time or deadline changes.
+     Store courses, lessons, notes, progress, study sessions, quiz attempts, and the study plan in
+     localStorage or a JSON file.
+     Include realistic sample courses, lessons, transcripts, notes, and quiz data.
+     Display course details, lesson sequence, and estimated duration.
+     Mark lessons complete and display course progress.
+     Provide loading, empty, validation, success, and error feedback where appropriate.
+     Responsive Bootstrap 5 layout for laptop and phone-width screens.
+     Search courses and filter by status if time permits.
+     README, screenshots, sample data, and a deployed frontend demo.
+
+Extended full-stack requirements
+
+     FastAPI REST API for courses, modules, lessons, playlists, learning paths, notes, study sessions,
+     progress, quizzes, topic performance, and study plans.
+     PostgreSQL database schema and migrations.
+     JWT-based authentication and role-based access control (RBAC).
+     Video metadata and transcript extraction using youtube-transcript-api , where supported and
+     available.
+     F1: AI-generated personalized learning paths with modules, prerequisites, and dependency
+     relationships, plus regeneration of a single lesson, a module, or the whole path.
+     F2: AI-generated lesson summaries, key concepts, takeaways, revision notes, and practice tasks
+     from transcripts, with regeneration that protects user edits.
+     F4: AI-generated, topic-tagged quiz questions from transcripts and notes; adaptive question
+     selection and difficulty.
+     F5: Server-side study plans that can include revision tasks for weak topics.
+     AI integration through an approved OpenAI integration; AI output is validated against a JSON
+     schema before it is saved.
+     Asynchronous background tasks for longer transcript and generation operations.
+     API documentation through OpenAPI/Swagger.
+     Unit and integration tests.
+     Docker and Docker Compose configuration.
+     Performance measurement and deployment automation.
+
+Good to have
+
+     CSV or PDF export of a course plan, notes, or study schedule.
+     Search and filters by subject, status, or target level.
+     A clear visual graph of lesson prerequisites.
+     Ability to duplicate an existing course.
+     Calendar export ( .ics ) of the study plan.
+     Browser reminders for the daily study goal (opt-in).
+     Streak freeze: one missed day per week that does not reset the streak (opt-in).
+
+
+  Course completion percentage, study-time summaries, and quiz score history were "good to have"
+  in v0.2. They are now must-have as part of F3 and F4.
+Stretch goals
+
+         Instructional design extension module to align objectives, practice, and assessment.
+         Redis caching for suitable repeated requests.
+         React + Vite dashboard with reusable components.
+         Background processing for large playlists.
+         Spaced-repetition review scheduling for weak topics.
+         Tutor view of aggregated, anonymised topic performance across students.
+         Docker-based development and CI/CD pipeline.
+
+
+  "Personalized recommendations based on completed lessons and quiz results" was a stretch goal in
+  v0.2. It is now in scope through F4 (revision recommendations) and F5 (plan recalculation).
+
+
+
+Out of scope
+
+    1. Hosting or streaming video content directly.
+    2. Guaranteeing transcript extraction for every video, or generating perfectly accurate educational
+       content without user review.
+    3. A complete learning management system with live classes, video conferencing, grading
+       administration, and institutional integrations.
+    4. Automatic tracking of actual video watch time inside third-party players. Study time comes from
+       the in-app timer or manual logging.
+    5. Push notifications, email reminders, and social or leaderboard features.
+
+Scope rule: The four-week demo must work with sample data even if a real playlist or AI service is
+unavailable. The extended track adds actual integrations without making the core course-management,
+progress, quiz scoring, and planning flows dependent on them.
+
+
+
+7. Feature specifications
+Each feature below lists its purpose, inputs and outputs, functional requirements, business rules, and
+acceptance criteria. Requirement IDs (for example, FR-1.3 ) are referenced from user stories, issues, and
+tests.
+
+F1. Personalized AI Learning Paths
+
+Purpose: Generate a learning path tailored to the learner's goal and current knowledge, organized into
+modules and lessons, which the user can fully edit.
+
+Inputs: course videos (links, sample playlist, or imported playlist), goal statement, current level
+( beginner / intermediate / advanced ), known topics, weekly available minutes, optional target date.
+
+Outputs: modules[] → lessons[] , each with title, video URL, estimated duration, objectives, topic
+tags, and prerequisite lesson IDs; a list of recommended course-level prerequisites; and a suggested
+pace (hours per week and estimated finish date).
+ ID      Requirement
+
+ FR-     Collect the goal, level, known topics, weekly time, and target date in a validated Learning goal form,
+ 1.1     saved to the learner profile.
+
+ FR-     Group videos into modules (2–8 lessons each) and order the lessons within each module.
+ 1.2
+
+ FR-     Estimate each lesson's duration (see business rules).
+ 1.3
+
+ FR-     Attach prerequisite lesson IDs to lessons and list course-level prerequisites (for example, "Basic HTML").
+ 1.4
+
+ FR-     Mark lessons whose topics are all in the learner's known topics as Suggested skip. The learner
+ 1.5     confirms or rejects each one.
+
+ FR-     Show a suggested pace from total remaining duration and weekly time, plus a Create study plan action
+ 1.6     (hands off to F5).
+
+ FR-     Users can edit, reorder (drag-and-drop and up/down buttons), move between modules, and remove
+ 1.7     lessons and modules.
+
+ FR-     Users can regenerate one lesson, one module, or the whole path. Items the user has edited are locked
+ 1.8     and kept unless the user unlocks them.
+
+ FR-     Regenerating the whole path asks for confirmation and keeps lesson completion status by matching
+ 1.9     lessons on video URL.
+
+
+Business rules
+
+       Estimated lesson duration = videoMinutes × paceFactor + practiceMinutes , where paceFactor
+       is 1.5 (beginner), 1.25 (intermediate), or 1.1 (advanced), and practiceMinutes is 5 when the
+       lesson has practice tasks. When the video length is unknown, use 10 minutes and mark the
+       estimate as unknown.
+       A lesson cannot be placed before one of its prerequisites. Reordering that breaks this shows a
+       warning and lets the user either keep the order (the prerequisite link is removed) or undo.
+       Core demo: the generator selects a sample path template by subject and level, removes or flags
+       known topics, and calculates durations. No network calls.
+       Extended: the backend sends transcript excerpts (or titles and descriptions when no transcript
+       exists) and the learner profile to the AI service. The output must pass JSON-schema validation;
+       otherwise the request fails with the Generation failed state.
+
+Acceptance criteria
+
+       Given a goal, level, and three videos, a path with at least one module, ordered lessons, durations,
+       and a suggested pace is shown in under 30 seconds (core: under 2 seconds).
+       Known topics produce Suggested skip markers, and accepting them updates the remaining time.
+       Edits, reorders, and removals persist after refresh; locked lessons survive regeneration.
+
+F2. Transcript-Based Lesson Summaries & Notes
+
+Purpose: Give each lesson concise, editable study material so learners can revise without rewatching
+the video.
+Inputs: lesson transcript (extended) or sample transcript/notes (core); lesson title and objectives.
+
+Outputs: summary , keyConcepts[] {term, definition} , takeaways[] , revisionNotes (Markdown),
+optional practiceTasks[] , source ( sample / ai / manual ), generatedAt , and editedAt .
+
+ ID       Requirement
+
+ FR-      Generate a summary of 80–150 words per lesson.
+ 2.1
+
+ FR-      Extract 3–8 key concepts, each with a definition of one or two sentences.
+ 2.2
+
+ FR-      Produce 3–5 important takeaways.
+ 2.3
+
+ FR-      Produce revision notes in Markdown, rendered safely (sanitized HTML).
+ 2.4
+
+ FR-      Optionally produce 1–3 practice tasks. A user preference controls whether they are shown.
+ 2.5
+
+ FR-      Users can edit every field. Edited notes show an Edited badge.
+ 2.6
+
+ FR-      Users can regenerate the whole note or a single section. If the notes were edited, ask the user to confirm
+ 2.7      before replacing them, and keep the previous version so it can be restored once (Undo).
+
+ FR-      When no transcript is available, show the No transcript state and offer Write notes manually or
+ 2.8      Generate from title and description (lower confidence, labelled).
+
+ FR-      Key concepts are tagged with topic IDs, which F4 reuses for question tagging.
+ 2.9
+
+
+Acceptance criteria
+
+       A lesson with a transcript shows all note sections; a lesson without one shows the No transcript
+       state with both fallback actions.
+       Edits persist after refresh, and regeneration never overwrites edits without confirmation.
+       Notes render correctly at 320 px width and are readable by screen readers (proper headings and
+       lists).
+
+F3. Progress Dashboard, Study Time & Streaks
+
+Purpose: Show learners where they stand and encourage steady study habits.
+
+Metrics and rules
+
+ Metric                      Definition
+
+ Completed / remaining       Count of lessons with status completed / not-started or in-progress . Skipped
+ lessons                     lessons are counted separately.
+
+ Course completion %         completed ÷ (total − skipped) × 100 , rounded to the nearest whole number.
+                             Shown as text and a bar.
+ Metric                     Definition
+
+ Study time                 Sum of studySessions.minutes (from the timer or manual logs), shown for today,
+                            this week, and all time.
+
+ Estimated time             Sum of estimated durations of remaining (non-skipped, incomplete) lessons.
+ remaining
+
+ Daily goal                 User-set target in minutes (default 30, range 10–240). Today's progress = today's
+                            study minutes ÷ goal.
+
+ Active day                 A local calendar day with ≥ 10 study minutes or at least one completed lesson or quiz
+                            attempt.
+
+ Current streak             Number of consecutive active days ending today, or ending yesterday if today is not
+                            yet active.
+
+ Longest streak             Maximum current-streak value ever reached.
+
+ Weekly activity            Study minutes per day for the last 7 days (bar chart plus an accessible table).
+
+ Recent history             Last 10 events: lesson completed, quiz submitted, study session logged, plan
+                            rescheduled.
+
+
+ ID       Requirement
+
+ FR-      Lesson view has a study timer (start / pause / stop). Stopping saves a session; sessions under 1 minute
+ 3.1      are discarded.
+
+ FR-      Users can manually log study time (date, minutes, optional lesson) and delete a mistaken log.
+ 3.2
+
+ FR-      The dashboard shows all metrics in the table above, for all courses and for a selected course.
+ 3.3
+
+ FR-      Users can set and change the daily goal; the progress ring updates immediately.
+ 3.4
+
+ FR-      Streak and active days use the user's local date. A day boundary change while the app is open is
+ 3.5      handled on the next interaction.
+
+ FR-      Show an encouraging, non-punitive message when a streak resets ("New streak started — keep
+ 3.6      going!").
+
+
+Acceptance criteria
+
+       Completing a lesson and logging 15 minutes today makes today active, increments the streak, and
+       updates completion %, today's goal progress, and the weekly chart.
+       A gap day resets the current streak while keeping the longest streak.
+       Every value is derived from stored data, so a refresh shows the same numbers.
+
+F4. Adaptive Quizzes & Weak-Topic Detection
+
+Purpose: Let learners test their understanding, see which topics they are weak in, and get specific
+revision actions.
+
+Question model: type ( mcq / true-false ; short-answer is extended only), prompt , options[] ,
+correctAnswer , explanation , topicId , difficulty (1–3), sourceLessonId .
+ ID       Requirement
+
+ FR-      Generate quizzes for a lesson, a module, or a topic from transcripts and notes (extended). In the core
+ 4.1      demo, draw them from a sample question bank.
+
+ FR-      Score submitted answers automatically: score = correct ÷ total . Show correct answers and
+ 4.2      explanations after submission.
+
+ FR-      Compute topic-wise accuracy from the learner's last 3 attempts that included the topic.
+ 4.3
+
+ FR-      Classify topics: Weak < 60 %, Needs review 60–79 %, Strong ≥ 80 %. A topic needs at least 3
+ 4.4      answered questions before it is classified; otherwise it shows Not enough data.
+
+ FR-      For each weak topic, recommend: (a) revision lessons tagged with that topic, in path order, with a link to
+ 4.5      their revision notes, and (b) a practice quiz focused on that topic.
+
+ FR-      Adaptive selection for the next quiz: about 50 % weak or needs-review topics, 30 % recent lessons, 20
+ 4.6      % mixed review. Raise difficulty after an attempt ≥ 80 %; lower it after one < 50 %.
+
+ FR-      Store every attempt (answers, score, per-topic results, timestamp) and show attempt history and a score-
+ 4.7      trend chart per quiz and per course.
+
+ FR-      Add revision to plan creates a revision task in the study planner (F5).
+ 4.8
+
+ FR-      Prevent double submission; unanswered questions are flagged before submit and count as incorrect if
+ 4.9      the user confirms.
+
+
+Acceptance criteria
+
+        Submitting a 10-question quiz with 6 correct shows 60 %, per-question feedback, and updated
+        topic labels.
+        A topic answered correctly 1 of 4 times across recent attempts is labelled Weak and shows at
+        least one revision lesson and a practice quiz.
+        Attempt history persists after refresh, and the trend chart has a text alternative.
+
+F5. Personalized Study Planner
+
+Purpose: Turn the learning path into a realistic daily and weekly schedule that adapts when life gets in
+the way.
+
+Inputs: ordered remaining lessons (from F1, excluding skipped), estimated durations, available minutes
+per weekday, study start date, target deadline, optional revision tasks (from F4).
+
+Outputs: planTasks[] with date , lessonId or revisionTopicId , plannedMinutes , status ( planned /
+done / missed / skipped ), and a feasibility result.
+
+Scheduling algorithm (core and extended)
+
+      1. Build the task queue from remaining lessons in path order; place revision tasks after the lesson
+         that introduces their topic.
+      2. For each day from the start date, if the day has available minutes, add tasks from the queue while
+         they fit within the day's capacity. A task longer than any single day's capacity is placed alone on
+         the next available day and flagged Long session.
+      3. Never schedule a lesson before its prerequisites.
+      4. Stop when the queue is empty. If the last task's date is after the deadline, the plan is At risk; show
+         the shortfall in minutes and offer: increase daily time, extend the deadline, or skip more content.
+
+ ID       Requirement
+
+ FR-      Users set available minutes for each weekday, a start date, and a deadline; validation rejects a deadline
+ 5.1      before the start date and a week with zero available time.
+
+ FR-      Generate daily (Today) and weekly (7-column) views; each task links to its lesson.
+ 5.2
+
+ FR-      Distribute lessons across available days using the algorithm above.
+ 5.3
+
+ FR-      Tasks not done by the end of their day become Missed. Reschedule missed tasks re-runs the
+ 5.4      algorithm from today for all incomplete tasks.
+
+ FR-      Users can mark a lesson Skip — I already know this; it is removed from the plan and excluded from
+ 5.5      completion % (reversible).
+
+ FR-      Changing goal, deadline, level, or available time asks to Recalculate plan. Recalculation regenerates
+ 5.6      only future and incomplete tasks; completed tasks and past history are kept.
+
+ FR-      Completing a lesson anywhere in the app marks its plan task Done.
+ 5.7
+
+ FR-      Show plan health: on track / at risk / behind, with minutes of planned vs. completed work this week.
+ 5.8
+
+
+Acceptance criteria
+
+        With 10 lessons of 30 min each, 60 min available Monday–Friday, and a two-week deadline, the
+        plan spreads the lessons across weekdays only and is On track.
+        Missing Monday's tasks and selecting Reschedule moves them to the next available days without
+        duplicating or losing tasks.
+        Halving available time triggers recalculation and, if the deadline is no longer feasible, an At risk
+        warning with the three options.
+
+Cross-feature data flow
+
+ Learning goal (F1) ──► Learning path (modules, lessons, durations, topics)
+                               │
+           ┌───────────────────┼───────────────────────┐
+           ▼                   ▼                        ▼
+    Lesson notes (F2)   Study planner (F5)    Progress dashboard (F3)
+           │                   ▲   ▲                    ▲
+           ▼                   │   │                    │
+    Quizzes (F4) ── weak topics ┘    └─ lesson completed / study sessions
+
+
+
+
+8. User stories
+
+ ID       User story                                   Acceptance criteria                            Priority
+
+ US-      As a learner, I want to view my courses so   The dashboard displays course title,           Must
+ 01       that I can choose what to study.             subject, status, and progress.
+ID    User story                                      Acceptance criteria                           Priority
+
+US-   As a learner, I want to create a course so      Required fields are validated; a valid        Must
+02    that I can organize resources around a          course is saved and displayed.
+      topic.
+
+US-   As a user, I want to edit a course so that I    Existing values are populated, validated,     Must
+03    can update its details.                         and saved correctly.
+
+US-   As a learner, I want to add lessons so that I   Each lesson has a title and can optionally    Must
+04    can organize videos into a sequence.            include a video URL, duration, and
+                                                      objective.
+
+US-   As a learner, I want to mark lessons            Completion status persists and the            Must
+05    complete so that I can track my progress.       displayed progress updates.
+
+US-   As a learner, I want to add a video playlist    The URL is validated; the core demo uses      Must /
+06    so that I can use existing resources.           sample processing, while the extended         Extended
+                                                      version handles supported playlist inputs.
+
+US-   As a learner, I want to view an ordered         Lessons appear in modules and sequence        Must
+07    learning pathway so that I know what to         and can be reordered or edited.
+      learn next.
+
+US-   As a learner, I want to generate practice       A quiz contains valid, topic-tagged           Must (sample)
+08    questions so that I can test my                 questions and answer options; the             / Extended (AI)
+      understanding.                                  extended version uses transcript or note
+                                                      content.
+
+US-   As a tutor, I want to define learning           Objectives can be added, edited, and          Good to have
+09    objectives so that the course has clear         associated with lessons.
+      outcomes.
+
+US-   As a user, I want to search and filter          Search and filters update the visible         Good to have
+10    courses so that I can find a course quickly.    course list correctly.
+
+US-   As a user, I want to export a learning plan     The exported file contains the selected       Good to have
+11    so that I can use it outside the application.   course and lesson details.
+
+US-   As a registered user, I want my courses         The API enforces ownership and                Extended
+12    stored securely so that I can access them       authorization and persists changes to the
+      later.                                          database.
+
+US-   As a learner, I want to enter my goal, level,   Form validates; profile persists; generated   Must
+13    and known topics so that my path fits me.       path reflects level durations and flags
+      (F1)                                            known topics.
+
+US-   As a learner, I want my path organized into     Each lesson shows duration and                Must
+14    modules with durations and prerequisites        prerequisites; modules show total time;
+      so that I understand the structure. (F1)        prerequisite order is enforced on reorder.
+
+US-   As a learner, I want to regenerate a lesson     Locked/edited items are preserved; whole-     Must (sample)
+15    or module without losing my edits so that I     path regeneration needs confirmation and      / Extended (AI)
+      can improve the plan safely. (F1)               keeps completion.
+
+US-   As a learner, I want a summary, key             All sections render; No transcript state      Must (sample)
+16    concepts, and takeaways for each lesson         offers fallbacks.                             / Extended (AI)
+      so that I can revise quickly. (F2)
+ ID     User story                                     Acceptance criteria                            Priority
+
+ US-    As a tutor, I want to edit and regenerate      Edits persist with an Edited badge;            Must
+ 17     notes so that I can correct generated          regeneration asks for confirmation and
+        content. (F2)                                  supports a single undo.
+
+ US-    As a learner, I want to time my study          Timer saves sessions ≥ 1 min; manual logs      Must
+ 18     sessions so that I know how much I study.      can be added and deleted; totals update.
+        (F3)
+
+ US-    As a learner, I want to see completion %,      Values match the definitions in F3 and         Must
+ 19     time remaining, and weekly activity so that    persist after refresh.
+        I can measure progress. (F3)
+
+ US-    As a learner, I want a daily goal and streak   Active-day and streak rules behave as          Must
+ 20     so that I build a study habit. (F3)            specified, including reset after a gap.
+
+ US-    As a learner, I want quizzes scored            Score, correct answers, and explanations       Must
+ 21     automatically with explanations so that I      are shown; double submission is
+        learn from mistakes. (F4)                      prevented.
+
+ US-    As a learner, I want to see my weak topics     Topics are classified by the thresholds;       Must
+ 22     and what to revise so that I can focus my      each weak topic links to revision lessons
+        effort. (F4)                                   and a practice quiz.
+
+ US-    As a learner, I want my quiz history and       All attempts are listed with score and date;   Must
+ 23     score trend so that I can see improvement.     a trend chart and text alternative are
+        (F4)                                           shown.
+
+ US-    As a learner, I want a daily and weekly        Plan respects capacity, order, and             Must
+ 24     study plan based on my time and deadline       prerequisites; feasibility is shown.
+        so that I finish on time. (F5)
+
+ US-    As a learner, I want to reschedule missed      Rescheduling has no duplicates or losses;      Must
+ 25     tasks and skip known content so that my        skipped lessons leave the plan and the
+        plan stays realistic. (F5)                     completion denominator.
+
+ US-    As a learner, I want my plan to adjust when    Recalculation keeps completed tasks and        Must
+ 26     my goal or available time changes so that      shows an At risk warning when infeasible.
+        it stays accurate. (F5)
+
+ US-    As a learner, I want weak-topic revision       Add revision to plan creates a dated           Good to have
+ 27     added to my plan so that I actually revisit    revision task after its source lesson.
+        it. (F4 + F5)
+
+
+Definition of done
+
+       Acceptance criteria pass with sample data.
+       Form validation and error feedback are implemented.
+       Changes persist through refresh in the core demo.
+       Required layouts work on phone-width and laptop screens.
+       Tests cover the critical workflow and the calculation logic for progress, streaks, quiz scoring,
+       weak-topic classification, and the planner.
+       Changes are committed to Git through a reviewed pull request linked to its issue and documented
+       in the README.
+9. Screen inventory
+
+Screen                 Key elements                                          Main interactions
+
+Dashboard              Header, course cards/table, search, filters,          View, search, filter, create course,
+                       progress indicators, Today's plan widget, streak      open today's task
+                       badge
+
+Create/Edit Course     Title, subject, description, level, playlist URL,     Save, cancel, edit
+                       validation messages
+
+Course Details         Course overview, progress, estimated duration,        Open lessons, edit course, generate
+                       objectives, module list                               path
+
+Learning Goal          Goal, current level, known topics (tag input),        Validate, generate path
+Wizard (F1)            weekly time, target date
+
+Lesson Manager /       Modules, ordered lessons, durations,                  Add, edit, remove, reorder, move
+Path Builder (F1)      prerequisites, skip suggestions, lock icons           between modules, regenerate, lock
+
+Playlist Import        Playlist URL, validation, import status, video list   Validate, import, review
+
+Learning Pathway       Modules, ordered lessons, prerequisite links,         Review, reorder, open lesson,
+                       progress, suggested pace                              create study plan
+
+Lesson View            Video link, objectives, Notes panel (F2), study       Open resource, start/stop timer,
+                       timer (F3), completion control                        edit/regenerate notes, mark
+                                                                             complete, take lesson quiz
+
+Progress Dashboard     Completion %, completed/remaining, study time,        Change daily goal, log time
+(F3)                   time remaining, daily-goal ring, streaks, 7-day       manually, filter by course
+                       chart, recent history
+
+Quiz                   Questions, options, progress indicator, submit        Answer, submit, review
+                       button, result feedback
+
+Quiz Results & Topic   Score, explanations, topic table (Strong / Needs      Retry, practise weak topic, open
+Performance (F4)       review / Weak), recommendations, attempt              revision lesson, add revision to plan
+                       history, score trend
+
+Study Planner (F5)     Availability per weekday, start date, deadline,       Set availability, generate plan,
+                       plan health, Today view, Week view, missed            complete/skip task, reschedule
+                       tasks                                                 missed, recalculate
+
+Settings/Profile       User preferences, learning profile, daily goal,       Update preferences, sign out
+                       show practice tasks, optional account details
+
+Error/Empty States     Clear explanation, retry or next action               Retry, return to dashboard
+
+
+Recommended dashboard layout
+
+ ┌───────────────────────────────────────────────────────────────┐
+ │ LearnPath AI                                🔥
+                                             5-day streak   [User] │
+ ├────────────┬──────────────────────────────────────────────────┤
+ │ Dashboard │ My Learning Dashboard                              │
+ │ My Courses │ ┌──────────────┐ ┌──────────────┐ ┌────────────┐ │
+ │ Learning   │ │ Today's goal │ │ This week     │ │ Remaining │ │
+ │   Paths    │ │ 20 / 30 min │ │ 3 h 10 min     │ │ ~6 h 40 m │ │
+ │ Study      │ └──────────────┘ └──────────────┘ └────────────┘ │
+ │   Planner │ Today's plan                                      │
+ │ Quizzes    │ ☐ Python: Loops (25 min)    ☐ Revise: Functions │
+ │ Progress   │ My Courses                                       │
+ │ Settings   │ Python Fundamentals · 8 lessons · Beginner 60% │
+ │            │ Web Development Basics · 12 lessons · Beg. 25% │
+ │            │                                  [+ Create Course]│
+ └────────────┴──────────────────────────────────────────────────┘
+
+
+Illustrative dashboard concept. Students should create complete wireframes for all required screens,
+including the five new feature screens, before implementation.
+
+
+
+10. Component breakdown
+
+ Component                     Responsibility                             Example props or events
+
+ AppHeader                     Brand, navigation, streak badge, user      user , streak , onProfileClick
+                               actions
+
+ Sidebar                       Dashboard, courses, learning paths,        activeItem , onNavigate
+                               planner, quizzes, progress
+
+ CourseCard                    Course title, status, progress             course , onOpen , onEdit
+
+ CourseTable                   Tabular course overview                    courses , onEdit , onDelete
+
+ CourseForm                    Create/edit form and validation            initialValues , onSubmit
+
+ SearchBar                     Search course titles and descriptions      value , onChange
+
+ StatusFilter                  Filter courses by progress status          value , onChange
+
+ LessonList                    Ordered lesson collection                  lessons , onReorder , onSelect
+
+ LessonForm                    Add/edit lesson information                initialValues , onSubmit
+
+ ProgressBar                   Visual course completion with text label   completed , total
+
+ PlaylistImporter              Collect and validate playlist input        onImport , status , error
+
+ LearningPathView              Display sequence and dependencies          nodes , edges , onSelectLesson
+
+ LearningGoalForm (F1)         Goal, level, known topics, weekly time,    initialValues , onSubmit
+                               deadline
+
+ ModuleList (F1)               Modules with nested lessons, totals,       modules , onReorder ,
+                               move between modules                       onMoveLesson
+
+ RegenerateMenu (F1/F2)        Regenerate lesson/module/path or note      scope , locked , onRegenerate ,
+                               section; lock toggle                       onToggleLock
+
+ LessonNotesPanel (F2)         Summary, key concepts, takeaways,          notes , status , onEdit ,
+                               revision notes, practice tasks             onRegenerate
+
+ KeyConceptList (F2)           Term/definition list                       concepts , editable
+
+ StudyTimer (F3)               Start/pause/stop, saves sessions           lessonId , onSessionSaved
+
+ StatTile (F3)                 One metric with label and value            label , value , hint
+
+ DailyGoalRing (F3)            Today's minutes vs. goal                   minutes , goal , onChangeGoal
+Component                    Responsibility                              Example props or events
+
+StreakBadge (F3)             Current and longest streak                  current , longest
+
+ActivityChart (F3)           7-day study minutes, with table             days
+                             alternative
+
+RecentActivityList (F3)      Last learning events                        events
+
+QuizCard                     Display question and answer options         question , onAnswer
+
+QuizResults                  Score and feedback                          score , total , onRetry
+
+TopicPerformanceTable (F4)   Topic accuracy and Strong/Needs             topics , onPractice
+                             review/Weak labels
+
+RecommendationList (F4)      Revision lessons and practice quizzes       recommendations ,
+                                                                         onOpenLesson , onAddToPlan
+
+ScoreHistoryChart (F4)       Score trend with text alternative           attempts
+
+AvailabilityForm (F5)        Minutes per weekday, start date, deadline   initialValues , onSubmit
+
+PlanDayView /                Tasks per day/week                          tasks , onComplete , onSkip
+PlanWeekView (F5)
+
+PlanHealthBanner (F5)        On track / at risk / behind, with actions   health , onReschedule ,
+                                                                         onRecalculate
+
+EmptyState                   Explain missing data and next action        title , description ,
+                                                                         actionLabel
+
+Notification                 Show operation status                       type , message
+
+ConfirmDialog                Confirm delete, regenerate, or other        title , onConfirm , onCancel
+                             destructive action
+
+
+Component design rules
+
+     Keep UI components focused on one responsibility.
+     Reuse course, lesson, and status components rather than duplicating markup.
+     Use consistent IDs for course, module, lesson, topic, and plan-task records.
+     Keep validation rules and calculation logic (progress, streaks, scoring, weak topics, planning) in
+     pure functions separate from display logic, so they can be unit tested.
+     For the Bootstrap MVP, implement reusable functions and shared HTML patterns. React
+     components are part of the optional or extended implementation.
+     In the React version, use typed props and hooks, and separate API calls from presentational
+     components.
+
+Suggested data shape
+
+ const course = {
+   id: "course-001",
+   title: "Python Fundamentals",
+   subject: "Programming",
+   description: "Learn Python from the basics.",
+   level: "Beginner",
+   status: "in-progress",
+   prerequisites: ["Basic computer literacy"],
+      modules: [
+        {
+          id: "module-001",
+          title: "Getting Started",
+          position: 1,
+          lessons: [
+            {
+              id: "lesson-001",
+              title: "Introduction to Python",
+              videoUrl: "https://www.youtube.com/watch?v=example",
+              videoMinutes: 10,
+              durationMinutes: 15,          // estimated, see F1 rules
+              objectives: ["Understand what Python is"],
+              topicIds: ["topic-python-basics"],
+              prerequisiteIds: [],
+              status: "completed",          // not-started | in-progress | completed | skipped
+              locked: false,
+              position: 1
+            }
+          ]
+        }
+      ],
+      createdAt: "2026-10-01T10:00:00Z"
+ };
+
+ const lessonNotes = {
+    lessonId: "lesson-001",
+    summary: "Python is a general-purpose language…",
+    keyConcepts: [{ term: "Interpreter", definition: "Runs code line by line.", topicId: "topic-
+ python-basics" }],
+    takeaways: ["Python code is executed by an interpreter."],
+    revisionNotes: "## Key points\n- …",
+    practiceTasks: ["Install Python and run print('Hello')."],
+    source: "sample",                     // sample | ai | manual
+    generatedAt: "2026-10-01T10:05:00Z",
+    editedAt: null
+ };
+
+
+The example is illustrative; the final schema should be documented in docs/data-model.md and used
+consistently across forms, persistence, and tests.
+
+
+
+11. State and data
+
+Core frontend data
+
+ Entity             Important fields                                                Purpose
+
+ Course              id , title , subject , description , level , status ,          Store course details
+                     prerequisites , createdAt
+
+ Module (F1)         id , courseId , title , position                               Group lessons
+
+ Lesson              id , courseId , moduleId , title , videoUrl , videoMinutes ,   Store ordered lessons
+                     durationMinutes , objectives , topicIds ,                      and progress
+                     prerequisiteIds , status , locked , position
+
+ LearnerProfile      goal , level , knownTopics , weeklyMinutes ,                   Personalize path, goal,
+ (F1/F3/F5)          availability{mon…sun} , targetDate , dailyGoalMinutes          and plan
+ Entity            Important fields                                                Purpose
+
+ Topic (F2/F4)      id , courseId , name                                           Shared tag for
+                                                                                   concepts, lessons, and
+                                                                                   questions
+
+ LessonNotes        lessonId , summary , keyConcepts , takeaways ,                 Lesson study material
+ (F2)               revisionNotes , practiceTasks , source , generatedAt ,
+                    editedAt , previousVersion
+
+ Playlist           id , courseId , sourceUrl , title , importStatus               Track playlist input and
+                                                                                   import results
+
+ StudySession       id , lessonId? , courseId? , date , minutes , source           Study time, active
+ (F3)              ( timer / manual )                                              days, streaks
+
+ ActivityEvent      id , type , refId , timestamp                                  Recent learning history
+ (F3)
+
+ Quiz               id , courseId , lessonId? , topicId? , questions ,             Store practice
+                    difficulty , createdAt                                         questions
+
+ Question (F4)      id , type , prompt , options , correctAnswer , explanation ,   Topic-tagged question
+                    topicId , difficulty , sourceLessonId
+
+ Quiz attempt       id , quizId , answers , score , topicResults{topicId:          Track quiz results and
+                   {correct, total}} , completedAt                                 topic performance
+
+ StudyPlan (F5)     id , courseId , startDate , deadline , availability ,          Plan settings
+                    health , generatedAt
+
+ PlanTask (F5)      id , planId , date , lessonId? , revisionTopicId? ,            Scheduled work
+                    plannedMinutes , status
+
+ User               id , name , email , role                                       Represent a learner or
+                                                                                   tutor in the extended
+                                                                                   version
+
+
+localStorage structure
+
+For the four-week demo, persist data using a documented key structure.
+
+ {
+     "learnpath:schemaVersion": 3,
+     "learnpath:courses": [
+       {
+         "id": "course-001",
+         "title": "Python Fundamentals",
+         "modules": [
+           {
+             "id": "module-001",
+             "lessons": [ { "id": "lesson-001", "status": "completed", "position": 1 } ]
+           }
+         ]
+       }
+     ],
+     "learnpath:profile": {
+       "level": "beginner",
+       "knownTopics": ["topic-html"],
+       "dailyGoalMinutes": 30,
+       "availability": { "mon": 60, "tue": 60, "wed": 0, "thu": 60, "fri": 60, "sat": 90, "sun": 0 }
+     },
+     "learnpath:notes": { "lesson-001": { "summary": "…", "source": "sample" } },
+     "learnpath:quizzes": [],
+     "learnpath:quizAttempts": [],
+     "learnpath:studySessions": [
+       { "id": "s-001", "date": "2026-10-30", "minutes": 25, "source": "timer" }
+     ],
+     "learnpath:activity": [],
+     "learnpath:studyPlan": { "startDate": "2026-11-02", "deadline": "2026-11-30", "tasks": [] },
+     "learnpath:preferences": { "view": "grid", "showPracticeTasks": true }
+ }
+
+
+This is a conceptual schema showing the data stored under separate keys. In actual localStorage, each
+key holds a serialized string, usually created with JSON.stringify() and retrieved using JSON.parse() .
+A schemaVersion key allows migrating v0.2 data (flat lessons arrays and boolean completed ) into
+modules and status . Writes must be wrapped in try/catch to surface the Storage error state when the
+quota is exceeded.
+
+State categories
+
+         Persistent state: Courses, modules, lessons, lesson status, notes, learner profile, study sessions,
+         quiz attempts, study plan, and preferences.
+         Derived state: Course completion %, total and remaining duration, completed lessons, study-time
+         totals, today's goal progress, current and longest streak, weekly activity, topic performance and
+         labels, recommendations, plan health, and filtered course lists. Derived state is computed, never
+         stored, in the core demo.
+         UI state: Current modal, open sidebar, selected course, current search term, running timer,
+         unsaved note edits, and temporary notifications.
+         Async state: Playlist import status, API loading, AI generation status (path, notes, quiz), and
+         request errors.
+
+Use a single documented status model for courses ( not-started , in-progress , completed ) and
+lessons ( not-started , in-progress , completed , skipped ), and derive course status from lesson
+progress where appropriate.
+
+Extended backend schema
+
+The full-stack version should use PostgreSQL tables with appropriate foreign keys, constraints, and
+migrations.
+
+ Table                     Key relationships
+
+ users                     Users who own or access courses
+
+ learner_profiles          One per user: goal, level, known topics, availability, daily goal
+
+ courses                   Belongs to a user or tutor
+
+ modules                   Belongs to a course; ordered by position
+
+ lessons                   Belongs to a course and a module; status per user via lesson_progress
+
+ lesson_progress           User × lesson status ( completed , skipped , …) and timestamps
+
+ playlists                 Associated with a course and source URL
+
+ transcripts               Cached transcript text per video, with fetch status
+ Table                       Key relationships
+
+ learning_path_nodes         Links lessons to pathway positions and prerequisites
+
+ topics / lesson_topics      Topics per course; many-to-many with lessons
+
+ lesson_notes                One per lesson (per owner): summary, concepts (JSONB), takeaways, revision notes,
+                             practice tasks, source, version
+
+ study_sessions              User study time by date, lesson, and source
+
+ activity_events             Recent learning history
+
+ quizzes                     Associated with a course, lesson, or topic
+
+ quiz_questions              Questions belonging to a quiz, each tagged with topic_id and difficulty
+
+ quiz_attempts               Records a user's submitted answers and score
+
+ quiz_attempt_answers        Per-question correctness, used for topic performance
+
+ study_plans                 User × course plan settings and health
+
+ plan_tasks                  Dated tasks referencing a lesson or a revision topic
+
+
+The backend must enforce ownership and role permissions. Frontend state and localStorage values
+must never be treated as proof of authorization. Streak and active-day calculations on the server must
+use the user's stored time zone.
+
+
+
+12. UI states
+
+ State                    Expected behavior
+
+ Loading                  Show a spinner or skeleton while course, lesson, notes, progress, or plan data is loaded.
+
+ Empty                    Explain that no courses exist and provide a Create Course action. Each new screen has
+                          its own empty state (see copy).
+
+ Error                    Display a clear message and a retry action where possible.
+
+ Success                  Confirm that a course, lesson, note, quiz, or plan was saved or generated.
+
+ Partial                  Display available course information if optional transcript, notes, or quiz generation fails.
+
+ Importing                Show playlist processing status and prevent accidental duplicate submissions.
+
+ Generating               Show progress for path, notes, or quiz generation; disable the trigger to prevent duplicates.
+
+ Validation error         Highlight invalid fields and explain how to correct them.
+
+ Generation failed        Explain that generation failed and offer retry or manual editing.
+
+ No transcript            Explain that transcript-based generation is unavailable for the selected video and offer
+                          fallbacks.
+
+ Not enough quiz          Show Not enough data instead of a topic label until 3 questions are answered.
+ data
+
+ Plan at risk             Show the shortfall and the three options: more time, later deadline, skip content.
+ State                  Expected behavior
+
+ Missed tasks           Show the count of missed tasks with a Reschedule action.
+
+ Timer running          Persistently show the running timer; warn before leaving the page.
+
+ No search results      Show a message and an option to clear search filters.
+
+ Storage error          Inform the user if data could not be saved and avoid falsely showing success.
+
+ Unauthorized           Explain that the requested course or operation is unavailable to the current user.
+
+
+Suggested UX copy
+
+         Empty dashboard: "Your learning journey starts here. Create your first course."
+         Course saved: "Course saved successfully."
+         Importing: "Processing your playlist…"
+         Import complete: "Your lessons are ready to review."
+         Generating path: "Building your personalized learning path…"
+         Path ready: "Your learning path is ready. Review and adjust it anytime."
+         Generation unavailable: "We couldn't generate a learning path. You can add lessons manually."
+         No transcript: "No transcript is available for this video. Write notes yourself or generate them from
+         the title and description."
+         Regenerate edited notes: "You've edited these notes. Replace them with a new version?"
+         Quiz generated: "Your practice quiz is ready."
+         Weak topic: "Functions needs more practice. Start with these two lessons."
+         Not enough data: "Answer a few more questions to see how you're doing on this topic."
+         Daily goal met: "Daily goal reached. Nice work!"
+         Streak reset: "New streak started — keep going!"
+         Empty planner: "Tell us when you can study and we'll build your plan."
+         Plan at risk: "At this pace you'll finish 5 days after your deadline. Add time, move the deadline, or
+         skip content you know."
+         Missed tasks: "You have 2 missed tasks. Reschedule them?"
+         Save error: "We couldn't save your changes. Try again."
+         No search results: "No courses match your search."
+
+For the core demo, loading, import, and generation states may be simulated, but the behavior should be
+consistent and documented. In the extended version, reflect actual API request status.
+
+
+
+13. Responsive requirements
+         Use Bootstrap 5 grid and responsive utility classes.
+         Ensure forms fit the available width without horizontal scrolling.
+         Stack action buttons when space is limited.
+         Convert wide tables into scrollable tables or mobile-friendly cards.
+         Keep progress indicators, stat tiles, and status labels readable.
+         Make the lesson reorder, completion, timer, and plan task controls usable on touchscreens;
+         provide up/down buttons as an alternative to drag-and-drop.
+         Collapse the planner week view to a day-by-day list on phone widths.
+         Ensure charts resize and provide a table alternative.
+      Ensure modals fit within the viewport.
+      Support keyboard navigation and visible focus.
+      Test the application at 320 px, 375 px, 768 px, and 1440 px widths.
+
+Acceptance criterion: A user can create a course, generate and edit a path, read notes, follow the plan,
+take a quiz, and track progress on both phone-width and laptop layouts without losing access to
+required actions.
+
+
+
+14. Visual design, accessibility and UX copy
+
+Visual direction
+
+LearnPath AI should feel like a modern learning workspace: organized, encouraging, and focused on
+progress rather than unnecessary decoration. Motivation features such as streaks and goals use positive,
+non-punitive language.
+
+ Token group                              Use
+
+ PRIMARY: Learning dashboard              Blue actions, pale-blue accents, clean neutral surfaces.
+
+ STATUS: Progress indicators              Use status colors with text labels or icons, not color alone.
+
+ TOPIC: Strong / Needs review / Weak      Green / amber / red with text labels and icons (✓ / ! / ✕).
+
+
+Verify text and component contrast against WCAG 2.2 AA requirements. These values are starting
+tokens, not a guarantee that every color combination passes.
+
+Accessibility requirements
+
+      Use semantic HTML and a logical heading hierarchy.
+      Provide visible labels for all form controls.
+      Identify required fields and explain validation errors.
+      Provide keyboard-accessible menus, forms, dialogs, lesson controls, quiz options, timer, and
+      planner tasks.
+      Use descriptive button labels such as "Create course" rather than "Click here."
+      Provide accessible names for icon-only controls.
+      Ensure progress, daily goal, and streak are available as text as well as visuals.
+      Provide a data table or text summary for every chart.
+      Announce relevant save, import, generation, timer, and quiz status updates to assistive
+      technology.
+      Do not use color alone to communicate course status or topic strength.
+      Respect reduced-motion preferences if animations are added.
+
+
+
+15. Tech stack
+The stack is divided into a four-week core implementation and an extended full-stack implementation.
+Layer                   Core demo                                  Extended implementation
+
+Frontend                HTML5, CSS3, JavaScript (ES modules)       React + Vite (TypeScript)
+
+Styling                 Bootstrap 5                                Bootstrap 5 or a consistently applied
+                                                                   component styling system
+
+Charts                  Chart.js (or CSS bars)                     Chart.js / Recharts
+
+Persistence             localStorage or JSON file                  PostgreSQL
+
+Backend                 Optional simple Python CLI or file-based   Python + FastAPI
+                        processing
+
+Transcript processing   Sample transcript or mock data             youtube-transcript-api , where
+                                                                   supported
+
+AI generation           Rule-based path generator; sample          OpenAI API integration with JSON-schema-
+                        notes and question bank                    validated output
+
+Planner / scoring /     Pure JavaScript functions                  Python services (same rules), shared test
+streaks                                                            fixtures
+
+Authentication          Demo flow if needed                        JWT-based authentication and RBAC
+
+API documentation       Basic README                               FastAPI OpenAPI/Swagger
+
+Background              Not required                               FastAPI-compatible asynchronous task
+processing                                                         processing
+
+Caching                 Not required                               Redis for appropriate repeated requests
+
+Testing                 Manual checklist and JavaScript unit       Python unit/integration tests (pytest) and
+                        tests (Vitest)                             React tests
+
+Deployment              GitHub Pages or Vercel                     Docker Compose and suitable application
+                                                                   hosting
+
+
+Suggested API endpoints
+
+Method     Endpoint                                                Purpose
+
+POST       /api/auth/register                                      Register a user
+
+POST       /api/auth/login                                         Authenticate a user
+
+GET        /api/me/profile                                         Get learner profile (goal, level, availability,
+                                                                   daily goal)
+
+PUT        /api/me/profile                                         Update learner profile
+
+GET        /api/courses                                            List accessible courses
+
+POST       /api/courses                                            Create a course
+
+GET        /api/courses/{course_id}                                Retrieve course details with modules and
+                                                                   lessons
+
+PATCH      /api/courses/{course_id}                                Update course details
+
+DELETE     /api/courses/{course_id}                                Delete a course
+Method   Endpoint                                     Purpose
+
+POST     /api/courses/{course_id}/modules             Add a module
+
+PATCH    /api/modules/{module_id}                     Update or reorder a module
+
+POST     /api/courses/{course_id}/lessons             Add a lesson
+
+PATCH    /api/lessons/{lesson_id}                     Update lesson details, position, lock, or
+                                                      status (complete / skip)
+
+POST     /api/courses/{course_id}/import-playlist     Start playlist processing
+
+GET      /api/tasks/{task_id}                         Check background task status
+
+POST     /api/courses/{course_id}/generate-path       Generate a personalized learning path (F1)
+
+POST     /api/modules/{module_id}/regenerate          Regenerate one module (F1)
+
+POST     /api/lessons/{lesson_id}/regenerate          Regenerate one lesson (F1)
+
+GET      /api/lessons/{lesson_id}/notes               Get lesson notes (F2)
+
+POST     /api/lessons/{lesson_id}/generate-notes      Generate or regenerate notes or a section
+                                                      (F2)
+
+PATCH    /api/lessons/{lesson_id}/notes               Save edited notes (F2)
+
+POST     /api/study-sessions                          Log a study session (F3)
+
+DELETE   /api/study-sessions/{session_id}             Remove a mistaken log (F3)
+
+GET      /api/progress/summary?course_id=             Completion, study time, remaining time, daily
+                                                      goal, streaks (F3)
+
+GET      /api/progress/activity?days=7                Weekly activity and recent history (F3)
+
+POST     /api/lessons/{lesson_id}/generate-quiz       Generate lesson practice questions (F4)
+
+POST     /api/courses/{course_id}/adaptive-quiz       Generate an adaptive or topic-focused quiz
+                                                      (F4)
+
+GET      /api/quizzes/{quiz_id}                       Retrieve a quiz
+
+POST     /api/quizzes/{quiz_id}/attempts              Submit and score quiz answers (F4)
+
+GET      /api/quizzes/{quiz_id}/attempts              Attempt and score history (F4)
+
+GET      /api/courses/{course_id}/topic-performance   Topic-wise performance and labels (F4)
+
+GET      /api/courses/{course_id}/recommendations     Revision lessons and practice quizzes (F4)
+
+POST     /api/courses/{course_id}/study-plan          Create or recalculate a study plan (F5)
+
+GET      /api/study-plans/{plan_id}?view=day\|week    Get plan tasks for a day or week (F5)
+
+PATCH    /api/plan-tasks/{task_id}                    Mark a task done or skipped (F5)
+
+POST     /api/study-plans/{plan_id}/reschedule-       Reschedule missed tasks (F5)
+         missed
+
+POST     /api/study-plans/{plan_id}/revision-tasks    Add a weak-topic revision task (F4 + F5)
+These are proposed contracts; students should document request and response schemas, validation
+rules, error formats, and authentication requirements in docs/api-contracts.md before implementation.
+
+Security and reliability requirements
+
+      Keep API credentials and secrets on the backend, never in frontend source code.
+      Validate playlist URLs and restrict processing to supported sources.
+      Handle unavailable, disabled, or missing transcripts gracefully.
+      Validate and sanitize inputs on the server, including Markdown in notes before rendering.
+      Treat transcript text as untrusted input to the AI service; validate AI output against a JSON schema
+      and reject anything that doesn't match.
+      Enforce course ownership and tutor/learner permissions on every protected endpoint.
+      Apply sensible request limits to costly transcript and AI-generation operations.
+      Use timeouts and handle external API failures.
+      Avoid logging access tokens, credentials, or sensitive user data.
+      Provide a manual-editing fallback if automatic generation fails.
+
+
+
+16. GitHub repository structure
+
+Repository
+
+      Name: learnpath-ai (a single monorepo containing the core demo, extended frontend, and
+      backend)
+      Default branch: main (protected; always deployable)
+      Visibility: public (for the GitHub Pages demo) or private with mentor access
+
+Folder structure
+
+ learnpath-ai/
+ ├── .github/
+ │   ├── workflows/
+ │   │   ├── core-demo-ci.yml            # lint + Vitest for core-demo/
+ │   │   ├── deploy-pages.yml            # deploy core-demo/ to GitHub Pages on main
+ │   │   ├── frontend-ci.yml             # extended: React lint, type-check, tests, build
+ │   │   └── backend-ci.yml              # extended: ruff, pytest + coverage, Alembic check
+ │   ├── ISSUE_TEMPLATE/
+ │   │   ├── user_story.md               # US-xx, acceptance criteria, feature label
+ │   │   ├── bug_report.md
+ │   │   └── task.md
+ │   ├── PULL_REQUEST_TEMPLATE.md        # linked issue, screenshots (phone + laptop), test evidence
+ │   └── CODEOWNERS
+ │
+ ├── core-demo/                          # 4-week Bootstrap MVP (no build step)
+ │   ├── index.html                      # Dashboard
+ │   ├── pages/
+ │   │   ├── course.html                 # Course details + path builder (F1)
+ │   │   ├── course-form.html            # Create/edit course
+ │   │   ├── goal.html                   # Learning goal wizard (F1)
+ │   │   ├── lesson.html                 # Lesson view, notes (F2), timer (F3)
+ │   │   ├── progress.html               # Progress dashboard (F3)
+ │   │   ├── quiz.html                   # Quiz + results + topic performance (F4)
+ │   │   ├── planner.html                # Study planner (F5)
+ │   │   └── settings.html
+ │   ├── css/
+ │   │   ├── tokens.css                  # color, spacing, status tokens
+ │   │   └── main.css
+│   ├── js/
+│   │   ├── pages/                    # one entry script per page
+│   │   │   ├── dashboard.js
+│   │   │   ├── course.js
+│   │   │   ├── goal.js
+│   │   │   ├── lesson.js
+│   │   │   ├── progress.js
+│   │   │   ├── quiz.js
+│   │   │   └── planner.js
+│   │   ├── components/               # reusable render functions
+│   │   │   ├── courseCard.js
+│   │   │   ├── lessonList.js
+│   │   │   ├── moduleList.js
+│   │   │   ├── notesPanel.js
+│   │   │   ├── studyTimer.js
+│   │   │   ├── statTile.js
+│   │   │   ├── activityChart.js
+│   │   │   ├── topicTable.js
+│   │   │   ├── planViews.js
+│   │   │   ├── notification.js
+│   │   │   ├── confirmDialog.js
+│   │   │   └── emptyState.js
+│   │   ├── services/                 # pure logic — unit tested
+│   │   │   ├── pathGenerator.js      # F1 rule-based generator + duration estimates
+│   │   │   ├── notesService.js       # F2 sample notes, edit/undo
+│   │   │   ├── progressService.js    # F3 completion %, remaining time, totals
+│   │   │   ├── streakService.js      # F3 active days, current/longest streak
+│   │   │   ├── quizService.js        # F4 scoring, adaptive selection
+│   │   │   ├── topicService.js       # F4 topic accuracy, labels, recommendations
+│   │   │   └── plannerService.js     # F5 scheduling, reschedule, recalculation
+│   │   ├── storage/
+│   │   │   ├── keys.js               # documented localStorage keys
+│   │   │   ├── storage.js            # safe get/set with try/catch
+│   │   │   └── migrations.js         # v0.2 → v0.3 schema migration
+│   │   └── utils/
+│   │       ├── validation.js
+│   │       ├── dates.js              # local-date helpers for streaks/planner
+│   │       ├── ids.js
+│   │       └── markdown.js           # sanitized rendering
+│   ├── data/
+│   │   ├── sample-courses.json
+│   │   ├── sample-paths.json         # F1 templates by subject/level
+│   │   ├── sample-transcripts/       # one .txt per sample lesson
+│   │   ├── sample-notes.json         # F2
+│   │   └── sample-question-bank.json # F4, topic-tagged
+│   ├── tests/
+│   │   ├── progressService.test.js
+│   │   ├── streakService.test.js
+│   │   ├── quizService.test.js
+│   │   ├── topicService.test.js
+│   │   ├── plannerService.test.js
+│   │   ├── pathGenerator.test.js
+│   │   └── validation.test.js
+│   └── package.json                  # dev-only: vitest, eslint, prettier
+│
+├── frontend/                         # Extended: React + Vite + TypeScript
+│   ├── src/
+│   │   ├── main.tsx
+│   │   ├── App.tsx
+│   │   ├── routes/                   # route definitions and guards
+│   │   ├── api/                      # typed API client (fetch wrapper, auth header)
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── courses/
+│   │   │   ├── learning-path/        # F1: components/, hooks/, api.ts
+│   │   │   ├── notes/                # F2
+│   │   │   ├── progress/             # F3
+│   │   │   ├── quizzes/              # F4
+│   │   │   └── planner/              # F5
+│   │   ├── components/               # shared UI: ProgressBar, EmptyState, ConfirmDialog…
+│   │   ├── hooks/
+│   │   ├── lib/                      # dates, formatting, validation
+│   │   └── types/                    # shared TypeScript types
+│   ├── tests/
+│   ├── index.html
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   ├── package.json
+│   └── Dockerfile
+│
+├── backend/                          # Extended: FastAPI + PostgreSQL
+│   ├── app/
+│   │   ├── main.py                   # FastAPI app, routers, CORS
+│   │   ├── core/                     # config, security (JWT), dependencies, logging
+│   │   ├── db/                       # engine, session, base
+│   │   ├── models/                   # SQLAlchemy: user, course, module, lesson, notes,
+│   │   │                             #   topic, quiz, attempt, study_session, plan, …
+│   │   ├── schemas/                  # Pydantic request/response models
+│   │   ├── api/routes/
+│   │   │   ├── auth.py
+│   │   │   ├── profile.py
+│   │   │   ├── courses.py
+│   │   │   ├── lessons.py
+│   │   │   ├── paths.py              # F1
+│   │   │   ├── notes.py              # F2
+│   │   │   ├── progress.py           # F3
+│   │   │   ├── quizzes.py            # F4
+│   │   │   ├── planner.py            # F5
+│   │   │   └── tasks.py
+│   │   ├── services/
+│   │   │   ├── transcript_service.py
+│   │   │   ├── path_generator.py     # F1
+│   │   │   ├── notes_generator.py    # F2
+│   │   │   ├── progress_service.py   # F3
+│   │   │   ├── streak_service.py     # F3
+│   │   │   ├── quiz_generator.py     # F4
+│   │   │   ├── scoring_service.py    # F4
+│   │   │   ├── topic_performance.py # F4
+│   │   │   └── planner_service.py    # F5
+│   │   ├── ai/
+│   │   │   ├── client.py             # OpenAI wrapper with timeouts/retries
+│   │   │   ├── prompts/              # path.md, notes.md, quiz.md
+│   │   │   └── output_schemas/       # JSON schemas for validating AI output
+│   │   └── workers/                  # background tasks
+│   ├── alembic/
+│   │   └── versions/
+│   ├── tests/
+│   │   ├── unit/                     # services: streaks, scoring, planner, …
+│   │   ├── integration/              # API + DB
+│   │   ├── fixtures/                 # shared with core-demo test cases where possible
+│   │   └── conftest.py
+│   ├── alembic.ini
+│   ├── pyproject.toml
+│   └── Dockerfile
+│
+├── docs/
+│   ├── PRD.md                        # this document
+│   ├── architecture.md
+│   ├── data-model.md                 # entities, localStorage keys, DB tables
+│   ├── api-contracts.md              # request/response schemas, errors
+│   ├── algorithms.md                 # duration estimate, streak, weak-topic, planner rules
+│   ├── test-checklist.md             # critical-path manual checklist
+│   ├── wireframes/
+│   ├── screenshots/                  # phone + laptop per screen
+│   └── adr/                          # architecture decision records
+│
+├── docker-compose.yml                # postgres, redis (stretch), backend, frontend
+├── .env.example                      # no real secrets
+├── .editorconfig
+├── .gitignore
+ ├── LICENSE
+ └── README.md                              # overview, features F1–F5, setup, demo link, screenshots
+
+
+
+Branching and commit conventions
+
+ Item          Convention
+
+ Branches      main (protected) ← short-lived feature/<issue-id>-<slug> , fix/<issue-id>-<slug> ,
+               docs/<slug> ; for example, feature/24-study-planner-reschedule
+
+ Commits       Conventional Commits with feature scope: feat(planner): reschedule missed tasks ,
+               fix(streak): use local date , test(quiz): topic thresholds , docs(prd): v0.3
+
+ Pull          One issue per PR; template checklist: linked issue, acceptance criteria met, tests added, phone +
+ requests      laptop screenshots, no secrets; at least one review from the teammate
+
+ Protection    main requires passing CI and one approval; no direct pushes
+
+ Releases      Tag v0.1-week1 … v1.0-core for the core demo; v2.0-extended for the full-stack track
+
+
+Labels, milestones, and project board
+
+        Labels: feature:F1-path , feature:F2-notes , feature:F3-progress , feature:F4-quiz ,
+         feature:F5-planner , core , extended , type:bug , type:task , type:docs , priority:must ,
+         priority:good-to-have , a11y .
+        Milestones: Core Week 1 … Core Week 4 , Extended Weeks 1–2 … Extended Week 7 (matching
+        Section 18).
+        Project board columns: Backlog → Ready → In progress → In review → Done. Each user story
+        (US-xx) is one issue; larger stories are split into tasks.
+
+Suggested work split (2-student team)
+
+ Area         Student 1                                           Student 2
+
+ Foundation   Data model, storage, migrations                     Layout, navigation, shared components
+
+ Features     F1 Learning paths, F2 Notes, F4 Quizzes             F3 Progress & streaks, F5 Study planner,
+                                                                  dashboard
+
+ Extended     AI services, transcript processing, generation      Auth, progress/planner endpoints, React
+              endpoints                                           dashboard
+
+ Shared       Tests for own services, PR reviews of partner's     Tests for own services, PR reviews of partner's
+              work, README sections                               work, deployment
+
+
+The split is a suggestion; the team should agree on ownership in Week 1 and record it in CODEOWNERS
+and the README.
+
+
+
+17. Learning goals
+Course covered: Frontend Development Basics, with an optional extended track in Python backend
+development and AI integration.
+Core learning goals
+
+Students should be able to:
+
+    1. Build responsive layouts with HTML5, CSS3, Flexbox, Grid, and Bootstrap 5.
+    2. Manipulate the DOM and handle form submissions and browser events.
+    3. Implement create, read, update, and delete operations for course data.
+    4. Persist and retrieve data using localStorage or JSON files, including schema migration.
+    5. Validate user input and provide clear error messages.
+    6. Organize JavaScript into reusable functions and ES modules, keeping business logic in pure,
+       testable functions.
+   7. Use Git and GitHub with clean commits, issues, pull requests, and a documented repository.
+   8. Build responsive course and lesson-management interfaces.
+   9. Calculate derived values such as completion percentage, total study duration, streaks, quiz
+      scores, and topic performance.
+  10. Implement a scheduling algorithm with date handling and constraints (study planner).
+  11. Present data accessibly with charts and text alternatives.
+  12. Deploy a working demo and test it across screen sizes.
+
+Extended learning goals
+
+       Build REST APIs using FastAPI.
+       Design relational database schemas and migrations.
+       Implement JWT authentication and role-based access control.
+       Process transcripts and handle asynchronous tasks.
+       Generate learning paths, notes, and quizzes from educational content, and validate AI output with
+       schemas.
+       Document APIs with OpenAPI/Swagger.
+       Write unit and integration tests.
+       Containerize services with Docker and configure CI/CD with GitHub Actions.
+       Measure API latency, test coverage, and security risks.
+
+Catalog-aligned quality targets
+
+ Metric             Target
+
+ API latency        Under 150 ms for defined representative endpoints under the agreed test conditions
+
+ Test coverage      At least 85 % for the agreed extended-backend test scope; 100 % of planner, streak,
+                    scoring, and topic-classification rules covered by unit tests in the core demo
+
+ API                All implemented endpoints documented with request/response schemas
+ documentation
+
+ Security           Authentication, authorization, input validation, and OWASP-aligned checks
+
+ Persistence        Core course, progress, notes, quiz, and plan changes survive reloads; extended data
+                    persists in PostgreSQL
+
+ Reliability        Critical-path tests pass, with useful handling of unavailable transcripts and failed generation
+                    requests
+ Metric                Target
+
+ Responsiveness        Core path generation (rule-based) and plan generation complete in under 2 seconds for a
+                       50-lesson course
+
+
+API latency should be measured separately for ordinary CRUD endpoints and AI/transcript-generation
+tasks. External AI operations should not be expected to consistently finish within 150 ms.
+
+
+
+18. Milestones
+The original catalog describes a four-week core demo and a longer full-stack build. The following plan
+keeps the core deliverable achievable while adding the five features and mapping the extended work to
+the catalog.
+
+Core four-week demo
+
+ Phase      Planned work                                                              Exit criteria
+
+ Week       Project brief, GitHub repo setup (structure, templates, labels, CI),      Dashboard works and sample
+ 1          wireframes for all screens, Bootstrap layout, course dashboard,           courses display correctly; CI
+            data model v0.3 with modules/topics, sample data (courses, paths,         runs
+            notes, question bank)
+
+ Week       Create/edit course forms, lesson & module management, validation,         Users can create a course,
+ 2          localStorage persistence, F1 learning-goal form + rule-based path         generate and edit a path, read
+            generator + editing/reorder/regenerate, F2 notes panel with editing       and edit notes, and reopen
+                                                                                      everything after refresh
+
+ Week       F3 progress dashboard, study timer, daily goal, streaks, weekly           Progress, streak, and quiz
+ 3          activity; F4 quiz flow, scoring, topic performance, weak topics,          calculations pass unit tests and
+            recommendations, history; unit tests for services                         display correctly on laptop and
+                                                                                      phone widths
+
+ Week       F5 study planner (generate, skip, reschedule, recalculate);               Deployed core application is
+ 4          search/filter; empty/error states; responsive and accessibility           usable end to end and
+            testing; usability feedback; bug fixes; README, screenshots, test         documented
+            checklist, deployment, final demo
+
+
+
+     If Week 4 is at risk, the fallback order for cutting scope is: search/filter → planner weekly view (keep
+     Today view) → adaptive selection (keep scoring and weak topics). F3 and F4 scoring must not be
+     cut.
+
+
+
+Extended full-stack track
+
+ Phase       Planned work                                                      Exit criteria
+
+ Weeks       Architecture, PostgreSQL schema (incl. modules, topics,           CRUD API and authentication tests
+ 1–2         notes, sessions, plans), FastAPI setup, migrations,               pass
+             authentication, learner profile, core CRUD endpoints
+ Phase      Planned work                                                   Exit criteria
+
+ Weeks      Transcript processing, F1 AI path generation and               Sample supported videos can be
+ 3–4        regeneration, F2 AI notes generation, F4 AI quiz generation    processed or gracefully rejected; AI
+            with topic tags, scoring and topic-performance endpoints       output passes schema validation
+
+ Weeks      React dashboard, API integration, F3 progress/streak           Frontend and backend critical flows for
+ 5–6        endpoints, F5 planner endpoints incl. revision tasks,          F1–F5 work together
+            asynchronous tasks, OpenAPI documentation, integration
+            tests
+
+ Week 7     Performance benchmarks, security checks, Docker                Reproducible deployment and final test
+            Compose, CI/CD, deployment and documentation                   evidence are available
+
+
+Priority rule: Do not delay the core dashboard and course-management workflow for AI integrations.
+The extended track should build on a working core rather than replace it.
+
+
+
+19. Evaluation
+
+Core demo evaluation
+
+ Area                                   Weight    Evidence
+
+ Functional course management and       20 %      Create, edit, list, and persist courses, modules, and lessons;
+ learning paths (F1)                              generated path is editable
+
+ Learning features (F2–F5)              20 %      Notes, progress and streaks, quiz scoring and weak topics, and
+                                                  study planner work with sample data
+
+ Frontend design and                    15 %      Bootstrap layout, phone/laptop screenshots, accessible
+ responsiveness                                   controls and charts
+
+ Data handling and validation           15 %      Correct persistence, validation, and calculations (progress,
+                                                  streak, score, topic labels, plan)
+
+ Code quality and Git workflow          15 %      Reusable functions, pure services, repository structure as in
+                                                  Section 16, meaningful commits, reviewed PRs
+
+ Testing and documentation              15 %      Unit tests for services, critical-path checklist, README, sample
+                                                  data, deployed demo
+
+
+Extended evaluation
+
+        FastAPI endpoints follow documented contracts.
+        PostgreSQL schema and migrations work from a clean setup.
+        JWT authentication and role checks block unauthorized operations.
+        Playlist processing handles supported and unsupported cases.
+        AI-generated learning paths have modules, a clear lesson order, and a prerequisite model, and
+        regeneration preserves locked items.
+        Transcript-based notes and quiz generation provide usable, schema-valid content and handle
+        failures.
+        Topic performance and recommendations are computed server-side and match the core rules.
+        Study plans are persisted and recalculated correctly.
+        API documentation is available through OpenAPI/Swagger.
+        Unit and integration tests achieve at least 85 % coverage for the agreed scope.
+        Representative API performance is benchmarked.
+        Docker Compose starts the required services and deployment instructions are reproducible.
+
+Mandatory core acceptance checklist
+
+        ☐ Dashboard displays sample courses, today's plan, and streak.
+        ☐ Users can create and edit a course.
+        ☐ Invalid form submissions show helpful messages.
+        ☐ Users can enter a learning goal and generate a module-based path with durations and
+        prerequisites.
+        ☐ Lessons and modules can be added, edited, removed, reordered, and regenerated; locked edits
+        survive.
+        ☐ Lessons show summary, key concepts, takeaways, revision notes, and practice tasks, and
+        notes can be edited.
+        ☐ Course, lesson, notes, quiz, session, and plan data persist after refresh.
+        ☐ Completion %, study time, time remaining, daily goal, streaks, and weekly activity update
+        correctly.
+        ☐ Quizzes are scored automatically; topic performance, weak topics, recommendations, and
+        history display.
+        ☐ Study plan is generated from availability and deadline; missed tasks can be rescheduled; known
+        content can be skipped; changes trigger recalculation.
+        ☐ Empty, error, and success states are handled.
+        ☐ The application works on phone-width and laptop screens.
+        ☐ The repository follows the agreed structure and contains sample data, screenshots, tests, and
+        setup instructions.
+        ☐ Deployed demo and demonstration are available.
+
+Expected core output: A working LearnPath AI demo for self-learners and tutors covering course
+management, personalized learning paths, lesson notes, progress and streak tracking, quizzes with
+weak-topic detection, and a study planner.
+
+Expected extended output: A production-style LearnPath AI REST API, PostgreSQL schema and
+migrations, JWT authentication and RBAC, React dashboard, transcript processing and AI generation of
+paths, notes, and quizzes, progress and planner services, API documentation, test suite, Docker bundle,
+and performance/security evidence.
+
+
+
+20. Sign-off
+
+ Role                                  Name                          Date         Approved
+
+ Student 1                             Himanshu Rai
+
+ Student 2                             Muskan Yadav
+
+ Mentor / Reviewer
+
