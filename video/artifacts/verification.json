@@ -1,0 +1,1670 @@
+{
+  "video": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/LearnPath-AI-Final-Submission.mp4",
+  "videoSha256": "c3e06f6e40f6a26232b6f4db490ffbf9b95b2d88515d5aff9b61839aa36e35ad",
+  "sourceAudio": "/Users/shubhmohta/Downloads/LearnPath-AI-Voiceover.mp3",
+  "sourceSha256": "736b8789ae33f95e1ebe7a0617c03c2c36c5ef5fab470640cd6a11caa8605246",
+  "duration": 180.08,
+  "narrationDuration": 180.08,
+  "syncOffsetRemoved": 1.84,
+  "passed": true,
+  "checks": [
+    {
+      "passed": true,
+      "check": "1920 \u00d7 1080 viewport",
+      "details": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "passed": true,
+      "check": "Constant 30 FPS",
+      "details": "30/1"
+    },
+    {
+      "passed": true,
+      "check": "H.264 video with broadly compatible pixel format",
+      "details": "h264"
+    },
+    {
+      "passed": true,
+      "check": "AAC narration present",
+      "details": {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "44100",
+        "channels": 1,
+        "channel_layout": "mono",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 7941528,
+        "duration": "180.080000",
+        "bit_rate": "156482",
+        "nb_frames": "7757",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    },
+    {
+      "passed": true,
+      "check": "Video matches narration within one frame",
+      "details": {
+        "video": 180.08,
+        "narration": 180.08,
+        "difference": 0.0
+      }
+    },
+    {
+      "passed": true,
+      "check": "Original voiceover file unchanged",
+      "details": null
+    },
+    {
+      "passed": true,
+      "check": "No browser page or console errors",
+      "details": {
+        "page": [],
+        "console": []
+      }
+    },
+    {
+      "passed": true,
+      "check": "No horizontal layout overflow in recorded actions",
+      "details": null
+    },
+    {
+      "passed": true,
+      "check": "All actions follow the narration master clock",
+      "details": {
+        "maximumLatenessSeconds": 0.025020707999644287
+      }
+    },
+    {
+      "passed": true,
+      "check": "Course management ready before spoken introduction",
+      "details": {
+        "scene": "courses",
+        "spokenStart": 35.82,
+        "pageReady": 35.58181875000082,
+        "lead": 0.23818124999917956
+      }
+    },
+    {
+      "passed": true,
+      "check": "Personalized learning paths ready before spoken introduction",
+      "details": {
+        "scene": "paths",
+        "spokenStart": 42.54,
+        "pageReady": 40.078415791002044,
+        "lead": 2.461584208997955
+      }
+    },
+    {
+      "passed": true,
+      "check": "Lesson workspace & notes ready before spoken introduction",
+      "details": {
+        "scene": "lesson",
+        "spokenStart": 66.56,
+        "pageReady": 66.2616484579994,
+        "lead": 0.2983515420006029
+      }
+    },
+    {
+      "passed": true,
+      "check": "Progress analytics ready before spoken introduction",
+      "details": {
+        "scene": "progress",
+        "spokenStart": 82.4,
+        "pageReady": 82.09469404099946,
+        "lead": 0.3053059590005489
+      }
+    },
+    {
+      "passed": true,
+      "check": "Quiz and results ready before spoken introduction",
+      "details": {
+        "scene": "quiz",
+        "spokenStart": 97.76,
+        "pageReady": 97.46015129100124,
+        "lead": 0.29984870899876626
+      }
+    },
+    {
+      "passed": true,
+      "check": "Personalized study planner ready before spoken introduction",
+      "details": {
+        "scene": "planner",
+        "spokenStart": 117.44,
+        "pageReady": 117.14238012500209,
+        "lead": 0.2976198749979062
+      }
+    },
+    {
+      "passed": true,
+      "check": "Current frontend implementation ready before spoken introduction",
+      "details": {
+        "scene": "frontend",
+        "spokenStart": 134.52,
+        "pageReady": 134.27898608300166,
+        "lead": 0.24101391699835517
+      }
+    },
+    {
+      "passed": true,
+      "check": "Future improvements \u2014 clearly planned ready before spoken introduction",
+      "details": {
+        "scene": "future",
+        "spokenStart": 150.88,
+        "pageReady": 150.6257611660003,
+        "lead": 0.25423883399969327
+      }
+    },
+    {
+      "passed": true,
+      "check": "Product mission ready before spoken introduction",
+      "details": {
+        "scene": "mission",
+        "spokenStart": 161.78,
+        "pageReady": 161.6741256250025,
+        "lead": 0.10587437499751218
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame intro at 1.000s matches storyboard",
+      "details": {
+        "id": "intro",
+        "at": 1.0,
+        "anchor": "Hello everyone",
+        "expectedRoute": "dashboard",
+        "selector": ".continue-card",
+        "file": "reference-intro.png",
+        "meanAbsolutePixelError": 1.1540533304214478,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9998024645069202,
+        "recordedRoute": "dashboard",
+        "actualCheckpoint": 1.0005841250022058,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/01-intro.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame dashboard at 27.560s matches storyboard",
+      "details": {
+        "id": "dashboard",
+        "at": 27.56,
+        "anchor": "Starting with the dashboard",
+        "expectedRoute": "dashboard",
+        "selector": ".course-grid",
+        "file": "reference-dashboard.png",
+        "meanAbsolutePixelError": 1.1283775568008423,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.999819248135811,
+        "recordedRoute": "dashboard",
+        "actualCheckpoint": 27.561066583002685,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/02-dashboard.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame courses at 38.390s matches storyboard",
+      "details": {
+        "id": "courses",
+        "at": 38.39,
+        "anchor": "add learning resources",
+        "expectedRoute": "courses/new",
+        "selector": "#course-form",
+        "file": "reference-courses.png",
+        "meanAbsolutePixelError": 1.1069457530975342,
+        "largeDifferenceFraction": 7.71604938271605e-06,
+        "globalSSIM": 0.9988875693320173,
+        "recordedRoute": "courses/new",
+        "actualCheckpoint": 38.39113441600057,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/03-courses.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame paths at 43.040s matches storyboard",
+      "details": {
+        "id": "paths",
+        "at": 43.04,
+        "anchor": "One of the main features",
+        "expectedRoute": "path",
+        "selector": ".course-overview",
+        "file": "reference-paths.png",
+        "meanAbsolutePixelError": 1.040558934211731,
+        "largeDifferenceFraction": 1.4467592592592592e-06,
+        "globalSSIM": 0.9994483977532965,
+        "recordedRoute": "path/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+        "actualCheckpoint": 43.041160750002746,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/04-paths.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame goal at 52.290s matches storyboard",
+      "details": {
+        "id": "goal",
+        "at": 52.29,
+        "anchor": "current knowledge level",
+        "expectedRoute": "goal",
+        "selector": "#goal-form",
+        "file": "reference-goal.png",
+        "meanAbsolutePixelError": 1.0626696348190308,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9992311694427324,
+        "recordedRoute": "goal/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+        "actualCheckpoint": 52.29119204100061,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/05-goal.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame generated-path at 62.080s matches storyboard",
+      "details": {
+        "id": "generated-path",
+        "at": 62.08,
+        "anchor": "using rule based logic",
+        "expectedRoute": "path",
+        "selector": ".roadmap",
+        "file": "reference-generated-path.png",
+        "meanAbsolutePixelError": 0.9973350763320923,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9991631323395566,
+        "recordedRoute": "path/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+        "actualCheckpoint": 62.08112845800133,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/06-generated-path.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame lesson at 67.210s matches storyboard",
+      "details": {
+        "id": "lesson",
+        "at": 67.21,
+        "anchor": "Moving to the lesson workspace",
+        "expectedRoute": "lesson",
+        "selector": ".timer-card",
+        "file": "reference-lesson.png",
+        "meanAbsolutePixelError": 1.1142961978912354,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9992162771708822,
+        "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+        "actualCheckpoint": 67.21112341600019,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/07-lesson.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame notes at 71.300s matches storyboard",
+      "details": {
+        "id": "notes",
+        "at": 71.3,
+        "anchor": "important concepts",
+        "expectedRoute": "lesson",
+        "selector": ".concept-grid",
+        "file": "reference-notes.png",
+        "meanAbsolutePixelError": 1.0258995294570923,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9991373311452985,
+        "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+        "actualCheckpoint": 71.30173650000143,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/08-notes.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame revision at 72.990s matches storyboard",
+      "details": {
+        "id": "revision",
+        "at": 72.99,
+        "anchor": "revision notes",
+        "expectedRoute": "lesson",
+        "selector": "#revision",
+        "file": "reference-revision.png",
+        "meanAbsolutePixelError": 0.9807185530662537,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9988107129808468,
+        "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+        "actualCheckpoint": 72.9911922909996,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/09-revision.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame timer at 77.250s matches storyboard",
+      "details": {
+        "id": "timer",
+        "at": 77.25,
+        "anchor": "track the time they spend studying",
+        "expectedRoute": "lesson",
+        "selector": ".timer-display",
+        "file": "reference-timer.png",
+        "meanAbsolutePixelError": 1.0956255197525024,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9993365489874791,
+        "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+        "actualCheckpoint": 77.25116812499982,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/10-timer.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame completed at 80.790s matches storyboard",
+      "details": {
+        "id": "completed",
+        "at": 80.79,
+        "anchor": "progress is updated automatically",
+        "expectedRoute": "lesson",
+        "selector": ".lesson-checkpoint",
+        "file": "reference-completed.png",
+        "meanAbsolutePixelError": 1.1155074834823608,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9992692385277208,
+        "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+        "actualCheckpoint": 80.79112912500204,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/11-completed.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame progress at 83.050s matches storyboard",
+      "details": {
+        "id": "progress",
+        "at": 83.05,
+        "anchor": "Another important feature is the progress dashboard",
+        "expectedRoute": "progress",
+        "selector": ".progress-editorial",
+        "file": "reference-progress.png",
+        "meanAbsolutePixelError": 1.0980534553527832,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9993136126371714,
+        "recordedRoute": "progress",
+        "actualCheckpoint": 83.05099775000053,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/12-progress.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame activity at 91.340s matches storyboard",
+      "details": {
+        "id": "activity",
+        "at": 91.34,
+        "anchor": "weekly activity",
+        "expectedRoute": "progress",
+        "selector": ".activity-chart",
+        "file": "reference-activity.png",
+        "meanAbsolutePixelError": 1.0367473363876343,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9987005350920384,
+        "recordedRoute": "progress",
+        "actualCheckpoint": 91.34112912500132,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/13-activity.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame quiz at 99.900s matches storyboard",
+      "details": {
+        "id": "quiz",
+        "at": 99.9,
+        "anchor": "Learners can attempt practice questions",
+        "expectedRoute": "quiz",
+        "selector": ".question-card",
+        "file": "reference-quiz.png",
+        "meanAbsolutePixelError": 1.056259036064148,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9990189524688294,
+        "recordedRoute": "quiz",
+        "actualCheckpoint": 99.9011341660007,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/14-quiz.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame quiz-results at 103.850s matches storyboard",
+      "details": {
+        "id": "quiz-results",
+        "at": 103.85,
+        "anchor": "instantly view their scores",
+        "expectedRoute": "results",
+        "selector": ".result-score",
+        "file": "reference-quiz-results.png",
+        "meanAbsolutePixelError": 1.0036908388137817,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.999191794160022,
+        "recordedRoute": "results/video-dom-practice",
+        "actualCheckpoint": 103.85118679100196,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/15-quiz-results.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame explanations at 105.570s matches storyboard",
+      "details": {
+        "id": "explanations",
+        "at": 105.57,
+        "anchor": "explanations",
+        "expectedRoute": "results",
+        "selector": ".answer-review",
+        "file": "reference-explanations.png",
+        "meanAbsolutePixelError": 0.9884641766548157,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9991679463301542,
+        "recordedRoute": "results/video-dom-practice",
+        "actualCheckpoint": 105.5712139160023,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/16-explanations.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame topics at 109.000s matches storyboard",
+      "details": {
+        "id": "topics",
+        "at": 109.0,
+        "anchor": "different topics",
+        "expectedRoute": "results",
+        "selector": ".topic-performance",
+        "file": "reference-topics.png",
+        "meanAbsolutePixelError": 0.9473989009857178,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9989307838292535,
+        "recordedRoute": "results/video-dom-practice",
+        "actualCheckpoint": 109.00119800000175,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/17-topics.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame recommendations at 115.060s matches storyboard",
+      "details": {
+        "id": "recommendations",
+        "at": 115.06,
+        "anchor": "recommend topics and lessons for revision",
+        "expectedRoute": "results",
+        "selector": ".revision-card",
+        "file": "reference-recommendations.png",
+        "meanAbsolutePixelError": 0.9946175813674927,
+        "largeDifferenceFraction": 0.000232445987654321,
+        "globalSSIM": 0.9938557733611031,
+        "recordedRoute": "results/video-dom-practice",
+        "actualCheckpoint": 115.06106554100188,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/18-recommendations.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame planner at 118.240s matches storyboard",
+      "details": {
+        "id": "planner",
+        "at": 118.24,
+        "anchor": "Weve also developed a personalized study planner",
+        "expectedRoute": "planner",
+        "selector": ".week-grid",
+        "file": "reference-planner.png",
+        "meanAbsolutePixelError": 1.164201021194458,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.998901542190596,
+        "recordedRoute": "planner",
+        "actualCheckpoint": 118.24114491600267,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/19-planner.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame schedule at 126.440s matches storyboard",
+      "details": {
+        "id": "schedule",
+        "at": 126.44,
+        "anchor": "practical study schedule",
+        "expectedRoute": "planner",
+        "selector": ".week-grid",
+        "file": "reference-schedule.png",
+        "meanAbsolutePixelError": 1.1556071043014526,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9989215427925254,
+        "recordedRoute": "planner",
+        "actualCheckpoint": 126.44073520800157,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/20-schedule.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame recalculated at 133.140s matches storyboard",
+      "details": {
+        "id": "recalculated",
+        "at": 133.14,
+        "anchor": "completed progress",
+        "expectedRoute": "planner",
+        "selector": ".task-card.done",
+        "file": "reference-recalculated.png",
+        "meanAbsolutePixelError": 1.101036548614502,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.999161180460644,
+        "recordedRoute": "planner",
+        "actualCheckpoint": 133.14110620800056,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/21-recalculated.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame frontend at 139.700s matches storyboard",
+      "details": {
+        "id": "frontend",
+        "at": 139.7,
+        "anchor": "intuitive user experience",
+        "expectedRoute": "dashboard",
+        "selector": ".continue-card",
+        "file": "reference-frontend.png",
+        "meanAbsolutePixelError": 1.14162015914917,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.999813883763852,
+        "recordedRoute": "dashboard",
+        "actualCheckpoint": 139.70111312500012,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/22-frontend.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame local-storage at 146.520s matches storyboard",
+      "details": {
+        "id": "local-storage",
+        "at": 146.52,
+        "anchor": "local browser storage",
+        "expectedRoute": "settings",
+        "selector": ".local-data-panel",
+        "file": "reference-local-storage.png",
+        "meanAbsolutePixelError": 1.0552526712417603,
+        "largeDifferenceFraction": 1.9290123456790124e-06,
+        "globalSSIM": 0.9991340570688432,
+        "recordedRoute": "settings",
+        "actualCheckpoint": 146.52106795800137,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/23-local-storage.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame future at 156.560s matches storyboard",
+      "details": {
+        "id": "future",
+        "at": 156.56,
+        "anchor": "video transcript processing",
+        "expectedRoute": "course",
+        "selector": "#video-roadmap-label",
+        "file": "reference-future.png",
+        "meanAbsolutePixelError": 1.0707123279571533,
+        "largeDifferenceFraction": 9.645061728395062e-07,
+        "globalSSIM": 0.9994655630657782,
+        "recordedRoute": "course/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+        "actualCheckpoint": 156.56110645800072,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/24-future.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame mission at 166.900s matches storyboard",
+      "details": {
+        "id": "mission",
+        "at": 166.9,
+        "anchor": "clear personalized and manageable learning experience",
+        "expectedRoute": "paths",
+        "selector": ".path-preview",
+        "file": "reference-mission.png",
+        "meanAbsolutePixelError": 0.9388105869293213,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9989264732708067,
+        "recordedRoute": "paths",
+        "actualCheckpoint": 166.90115375000096,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/25-mission.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Narration frame closing at 178.400s matches storyboard",
+      "details": {
+        "id": "closing",
+        "at": 178.4,
+        "anchor": "Thank you for watching",
+        "expectedRoute": "dashboard",
+        "selector": ".brand",
+        "file": "reference-closing.png",
+        "meanAbsolutePixelError": 1.1342054605484009,
+        "largeDifferenceFraction": 0.0,
+        "globalSSIM": 0.9998229369393683,
+        "recordedRoute": "dashboard",
+        "actualCheckpoint": 178.40114212499975,
+        "matched": true,
+        "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/26-closing.png"
+      }
+    },
+    {
+      "passed": true,
+      "check": "Complete video decodes successfully",
+      "details": null
+    },
+    {
+      "passed": true,
+      "check": "No black-frame intervals in the complete video",
+      "details": null
+    },
+    {
+      "passed": true,
+      "check": "Original narration waveform is preserved and aligned",
+      "details": {
+        "correlation": 0.9999777171507689,
+        "sourceSamples": 2881280,
+        "outputSamples": 2881280
+      }
+    },
+    {
+      "passed": true,
+      "check": "Audio is audible, not missing or silent",
+      "details": null
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Course collection ready before course narration",
+      "details": {
+        "pixelChange": 33.98616409301758
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Open real course creation form",
+      "details": {
+        "pixelChange": 8.480118751525879
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show existing modules while structured lessons are described",
+      "details": {
+        "pixelChange": 9.225625991821289
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Learning path section is visible before its introduction",
+      "details": {
+        "pixelChange": 8.833674430847168
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Review ordered modules and skip suggestions",
+      "details": {
+        "pixelChange": 10.547636032104492
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show the next available module and prerequisites",
+      "details": {
+        "pixelChange": 4.778470039367676
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Lesson workspace ready before its narration",
+      "details": {
+        "pixelChange": 15.651658058166504
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Bring objectives and sample summary into view",
+      "details": {
+        "pixelChange": 17.9126033782959
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show summary and key concepts together",
+      "details": {
+        "pixelChange": 10.61535358428955
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show actual editable revision notes",
+      "details": {
+        "pixelChange": 5.916420936584473
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Return to timer before the timer explanation",
+      "details": {
+        "pixelChange": 15.006522178649902
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Progress analytics ready before progress narration",
+      "details": {
+        "pixelChange": 14.504485130310059
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show seven-day activity chart and goal",
+      "details": {
+        "pixelChange": 8.807199478149414
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Bring current and longest streak into view",
+      "details": {
+        "pixelChange": 7.429808616638184
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show recent learning activity",
+      "details": {
+        "pixelChange": 8.105688095092773
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Quiz hub ready before quiz narration",
+      "details": {
+        "pixelChange": 11.07537841796875
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Resume the real sample quiz with two remaining answers",
+      "details": {
+        "pixelChange": 8.439208984375
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Bring submission into view after the two answers",
+      "details": {
+        "pixelChange": 5.930820941925049
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show correct answers and explanations as they are mentioned",
+      "details": {
+        "pixelChange": 10.040509223937988
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show topic-wise classification",
+      "details": {
+        "pixelChange": 8.036508560180664
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show weak-topic revision lessons and recommendations",
+      "details": {
+        "pixelChange": 12.421868324279785
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Study planner ready before planner introduction",
+      "details": {
+        "pixelChange": 11.452460289001465
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Return to the implemented frontend overview",
+      "details": {
+        "pixelChange": 35.752628326416016
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show the honest local-data and sample-content explanation",
+      "details": {
+        "pixelChange": 36.70460510253906
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show existing overview while future work is described",
+      "details": {
+        "pixelChange": 13.220577239990234
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Show organized learning roadmaps for the mission statement",
+      "details": {
+        "pixelChange": 14.21424674987793
+      }
+    },
+    {
+      "passed": true,
+      "check": "Visible transition: Return to branded dashboard for the closing mission",
+      "details": {
+        "pixelChange": 34.994808197021484
+      }
+    }
+  ],
+  "sceneReadiness": [
+    {
+      "scene": "courses",
+      "spokenStart": 35.82,
+      "pageReady": 35.58181875000082,
+      "lead": 0.23818124999917956
+    },
+    {
+      "scene": "paths",
+      "spokenStart": 42.54,
+      "pageReady": 40.078415791002044,
+      "lead": 2.461584208997955
+    },
+    {
+      "scene": "lesson",
+      "spokenStart": 66.56,
+      "pageReady": 66.2616484579994,
+      "lead": 0.2983515420006029
+    },
+    {
+      "scene": "progress",
+      "spokenStart": 82.4,
+      "pageReady": 82.09469404099946,
+      "lead": 0.3053059590005489
+    },
+    {
+      "scene": "quiz",
+      "spokenStart": 97.76,
+      "pageReady": 97.46015129100124,
+      "lead": 0.29984870899876626
+    },
+    {
+      "scene": "planner",
+      "spokenStart": 117.44,
+      "pageReady": 117.14238012500209,
+      "lead": 0.2976198749979062
+    },
+    {
+      "scene": "frontend",
+      "spokenStart": 134.52,
+      "pageReady": 134.27898608300166,
+      "lead": 0.24101391699835517
+    },
+    {
+      "scene": "future",
+      "spokenStart": 150.88,
+      "pageReady": 150.6257611660003,
+      "lead": 0.25423883399969327
+    },
+    {
+      "scene": "mission",
+      "spokenStart": 161.78,
+      "pageReady": 161.6741256250025,
+      "lead": 0.10587437499751218
+    }
+  ],
+  "frames": [
+    {
+      "id": "intro",
+      "at": 1.0,
+      "anchor": "Hello everyone",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card",
+      "file": "reference-intro.png",
+      "meanAbsolutePixelError": 1.1540533304214478,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9998024645069202,
+      "recordedRoute": "dashboard",
+      "actualCheckpoint": 1.0005841250022058,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/01-intro.png"
+    },
+    {
+      "id": "dashboard",
+      "at": 27.56,
+      "anchor": "Starting with the dashboard",
+      "expectedRoute": "dashboard",
+      "selector": ".course-grid",
+      "file": "reference-dashboard.png",
+      "meanAbsolutePixelError": 1.1283775568008423,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.999819248135811,
+      "recordedRoute": "dashboard",
+      "actualCheckpoint": 27.561066583002685,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/02-dashboard.png"
+    },
+    {
+      "id": "courses",
+      "at": 38.39,
+      "anchor": "add learning resources",
+      "expectedRoute": "courses/new",
+      "selector": "#course-form",
+      "file": "reference-courses.png",
+      "meanAbsolutePixelError": 1.1069457530975342,
+      "largeDifferenceFraction": 7.71604938271605e-06,
+      "globalSSIM": 0.9988875693320173,
+      "recordedRoute": "courses/new",
+      "actualCheckpoint": 38.39113441600057,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/03-courses.png"
+    },
+    {
+      "id": "paths",
+      "at": 43.04,
+      "anchor": "One of the main features",
+      "expectedRoute": "path",
+      "selector": ".course-overview",
+      "file": "reference-paths.png",
+      "meanAbsolutePixelError": 1.040558934211731,
+      "largeDifferenceFraction": 1.4467592592592592e-06,
+      "globalSSIM": 0.9994483977532965,
+      "recordedRoute": "path/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "actualCheckpoint": 43.041160750002746,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/04-paths.png"
+    },
+    {
+      "id": "goal",
+      "at": 52.29,
+      "anchor": "current knowledge level",
+      "expectedRoute": "goal",
+      "selector": "#goal-form",
+      "file": "reference-goal.png",
+      "meanAbsolutePixelError": 1.0626696348190308,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9992311694427324,
+      "recordedRoute": "goal/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "actualCheckpoint": 52.29119204100061,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/05-goal.png"
+    },
+    {
+      "id": "generated-path",
+      "at": 62.08,
+      "anchor": "using rule based logic",
+      "expectedRoute": "path",
+      "selector": ".roadmap",
+      "file": "reference-generated-path.png",
+      "meanAbsolutePixelError": 0.9973350763320923,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9991631323395566,
+      "recordedRoute": "path/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "actualCheckpoint": 62.08112845800133,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/06-generated-path.png"
+    },
+    {
+      "id": "lesson",
+      "at": 67.21,
+      "anchor": "Moving to the lesson workspace",
+      "expectedRoute": "lesson",
+      "selector": ".timer-card",
+      "file": "reference-lesson.png",
+      "meanAbsolutePixelError": 1.1142961978912354,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9992162771708822,
+      "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+      "actualCheckpoint": 67.21112341600019,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/07-lesson.png"
+    },
+    {
+      "id": "notes",
+      "at": 71.3,
+      "anchor": "important concepts",
+      "expectedRoute": "lesson",
+      "selector": ".concept-grid",
+      "file": "reference-notes.png",
+      "meanAbsolutePixelError": 1.0258995294570923,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9991373311452985,
+      "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+      "actualCheckpoint": 71.30173650000143,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/08-notes.png"
+    },
+    {
+      "id": "revision",
+      "at": 72.99,
+      "anchor": "revision notes",
+      "expectedRoute": "lesson",
+      "selector": "#revision",
+      "file": "reference-revision.png",
+      "meanAbsolutePixelError": 0.9807185530662537,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9988107129808468,
+      "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+      "actualCheckpoint": 72.9911922909996,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/09-revision.png"
+    },
+    {
+      "id": "timer",
+      "at": 77.25,
+      "anchor": "track the time they spend studying",
+      "expectedRoute": "lesson",
+      "selector": ".timer-display",
+      "file": "reference-timer.png",
+      "meanAbsolutePixelError": 1.0956255197525024,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9993365489874791,
+      "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+      "actualCheckpoint": 77.25116812499982,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/10-timer.png"
+    },
+    {
+      "id": "completed",
+      "at": 80.79,
+      "anchor": "progress is updated automatically",
+      "expectedRoute": "lesson",
+      "selector": ".lesson-checkpoint",
+      "file": "reference-completed.png",
+      "meanAbsolutePixelError": 1.1155074834823608,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9992692385277208,
+      "recordedRoute": "lesson/9f192d57-ab49-4d10-b8e1-89f100e72fcd/61c87436-4046-419f-a6b0-69fec7f7652f",
+      "actualCheckpoint": 80.79112912500204,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/11-completed.png"
+    },
+    {
+      "id": "progress",
+      "at": 83.05,
+      "anchor": "Another important feature is the progress dashboard",
+      "expectedRoute": "progress",
+      "selector": ".progress-editorial",
+      "file": "reference-progress.png",
+      "meanAbsolutePixelError": 1.0980534553527832,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9993136126371714,
+      "recordedRoute": "progress",
+      "actualCheckpoint": 83.05099775000053,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/12-progress.png"
+    },
+    {
+      "id": "activity",
+      "at": 91.34,
+      "anchor": "weekly activity",
+      "expectedRoute": "progress",
+      "selector": ".activity-chart",
+      "file": "reference-activity.png",
+      "meanAbsolutePixelError": 1.0367473363876343,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9987005350920384,
+      "recordedRoute": "progress",
+      "actualCheckpoint": 91.34112912500132,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/13-activity.png"
+    },
+    {
+      "id": "quiz",
+      "at": 99.9,
+      "anchor": "Learners can attempt practice questions",
+      "expectedRoute": "quiz",
+      "selector": ".question-card",
+      "file": "reference-quiz.png",
+      "meanAbsolutePixelError": 1.056259036064148,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9990189524688294,
+      "recordedRoute": "quiz",
+      "actualCheckpoint": 99.9011341660007,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/14-quiz.png"
+    },
+    {
+      "id": "quiz-results",
+      "at": 103.85,
+      "anchor": "instantly view their scores",
+      "expectedRoute": "results",
+      "selector": ".result-score",
+      "file": "reference-quiz-results.png",
+      "meanAbsolutePixelError": 1.0036908388137817,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.999191794160022,
+      "recordedRoute": "results/video-dom-practice",
+      "actualCheckpoint": 103.85118679100196,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/15-quiz-results.png"
+    },
+    {
+      "id": "explanations",
+      "at": 105.57,
+      "anchor": "explanations",
+      "expectedRoute": "results",
+      "selector": ".answer-review",
+      "file": "reference-explanations.png",
+      "meanAbsolutePixelError": 0.9884641766548157,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9991679463301542,
+      "recordedRoute": "results/video-dom-practice",
+      "actualCheckpoint": 105.5712139160023,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/16-explanations.png"
+    },
+    {
+      "id": "topics",
+      "at": 109.0,
+      "anchor": "different topics",
+      "expectedRoute": "results",
+      "selector": ".topic-performance",
+      "file": "reference-topics.png",
+      "meanAbsolutePixelError": 0.9473989009857178,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9989307838292535,
+      "recordedRoute": "results/video-dom-practice",
+      "actualCheckpoint": 109.00119800000175,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/17-topics.png"
+    },
+    {
+      "id": "recommendations",
+      "at": 115.06,
+      "anchor": "recommend topics and lessons for revision",
+      "expectedRoute": "results",
+      "selector": ".revision-card",
+      "file": "reference-recommendations.png",
+      "meanAbsolutePixelError": 0.9946175813674927,
+      "largeDifferenceFraction": 0.000232445987654321,
+      "globalSSIM": 0.9938557733611031,
+      "recordedRoute": "results/video-dom-practice",
+      "actualCheckpoint": 115.06106554100188,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/18-recommendations.png"
+    },
+    {
+      "id": "planner",
+      "at": 118.24,
+      "anchor": "Weve also developed a personalized study planner",
+      "expectedRoute": "planner",
+      "selector": ".week-grid",
+      "file": "reference-planner.png",
+      "meanAbsolutePixelError": 1.164201021194458,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.998901542190596,
+      "recordedRoute": "planner",
+      "actualCheckpoint": 118.24114491600267,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/19-planner.png"
+    },
+    {
+      "id": "schedule",
+      "at": 126.44,
+      "anchor": "practical study schedule",
+      "expectedRoute": "planner",
+      "selector": ".week-grid",
+      "file": "reference-schedule.png",
+      "meanAbsolutePixelError": 1.1556071043014526,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9989215427925254,
+      "recordedRoute": "planner",
+      "actualCheckpoint": 126.44073520800157,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/20-schedule.png"
+    },
+    {
+      "id": "recalculated",
+      "at": 133.14,
+      "anchor": "completed progress",
+      "expectedRoute": "planner",
+      "selector": ".task-card.done",
+      "file": "reference-recalculated.png",
+      "meanAbsolutePixelError": 1.101036548614502,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.999161180460644,
+      "recordedRoute": "planner",
+      "actualCheckpoint": 133.14110620800056,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/21-recalculated.png"
+    },
+    {
+      "id": "frontend",
+      "at": 139.7,
+      "anchor": "intuitive user experience",
+      "expectedRoute": "dashboard",
+      "selector": ".continue-card",
+      "file": "reference-frontend.png",
+      "meanAbsolutePixelError": 1.14162015914917,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.999813883763852,
+      "recordedRoute": "dashboard",
+      "actualCheckpoint": 139.70111312500012,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/22-frontend.png"
+    },
+    {
+      "id": "local-storage",
+      "at": 146.52,
+      "anchor": "local browser storage",
+      "expectedRoute": "settings",
+      "selector": ".local-data-panel",
+      "file": "reference-local-storage.png",
+      "meanAbsolutePixelError": 1.0552526712417603,
+      "largeDifferenceFraction": 1.9290123456790124e-06,
+      "globalSSIM": 0.9991340570688432,
+      "recordedRoute": "settings",
+      "actualCheckpoint": 146.52106795800137,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/23-local-storage.png"
+    },
+    {
+      "id": "future",
+      "at": 156.56,
+      "anchor": "video transcript processing",
+      "expectedRoute": "course",
+      "selector": "#video-roadmap-label",
+      "file": "reference-future.png",
+      "meanAbsolutePixelError": 1.0707123279571533,
+      "largeDifferenceFraction": 9.645061728395062e-07,
+      "globalSSIM": 0.9994655630657782,
+      "recordedRoute": "course/9f192d57-ab49-4d10-b8e1-89f100e72fcd",
+      "actualCheckpoint": 156.56110645800072,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/24-future.png"
+    },
+    {
+      "id": "mission",
+      "at": 166.9,
+      "anchor": "clear personalized and manageable learning experience",
+      "expectedRoute": "paths",
+      "selector": ".path-preview",
+      "file": "reference-mission.png",
+      "meanAbsolutePixelError": 0.9388105869293213,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9989264732708067,
+      "recordedRoute": "paths",
+      "actualCheckpoint": 166.90115375000096,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/25-mission.png"
+    },
+    {
+      "id": "closing",
+      "at": 178.4,
+      "anchor": "Thank you for watching",
+      "expectedRoute": "dashboard",
+      "selector": ".brand",
+      "file": "reference-closing.png",
+      "meanAbsolutePixelError": 1.1342054605484009,
+      "largeDifferenceFraction": 0.0,
+      "globalSSIM": 0.9998229369393683,
+      "recordedRoute": "dashboard",
+      "actualCheckpoint": 178.40114212499975,
+      "matched": true,
+      "extractedFrame": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/verification-frames/26-closing.png"
+    }
+  ],
+  "motionTransitions": [
+    {
+      "label": "Course collection ready before course narration",
+      "start": 35.17175304100092,
+      "end": 35.70181875000082,
+      "pixelChange": 33.98616409301758
+    },
+    {
+      "label": "Open real course creation form",
+      "start": 36.27117287500223,
+      "end": 36.79985391600086,
+      "pixelChange": 8.480118751525879
+    },
+    {
+      "label": "Show existing modules while structured lessons are described",
+      "start": 39.671088375000544,
+      "end": 40.19841579100204,
+      "pixelChange": 9.225625991821289
+    },
+    {
+      "label": "Learning path section is visible before its introduction",
+      "start": 41.84114312500096,
+      "end": 42.497762125001024,
+      "pixelChange": 8.833674430847168
+    },
+    {
+      "label": "Review ordered modules and skip suggestions",
+      "start": 59.73054837500094,
+      "end": 60.63071237500218,
+      "pixelChange": 10.547636032104492
+    },
+    {
+      "label": "Show the next available module and prerequisites",
+      "start": 63.361194750001594,
+      "end": 64.26319637500012,
+      "pixelChange": 4.778470039367676
+    },
+    {
+      "label": "Lesson workspace ready before its narration",
+      "start": 65.86112766599982,
+      "end": 66.3816484579994,
+      "pixelChange": 15.651658058166504
+    },
+    {
+      "label": "Bring objectives and sample summary into view",
+      "start": 68.26118949999946,
+      "end": 69.0135089580009,
+      "pixelChange": 17.9126033782959
+    },
+    {
+      "label": "Show summary and key concepts together",
+      "start": 70.10112670800154,
+      "end": 70.81356616600272,
+      "pixelChange": 10.61535358428955
+    },
+    {
+      "label": "Show actual editable revision notes",
+      "start": 72.19116783300197,
+      "end": 72.8462413330027,
+      "pixelChange": 5.916420936584473
+    },
+    {
+      "label": "Return to timer before the timer explanation",
+      "start": 73.19112220800017,
+      "end": 73.89579104100005,
+      "pixelChange": 15.006522178649902
+    },
+    {
+      "label": "Progress analytics ready before progress narration",
+      "start": 81.70013120800141,
+      "end": 82.21469404099946,
+      "pixelChange": 14.504485130310059
+    },
+    {
+      "label": "Show seven-day activity chart and goal",
+      "start": 90.34116491599926,
+      "end": 91.09537766599999,
+      "pixelChange": 8.807199478149414
+    },
+    {
+      "label": "Bring current and longest streak into view",
+      "start": 91.35112320800036,
+      "end": 91.96266670800208,
+      "pixelChange": 7.429808616638184
+    },
+    {
+      "label": "Show recent learning activity",
+      "start": 93.39113924999984,
+      "end": 94.1458306249998,
+      "pixelChange": 8.105688095092773
+    },
+    {
+      "label": "Quiz hub ready before quiz narration",
+      "start": 97.06018445800001,
+      "end": 97.58015129100124,
+      "pixelChange": 11.07537841796875
+    },
+    {
+      "label": "Resume the real sample quiz with two remaining answers",
+      "start": 99.25118262499964,
+      "end": 99.78045270800169,
+      "pixelChange": 8.439208984375
+    },
+    {
+      "label": "Bring submission into view after the two answers",
+      "start": 101.13113175000254,
+      "end": 101.77812987500249,
+      "pixelChange": 5.930820941925049
+    },
+    {
+      "label": "Show correct answers and explanations as they are mentioned",
+      "start": 104.26117237500003,
+      "end": 104.96135058299944,
+      "pixelChange": 10.040509223937988
+    },
+    {
+      "label": "Show topic-wise classification",
+      "start": 106.90116574999993,
+      "end": 107.71141220799939,
+      "pixelChange": 8.036508560180664
+    },
+    {
+      "label": "Show weak-topic revision lessons and recommendations",
+      "start": 112.90091337500272,
+      "end": 113.6621193330003,
+      "pixelChange": 12.421868324279785
+    },
+    {
+      "label": "Study planner ready before planner introduction",
+      "start": 116.74114929100179,
+      "end": 117.2623801250021,
+      "pixelChange": 11.452460289001465
+    },
+    {
+      "label": "Return to the implemented frontend overview",
+      "start": 133.8711287909995,
+      "end": 134.39898608300166,
+      "pixelChange": 35.752628326416016
+    },
+    {
+      "label": "Show the honest local-data and sample-content explanation",
+      "start": 140.83108620800195,
+      "end": 141.34535741600223,
+      "pixelChange": 36.70460510253906
+    },
+    {
+      "label": "Show existing overview while future work is described",
+      "start": 150.23112441599952,
+      "end": 150.7457611660003,
+      "pixelChange": 13.220577239990234
+    },
+    {
+      "label": "Show organized learning roadmaps for the mission statement",
+      "start": 161.28112245800222,
+      "end": 161.7941256250025,
+      "pixelChange": 14.21424674987793
+    },
+    {
+      "label": "Return to branded dashboard for the closing mission",
+      "start": 169.9114133749994,
+      "end": 170.4279155000014,
+      "pixelChange": 34.994808197021484
+    }
+  ],
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.640028",
+        "width": 1920,
+        "height": 1080,
+        "coded_width": 1920,
+        "coded_height": 1080,
+        "has_b_frames": 2,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "level": 40,
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 2765824,
+        "duration": "180.066667",
+        "bit_rate": "538703",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "5402",
+        "extradata_size": 48,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "eng",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.1.102 libx264"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "44100",
+        "channels": 1,
+        "channel_layout": "mono",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 7941528,
+        "duration": "180.080000",
+        "bit_rate": "156482",
+        "nb_frames": "7757",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/Users/shubhmohta/Projects/learnpath-ai/video/artifacts/LearnPath-AI-Final-Submission.mp4",
+      "nb_streams": 2,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "180.080000",
+      "size": "15844767",
+      "bit_rate": "703899",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "title": "LearnPath AI \u2014 Learning Atlas \u00b7 Frontend Demonstration",
+        "encoder": "Lavf63.1.102",
+        "comment": "Synchronized to the original voiceover using local word timestamps. Isolated Playwright recording; actual frontend interactions."
+      }
+    }
+  },
+  "desktopDeliverable": "/Users/shubhmohta/Desktop/LearnPath-AI-Final-Submission.mp4",
+  "desktopCopySha256": "c3e06f6e40f6a26232b6f4db490ffbf9b95b2d88515d5aff9b61839aa36e35ad",
+  "desktopCopyVerified": true
+}
