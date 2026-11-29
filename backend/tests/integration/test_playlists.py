@@ -308,3 +308,109 @@ async def test_a_second_import_while_one_is_running_is_refused(client, register,
     started = await first
     assert started.status_code == 202
     assert (await _task(client, user, started.json()["task_id"]))["state"] == "succeeded"
+
+
+# ---------- Phase 10C: path source and import recovery after a refresh ----------
+
+async def test_playlist_paths_record_whether_ai_grouped_them(client, register, course,
+                                                             playlists, fake_ai):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("P", entries(4))
+    fake_ai.responses["playlist_path"] = {
+        "modules": [{"title": "Getting started", "topics": ["Setup"], "videos": [0, 1]},
+                    {"title": "Going further", "topics": ["Basics"], "videos": [2, 3]}],
+        "prerequisites": []}
+    await _import(client, user, course_id)
+    detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
+    assert (detail["path_source"], detail["path_fallback_reason"]) == ("playlist_ai", None)
+    fake_ai.responses["playlist_path"] = AIError("timeout")
+    await _import(client, user, course_id, confirm=True)
+    detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
+    assert (detail["path_source"], detail["path_fallback_reason"]) == ("playlist", "timeout")
+
+
+async def test_playlist_without_ai_is_recorded_as_playlist(client, register, course, playlists):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("P", entries(3))
+    await _import(client, user, course_id)
+    detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
+    assert (detail["path_source"], detail["path_fallback_reason"]) == ("playlist", None)
+
+
+async def test_latest_import_lets_a_refreshed_page_find_the_running_import(
+        client, register, course, playlists, session):
+    user = await register()
+    course_id = await course(user)
+    detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
+    assert detail["latest_import"] is None                         # nothing imported yet
+    playlists[LIST] = ("P", entries(3))
+    started = (await _import(client, user, course_id)).json()
+    # Pretend the page was refreshed while the job was still running.
+    await session.execute(update(BackgroundTask).where(BackgroundTask.id == uuid.UUID(
+        started["task_id"])).values(state="running", finished_at=None))
+    await session.commit()
+    latest = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])
+              ).json()["latest_import"]
+    assert (latest["task_id"], latest["kind"], latest["state"]) == (started["task_id"],
+                                                                     "playlist", "running")
+    assert latest["links"] == [URL]
+    # The running import still blocks a duplicate, with its task ID to watch instead.
+    await session.execute(update(Playlist).where(Playlist.course_id == uuid.UUID(course_id))
+                          .values(import_status="processing"))
+    await session.commit()
+    again = await _import(client, user, course_id, confirm=True)
+    assert again.status_code == 409
+    assert again.json()["error"]["details"]["task_id"] == started["task_id"]
+
+
+async def test_latest_import_reports_finished_failed_and_interrupted(client, register, course,
+                                                                     playlists, session):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("P", entries(3))
+    done = (await _import(client, user, course_id)).json()
+    latest = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])
+              ).json()["latest_import"]
+    assert (latest["task_id"], latest["state"], latest["error"]) == (done["task_id"],
+                                                                     "succeeded", None)
+    playlists[LIST] = Exception("ERROR: The playlist does not exist.")
+    failed = (await _import(client, user, course_id, confirm=True)).json()
+    latest = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])
+              ).json()["latest_import"]
+    assert (latest["task_id"], latest["state"], latest["error_code"]) == (
+        failed["task_id"], "failed", "playlist_unavailable")
+    # A job still "running" long after it started was interrupted (e.g. a restart).
+    await session.execute(update(BackgroundTask).where(BackgroundTask.id == uuid.UUID(
+        failed["task_id"])).values(state="running", created_at=now_utc() - timedelta(hours=2)))
+    await session.commit()
+    latest = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])
+              ).json()["latest_import"]
+    assert (latest["state"], latest["error"]) == ("failed", "Interrupted")
+
+
+async def test_latest_import_of_videos_lists_their_links(client, register, course, videos):
+    user = await register()
+    course_id = await course(user)
+    videos["aaaaaaaaaa1"] = "private"
+    await client.post(f"/api/courses/{course_id}/import-videos", headers=user["headers"],
+                      json={"videos": [{"url": "https://youtu.be/aaaaaaaaaa1"}]})
+    latest = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])
+              ).json()["latest_import"]
+    assert (latest["kind"], latest["state"]) == ("videos", "failed")
+    assert latest["links"] == ["https://www.youtube.com/watch?v=aaaaaaaaaa1"]
+
+
+async def test_latest_import_is_private_to_the_person_who_started_it(client, register,
+                                                                    playlists):
+    """A tutor's import of a shared course isn't shown to learners (its task is the tutor's)."""
+    tutor, learner = await register(role="tutor"), await register()
+    shared = (await client.post("/api/courses", headers=tutor["headers"], json={
+        "title": "Shared", "subject": "Python", "is_shared": True})).json()["id"]
+    playlists[LIST] = ("P", entries(2))
+    await _import(client, tutor, shared)
+    assert (await client.get(f"/api/courses/{shared}", headers=tutor["headers"])
+            ).json()["latest_import"]["state"] == "succeeded"
+    assert (await client.get(f"/api/courses/{shared}", headers=learner["headers"])
+            ).json()["latest_import"] is None

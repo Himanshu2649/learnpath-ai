@@ -135,6 +135,12 @@ export function toFrontendCourse(course, timeZone) {
     lessonCount: course.lesson_count,
     planId: course.plan_id ?? null,
     planNeedsRecalculation: Boolean(course.plan_needs_recalculation),
+    pathSource: course.path_source ?? null,               // ai | template | playlist | playlist_ai | null
+    pathFallbackReason: course.path_fallback_reason ?? null,
+    latestImport: course.latest_import ? {
+      taskId: course.latest_import.task_id, kind: course.latest_import.kind, state: course.latest_import.state,
+      error: course.latest_import.error, code: course.latest_import.error_code, links: [...(course.latest_import.links || [])],
+    } : null,
     modules: Array.isArray(course.modules) ? course.modules.map(m => toFrontendModule(m, timeZone)) : null,
   };
 }

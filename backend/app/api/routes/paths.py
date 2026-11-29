@@ -171,6 +171,18 @@ class TemplateChoice:
     reason: str | None         # fallback_reason
 
 
+def record_path_source(course: Course, choice: TemplateChoice) -> None:
+    """Remember where the path came from, so the frontend can say so after a refresh. Only
+    what actually happened: an AI result is "ai"; anything else is the rule-based outcome,
+    with the fallback reason when AI was wanted but not used."""
+    playlist = choice.label == "playlist" or (choice.template or {}).get("playlist") is True
+    if choice.source == "ai":
+        course.path_source = "playlist_ai" if playlist else "ai"
+    else:
+        course.path_source = "playlist" if playlist else "template"
+    course.path_fallback_reason = choice.reason
+
+
 async def latest_playlist(session: AsyncSession, course: Course) -> Playlist | None:
     return await session.scalar(
         select(Playlist).where(Playlist.course_id == course.id,
@@ -287,6 +299,7 @@ async def generate_course_path(course_id: uuid.UUID, body: GeneratePathRequest,
     generated = generate_path(subject_key(course.subject, course.title), course.level, known,
                               old_structure(course), template=choice.template)
     course.path_template = choice.template
+    record_path_source(course, choice)
     counts, removed = await apply_path(session, user, course, generated)
     set_course_prerequisites(course, choice)
     await session.commit()

@@ -107,3 +107,14 @@ test('Sessions and plan tasks use the frontend names', () => {
   { id: 't1', courseId: 'c1', lessonId: 'l1', revisionTopicId: null, title: 'L1', minutes: 27.5,
     date: '2026-12-01', status: 'planned', longSession: false });
 });
+
+test('Path source and the latest import come through for the course page and import screen', () => {
+  const mapped = M.toFrontendCourse({ ...COURSE, path_source: 'playlist_ai', path_fallback_reason: null,
+    latest_import: { task_id: 't1', kind: 'playlist', state: 'running', error: null, error_code: null,
+      links: ['https://www.youtube.com/playlist?list=PL1'], started_at: 'x', finished_at: null } });
+  assert.deepEqual([mapped.pathSource, mapped.pathFallbackReason], ['playlist_ai', null]);
+  assert.deepEqual(mapped.latestImport, { taskId: 't1', kind: 'playlist', state: 'running', error: null, code: null,
+    links: ['https://www.youtube.com/playlist?list=PL1'] });
+  const unknown = M.toFrontendCourse(COURSE);                  // older courses: nothing invented
+  assert.deepEqual([unknown.pathSource, unknown.pathFallbackReason, unknown.latestImport], [null, null, null]);
+});

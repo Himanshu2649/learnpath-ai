@@ -67,6 +67,12 @@ Add a small **API layer** without rewriting the UI:
 
 ## 5. Background task polling (playlist import)
 
+> **Implemented in Phase 10C** (`src/api/courses.js` `pollTask`, `src/course-actions.js`): the
+> same 1 s → ×1.5 → 5 s backoff; polling runs only while the import screen is open (resumes on
+> return), stops on logout / account switch, ignores answers for another task or account, gives
+> up after 10 minutes; `409 import_in_progress` joins the running task; failures show the
+> reason and **Try again**. After success the course is re-read from the server.
+
 ```js
 const { task_id, status_url } = await api.importPlaylist(courseId, url, { confirm });
 let delay = 1000;

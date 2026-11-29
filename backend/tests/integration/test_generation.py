@@ -428,3 +428,59 @@ async def test_scope_quiz_asking_for_ai_in_mock_mode_says_so(client, register,
                               json={"module_id": detail["modules"][0]["id"], "use_ai": True},
                               headers=user["headers"])).json()
     assert (quiz["source"], quiz["fallback_reason"]) == ("sample", "ai_not_configured")
+
+
+# ---------- Phase 10C: the path's source is recorded (and never guessed) ----------
+
+async def _source(client, user, course_id):
+    detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
+    listed = next(c for c in (await client.get("/api/courses", headers=user["headers"])).json()
+                  if c["id"] == course_id)
+    assert (listed["path_source"], listed["path_fallback_reason"]) == (
+        detail["path_source"], detail["path_fallback_reason"])      # list and detail agree
+    return detail["path_source"], detail["path_fallback_reason"]
+
+
+async def test_path_source_ai_template_and_fallback_survive_a_refresh(client, register, fake_ai):
+    user = await register()
+    course = (await client.post("/api/courses", headers=user["headers"], json={
+        "title": "Home cooking", "subject": "Cooking"})).json()
+    assert await _source(client, user, course["id"]) == (None, None)  # no path yet
+    fake_ai.responses["path"] = OUTLINE
+    await client.post(f"/api/courses/{course['id']}/generate-path", headers=user["headers"],
+                      json={"use_ai": True})
+    assert await _source(client, user, course["id"]) == ("ai", None)
+    module_id = (await client.get(f"/api/courses/{course['id']}", headers=user["headers"])
+                 ).json()["modules"][0]["id"]
+    await client.post(f"/api/modules/{module_id}/regenerate", headers=user["headers"])
+    assert await _source(client, user, course["id"]) == ("ai", None)  # a module refresh keeps it
+    fake_ai.responses["path"] = {"modules": "not a list"}             # invalid AI output
+    await client.post(f"/api/courses/{course['id']}/generate-path", headers=user["headers"],
+                      json={"use_ai": True, "confirm": True})
+    assert await _source(client, user, course["id"]) == ("template", "schema_mismatch")
+    await client.post(f"/api/courses/{course['id']}/generate-path", headers=user["headers"],
+                      json={"use_ai": False, "confirm": True})
+    assert await _source(client, user, course["id"]) == ("template", None)   # rules by choice
+
+
+async def test_ai_requested_without_groq_is_recorded_as_template_not_ai(client, register):
+    user = await register()
+    course = (await client.post("/api/courses", headers=user["headers"], json=JS)).json()
+    await client.post(f"/api/courses/{course['id']}/generate-path", headers=user["headers"],
+                      json={"use_ai": True})
+    assert await _source(client, user, course["id"]) == ("template", "ai_not_configured")
+
+
+async def test_paths_built_before_the_source_was_recorded_stay_unknown(client, register,
+                                                                      course_with_path, session):
+    """Don't invent metadata: an existing course with path_source NULL is reported as null."""
+    from sqlalchemy import update
+
+    from app.models import Course
+
+    user = await register()
+    course_id, _ = await course_with_path(user)
+    await session.execute(update(Course).where(Course.id == uuid.UUID(course_id))
+                          .values(path_source=None, path_fallback_reason=None))  # pre-0007 row
+    await session.commit()
+    assert await _source(client, user, course_id) == (None, None)

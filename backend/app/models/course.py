@@ -32,6 +32,12 @@ class Course(UUIDPrimaryKey, Timestamps, Base):
     # The AI-designed outline the path was built from (F1 extended), so regenerating a module or
     # lesson keeps using it; NULL = the sample template. Added in migration 0004.
     path_template: Mapped[dict | None] = mapped_column(JSONType)
+    # Where the current path came from (migration 0007): "ai" (AI-designed outline), "template"
+    # (rule-based sample template), "playlist" (imported videos split in order) or "playlist_ai"
+    # (imported videos grouped by AI). NULL = unknown: paths built before 0007 aren't guessed.
+    path_source: Mapped[str | None] = mapped_column(sa.String(16))
+    # Why AI wasn't used although it was wanted (e.g. "schema_mismatch", "rate_limited").
+    path_fallback_reason: Mapped[str | None] = mapped_column(sa.String(40))
     # Course status is *derived* from lesson progress per user (PRD §11), so it is not stored.
 
     modules: Mapped[list["Module"]] = relationship(  # noqa: F821

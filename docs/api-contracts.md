@@ -304,6 +304,21 @@ derived course status (PRD §11). A tutor and each learner see their own values.
 
 **Response `201`:** `CourseDetail` (a `CourseSummary` plus `modules: []`). `CourseSummary` now
 includes `color`; `CourseDetail` adds `plan_needs_recalculation` (FR-5.6, see the planner).
+
+**Path source (Phase 10C, migration 0007).** `CourseSummary` also has `path_source`:
+`ai` (AI-designed outline), `template` (rule-based sample template), `playlist` (imported videos
+split in order), `playlist_ai` (imported videos grouped by AI), or `null` (no path yet, or built
+before this was recorded: never guessed). `path_fallback_reason` says why AI wasn't used when it
+was wanted (`schema_mismatch`, `rule_violation`, `timeout`, `rate_limited`, `ai_not_configured`, …);
+`null` when AI was used or not requested. Set by `generate-path` and by imports; module/lesson
+regeneration keeps it.
+
+**Latest import (Phase 10C).** `GET /api/courses/{id}` adds `latest_import`: your most recent
+playlist/video import of the course, so a refreshed page can resume its progress:
+`{task_id, kind: "playlist"|"videos", state: "queued"|"running"|"succeeded"|"failed", error,
+error_code, links, started_at, finished_at}` (`null` if none). A job still running after
+`TASK_STALE_MINUTES` is reported `failed` / `"Interrupted"`. Only imports **you** started are
+shown (a tutor's import of a shared course isn't visible to learners).
 **Errors:** `403` (non-tutor sharing), `422`.
 
 ### `GET /api/courses/{course_id}`

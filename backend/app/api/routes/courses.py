@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query, Response, status
 from sqlalchemy import and_, delete, func, or_, select
 
 from app.api.access import AccessLevel, get_course, get_module, progress_by_lesson
+from app.api.imports import latest_import
 from app.api.planning import plan_state, refresh_after_course_removed
 from app.api.presenters import all_lesson_ids, course_detail, course_summary, module_out
 from app.api.structure import enforce_prerequisite_order, forget_lessons, renumber
@@ -104,10 +105,12 @@ async def create_course(body: CourseCreate, user: CurrentUser,
 @router.get("/courses/{course_id}", response_model=CourseDetail)
 async def get_course_detail(course_id: uuid.UUID, user: CurrentUser,
                             session: SessionDep) -> CourseDetail:
-    """Course details with modules and lessons, showing *your* lesson status."""
+    """Course details with modules and lessons, showing *your* lesson status, and your latest
+    import of it (so the frontend can resume an import's progress after a refresh)."""
     course, access = await get_course(session, user, course_id, structure=True)
     progress = await progress_by_lesson(session, user.id, all_lesson_ids(course))
-    return course_detail(course, access, progress, *await plan_state(session, user, course))
+    return course_detail(course, access, progress, *await plan_state(session, user, course),
+                         latest_import=await latest_import(session, user, course))
 
 
 @router.patch("/courses/{course_id}", response_model=CourseDetail)

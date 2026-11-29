@@ -51,8 +51,29 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
       the Dockerfile; tests `test_login_rate_limit.py` (8) + limiter unit test + live 429 test
 - [x] Committed separately: backend rate limiting `f6ee662`, then 10B (see git log); then 10C
 
+## Phase 10C — Courses and learning paths (F1)
+- [x] Backend rate limiting committed `f6ee662`; 10B committed `61904a1` (10C kept out of both)
+- [x] `src/api/courses.js` — courses/modules/lessons CRUD, generate/regenerate, imports, task
+      polling (1 s ×1.5 → 5 s, stops on view close/logout/account switch, 10 min give-up)
+- [x] `src/course-actions.js` — connected handlers for every F1 button and form; re-read the
+      course after each change; double-submit protection; prerequisite-order dialog; import
+      status with resume when you return to the import screen
+- [x] `src/app.js` wiring (workspace loaded after login/restore, stop polling on logout) and
+      connected-only wording in `src/views.js` (no "sample only" claims in connected mode)
+- [x] Course order kept as creation order (API lists most-recently-changed first)
+- [x] `backend/scripts/live_test_server.py` — real API with YouTube replaced by fixed data
+- [x] Tests: `npm test` 145 (119 pass, 26 live skipped); live 26/26 (10A 6, 10B 11, 10C 9)
+- [x] Builds: demo + connected, secret-free (bundle 171.6 → 191.8 kB)
+- [ ] Browser check of the real UI (no browser automation in this session) — manual steps below
+- [x] Approved subject to two improvements, both done:
+      A. path source persisted (`courses.path_source` / `path_fallback_reason`, migration 0007;
+         NULL = unknown, never guessed) and shown as a badge after refresh
+      B. import recovery: `CourseDetail.latest_import`; the import screen reconnects to a running
+         import after a refresh (same polling), shows finished/failed/interrupted quietly
+- [x] Verified: backend 874 PostgreSQL (99.42 %) + 874 SQLite (99.55 %), 0007 round-trip on both;
+      `npm test` 153 (127 pass, 26 live skipped); live 28/28; builds secret-free. Committed 10C (see git log)
+
 ## Later subphases (not started)
-- [ ] 10C Courses and learning paths (F1)
 - [ ] 10D Smart notes (F2)
 - [ ] 10E Progress and streaks (F3)
 - [ ] 10F Quizzes and weak topics (F4)
@@ -95,3 +116,52 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
 9. Expiry: DevTools → Application → Session Storage → edit `learnpath:session` and change one
    character of the token → refresh → “Your session has ended. Please log in again.”
 10. Demo: `rm .env.local && npm run dev` → the original sample workspace, unchanged.
+
+## How to test 10C yourself (real UI)
+1. Terminal 1 — the live test server (real API, fake YouTube, mock AI, throwaway database):
+   ```bash
+   cd backend
+   export DATABASE_URL=sqlite+aiosqlite:///./phase10c-try.db AI_PROVIDER=mock \
+          JWT_SECRET=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))") CORS_ORIGINS=http://localhost:5173
+   uv run alembic upgrade head && uv run python scripts/live_test_server.py
+   ```
+2. Terminal 2 — `echo 'VITE_API_URL=http://localhost:8010' > .env.local && npm run dev`
+3. Register, then **Create a course** (title ≥ 3 chars, description ≥ 10). Refresh → still there,
+   with its colour. Edit it, change the level. Delete a second course (confirmation first).
+4. Course page → **Set learning goal** → finish the wizard → a path is built (rule-based with
+   mock AI; the toast says so). Lock a module, then **Regenerate** it → “Unlock this item…”.
+5. Add a module and a lesson with `https://vimeo.com/76979871` and 12 minutes → duration shown.
+   Move lessons up/down; move one before its prerequisite → the “keep order / undo” dialog.
+6. **Import** with `https://www.youtube.com/playlist?list=PLlivetestplaylist01` → “Processing…”,
+   then “Import complete”: 4 videos, 1 private skipped. Try `https://example.com/x` (inline
+   error) and `…?list=PLlivetestprivatelist` (“doesn’t exist or isn’t public”, Try again).
+7. `…?list=PLlivetestslowimport` → leave the page during “Processing…”, come back → it resumes.
+8. Log out during a slow import, log in as another account → none of the first one’s courses.
+9. Stop the backend and click anything that saves → a clear error, nothing changes.
+10. Real Groq (optional, uses credits): start the normal backend with your `backend/.env`
+    instead of the live test server, regenerate one path, and check the toast says “designed
+    by AI”. Imports then use real YouTube.
+11. Demo: `rm .env.local && npm run dev` → the original workspace.
+
+## 10C manual browser checklist (5 minutes)
+- [ ] Log in → dashboard and course cards look exactly as before (colours, spacing, sidebar)
+- [ ] Create a course → it appears; refresh → still there with the same colour
+- [ ] Goal wizard → path built; the course page badge says “Sample curriculum” (mock AI)
+- [ ] Edit a lesson → lock icon; move a module up/down; delete a lesson (confirmation first)
+- [ ] Import `…?list=PLlivetestslowimport` → “Processing…” → **refresh the page** → the import
+      screen shows “Processing…” again and then “Import complete” (no duplicate import)
+- [ ] Course page badge now says “From your videos”; refresh → unchanged
+- [ ] Narrow the window to phone width → layout as before; menu works
+- [ ] Log out during an import → no errors; log in as someone else → their own courses only
+
+## Controlled real Groq + YouTube smoke test (optional, spends a few Groq tokens)
+1. Use a **throwaway** database and your real `backend/.env` (it has `GROQ_API_KEY`):
+   `cd backend && DATABASE_URL=sqlite+aiosqlite:///./smoke.db uv run alembic upgrade head &&
+    DATABASE_URL=sqlite+aiosqlite:///./smoke.db uv run uvicorn app.main:app --port 8010`
+2. `echo 'VITE_API_URL=http://localhost:8010' > .env.local && npm run dev`, register.
+3. Create one course, run the goal wizard once (one AI call). The badge must say
+   **“AI-designed path”** only if Groq answered validly; otherwise “· AI unavailable” and the
+   reason is in `GET /api/courses/{id}` → `path_fallback_reason`.
+4. Import one small public playlist (≤ 10 videos) → real titles/lengths; the badge says
+   “From your videos · grouped by AI” or “From your videos” (+ reason) — never guessed.
+5. Stop the server; delete `backend/smoke.db`. Check the Groq console for the token count.

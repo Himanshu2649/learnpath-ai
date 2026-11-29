@@ -9,7 +9,7 @@ import uuid
 from app.api.access import AccessLevel
 from app.models import Course, Lesson, LessonProgress, Module
 from app.models.enums import LessonStatus
-from app.schemas.course import CourseDetail, CourseSummary, LessonOut, ModuleOut
+from app.schemas.course import CourseDetail, CourseSummary, LatestImport, LessonOut, ModuleOut
 from app.services import progress_service as ps
 
 
@@ -49,7 +49,8 @@ def course_summary(course: Course, access: AccessLevel, module_count: int, lesso
     return CourseSummary(
         id=course.id, owner_id=course.owner_id, title=course.title, subject=course.subject,
         description=course.description, level=course.level, prerequisites=course.prerequisites,
-        is_shared=course.is_shared, color=course.color, access=access, module_count=module_count,
+        is_shared=course.is_shared, color=course.color, path_source=course.path_source,
+        path_fallback_reason=course.path_fallback_reason, access=access, module_count=module_count,
         lesson_count=lesson_count, completion_percent=ps.progress(states),
         status=ps.course_status(states), created_at=course.created_at,
         updated_at=course.updated_at,
@@ -58,12 +59,14 @@ def course_summary(course: Course, access: AccessLevel, module_count: int, lesso
 
 def course_detail(course: Course, access: AccessLevel, progress: dict[uuid.UUID, LessonProgress],
                   plan_id: uuid.UUID | None = None,
-                  plan_needs_recalculation: bool = False) -> CourseDetail:
+                  plan_needs_recalculation: bool = False,
+                  latest_import: LatestImport | None = None) -> CourseDetail:
     lessons = [lesson for m in course.modules for lesson in m.lessons]
     summary = course_summary(course, access, len(course.modules), len(lessons),
                              lesson_states(lessons, progress))
     return CourseDetail(**summary.model_dump(), plan_id=plan_id,
                         plan_needs_recalculation=plan_needs_recalculation,
+                        latest_import=latest_import,
                         modules=[module_out(m, progress) for m in course.modules])
 
 

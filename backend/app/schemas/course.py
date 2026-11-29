@@ -81,6 +81,13 @@ class CourseSummary(BaseModel):
     prerequisites: list[str]
     is_shared: bool
     color: str | None
+    path_source: Literal["ai", "template", "playlist", "playlist_ai"] | None = Field(
+        default=None, description="Where the current path came from: AI outline, rule-based "
+        "template, imported videos in order, or imported videos grouped by AI. null = no path "
+        "yet, or built before this was recorded")
+    path_fallback_reason: str | None = Field(
+        default=None, description="Why AI wasn't used although it was wanted (e.g. "
+        "schema_mismatch, rate_limited); null when AI was used or not wanted/configured")
     access: str = Field(description='"owner" or "shared" (read-only, own progress)')
     module_count: int
     lesson_count: int
@@ -214,10 +221,26 @@ class ModuleOut(BaseModel):
     lessons: list[LessonOut]
 
 
+class LatestImport(BaseModel):
+    """Your most recent import of this course, so a page refresh can resume its progress."""
+
+    task_id: uuid.UUID
+    kind: Literal["playlist", "videos"]
+    state: Literal["queued", "running", "succeeded", "failed"] = Field(
+        description="queued/running: poll GET /api/tasks/{task_id}; failed includes interrupted")
+    error: str | None
+    error_code: str | None
+    links: list[str] = Field(description="What was imported (to offer Try again)")
+    started_at: datetime
+    finished_at: datetime | None
+
+
 class CourseDetail(CourseSummary):
     plan_id: uuid.UUID | None = Field(description="The plan that schedules this course: its "
                                       "own plan or your combined plan (at most one)")
     plan_needs_recalculation: bool = Field(
         default=False, description="FR-5.6: this course changed since your plan (or combined "
         "plan) was made, e.g. a new level; ask to recalculate")
+    latest_import: LatestImport | None = Field(
+        default=None, description="Your most recent import of this course (owner only)")
     modules: list[ModuleOut]

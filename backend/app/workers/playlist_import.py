@@ -25,6 +25,7 @@ from app.api.routes.paths import (
     apply_path,
     choose_template,
     old_structure,
+    record_path_source,
     set_course_prerequisites,
 )
 from app.core.config import get_settings
@@ -152,6 +153,7 @@ async def _import(session, task: BackgroundTask, playlist: Playlist,
     generated = generate_path(subject_key(course.subject, course.title), course.level, known,
                               old_structure(course), template=choice.template)
     course.path_template = choice.template
+    record_path_source(course, choice)
     counts, removed = await apply_path(session, user, course, generated)
     set_course_prerequisites(course, choice)
     return {"playlist_id": str(playlist.id), "course_id": str(course.id),
