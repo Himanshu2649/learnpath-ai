@@ -33,14 +33,33 @@ def redact(text: str) -> str:
 
 class RedactSecretsFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = redact(record.getMessage())
-        record.args = None
+        message = record.getMessage()
+        if redact(message) != message:          # a secret is in there: remove it
+            _redact_record(record, message)
+        # Otherwise the record is left as it is: formatters that read `record.args` themselves
+        # (uvicorn's access log unpacks them) keep working.
         if record.exc_info and not getattr(record, "_redacted_traceback", False):
             # Tracebacks are formatted later from exc_info; pre-format and redact them, so an
             # exception message like "password=..." can't slip through.
             record.exc_text = redact(logging.Formatter().formatException(record.exc_info))
             record._redacted_traceback = True
         return True
+
+
+def _redact_record(record: logging.LogRecord, message: str) -> None:
+    """Remove secrets, keeping the record's shape (format string + positional args) when that
+    is provably clean; otherwise collapse it to the redacted text with no args."""
+    if isinstance(record.args, tuple) and record.args:
+        msg = redact(str(record.msg))
+        args = tuple(redact(a) if isinstance(a, str) else a for a in record.args)
+        try:
+            rebuilt = msg % args
+        except (TypeError, ValueError):
+            rebuilt = None
+        if rebuilt is not None and redact(rebuilt) == rebuilt:
+            record.msg, record.args = msg, args
+            return
+    record.msg, record.args = redact(message), None
 
 
 _FILTER = RedactSecretsFilter()

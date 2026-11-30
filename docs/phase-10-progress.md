@@ -193,8 +193,19 @@ stops for review. Nothing is merged into `main` or deployed; the Cloudflare Page
       (`deploy/cloudflare-pages/`, 69 browser checks, no violations, not deployed); **CI**
       migration check fixed (0006 → newest); **real YouTube** verified; final regression
       897/897 on both databases — details in `docs/release-readiness.md` and `docs/deployment.md`
-- [ ] Real-world checks still pending: Groq (needs approval), Docker, GitHub Actions, Safari,
-      Firefox, a real phone, a screen reader
+- [x] Pushed `feature/backend` (13 commits, `4f98502`); **GitHub Actions run 46467522191: all 3
+      jobs green** (tests on PostgreSQL + SQLite, Docker image, Compose)
+- [x] Real Groq (4 requests): path AI ✓, lesson quiz AI ✓, topic practice AI ✓ (relevance weak),
+      notes → rule_violation fallback (rule unknown); ~7.5k tokens, < 0.005 USD
+- [x] Real YouTube: playlist + single-video import, unavailable video, malformed playlist,
+      transcripts, persistence after restart ✓
+- [x] Found: uvicorn access-log lines crashed the redaction filter → fixed locally with 3 tests,
+      900/900 on both databases; old-vs-new differential redaction test: never weaker —
+      committed as "fix(backend): keep uvicorn access-log records formattable while redacting secrets"
+- [ ] Pre-existing redaction gaps (bare JWT, database-URL password, Argon2 salt/hash after the
+      first comma): proposed fix, **awaiting approval**
+- [ ] Still pending: Docker locally, Safari, Firefox, a real phone, a screen reader, AI notes
+      passing the rules, deployment
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(qa): phase 10I journeys, browser checks and release readiness"
 
 ## Later subphases (not started)

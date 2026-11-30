@@ -100,6 +100,42 @@ def test_redaction_filter_applies_to_formatted_log_args():
     assert "secret.jwt.value" not in record.getMessage()
 
 
+def _access_record(path: str) -> logging.LogRecord:
+    """A record exactly as uvicorn's access logger creates it."""
+    return logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
+                             ("127.0.0.1:5000", "GET", path, "1.1", 200), None)
+
+
+def test_redaction_keeps_uvicorn_access_log_lines_formattable():
+    """Regression (Phase 10I hardening): the filter used to set `record.args = None` on every
+    record; uvicorn's AccessFormatter unpacks `record.args`, so every request under the Docker
+    image's `uvicorn` command produced a "--- Logging error ---" traceback instead of a line."""
+    from uvicorn.logging import AccessFormatter
+
+    record = _access_record("/api/health")
+    RedactSecretsFilter().filter(record)
+    line = AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s',
+                           use_colors=False).format(record)
+    assert line == '127.0.0.1:5000 - "GET /api/health HTTP/1.1" 200 OK'
+
+
+def test_a_secret_in_an_access_log_line_is_still_removed():
+    from uvicorn.logging import AccessFormatter
+
+    record = _access_record("/api/x?token=abc123secret&api_key=gsk_ABCDEFGHIJKLMNOPQRST")
+    RedactSecretsFilter().filter(record)
+    line = AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s',
+                           use_colors=False).format(record)
+    assert "abc123secret" not in line and "gsk_ABCDEFGHIJKLMNOPQRST" not in line
+    assert line.startswith('127.0.0.1:5000 - "GET /api/x?token=[REDACTED]')
+
+
+def test_a_secret_split_across_format_and_args_collapses_to_safe_text():
+    record = logging.LogRecord("t", logging.INFO, __file__, 1, "password=%s", ("hunter22",), None)
+    RedactSecretsFilter().filter(record)
+    assert "hunter22" not in record.getMessage() and record.args is None
+
+
 def test_cors_origins_accept_a_list():
     assert Settings(cors_origins=["http://a.test"]).cors_origins == ["http://a.test"]
 

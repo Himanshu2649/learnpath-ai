@@ -277,3 +277,73 @@ key set); smoke test and usage estimate in `docs/deployment.md` §7.
 
 Ruff check clean; builds: demo JS 253.6 kB / CSS 331.2 kB, connected JS 253.7 kB; no secrets
 in either bundle; the API URL only in the connected build.
+
+## Push, CI and real-service verification (2026-11-30, newly executed)
+
+Results above this section were measured earlier and are kept as they were.
+
+**Push:** `feature/backend` pushed (fast-forward `df5d012..4f98502`, 13 commits); `main` untouched
+(`77f97c7`). Pre-push scan of all 13 commits: no secrets, keys, `.env`, databases or tokens (only
+the two `.env.example` templates). The repository has no Cloudflare Pages integration (no
+Cloudflare checks or deployments on GitHub); its only deployment environment is `github-pages`
+from `main`, so pushing a feature branch couldn't change either public site.
+
+**GitHub Actions** — run [46467522191](https://github.com/Himanshu2649/learnpath-ai/actions/runs/46467522191)
+on `4f98502`: **success**. Lint, migrations and tests (PostgreSQL) 189 s — Ruff ✓, migrations
+upgrade/check/downgrade/upgrade ✓, PostgreSQL tests with coverage ≥ 85 % ✓ (99 s), services
+coverage ✓, SQLite tests ✓ (63 s). Docker image 44 s — build ✓, migrate + start in production
+mode + health ✓, non-root, no `.env`/tests ✓. Compose 57 s — stack up ✓, migrations at the newest
+revision ✓ (the fixed check), data survives a full restart ✓. CI uses mock AI (no Groq).
+
+**Real Groq** (approved cap: 4 requests incl. retries; `AI_MAX_RETRIES=0`, a request counter that
+refused a 5th, transcript excerpt 3,000 characters, temporary database; key never printed):
+
+| # | Request | Result | Latency | Tokens |
+|---|---|---|---|---|
+| 1 | Learning path | **AI** (`path_source=ai`): 4 modules of 4–5 lessons, sensible titles and durations | 2.4 s | 1,384 total |
+| 2 | Smart Notes | Groq answered, but the output **broke a notes rule** → labelled sample notes (`fallback_reason=rule_violation`); which rule is unknown (the WARNING line was filtered out of the captured output) | 3.1 s | 2,653 total |
+| 3 | Lesson quiz | **AI**: 3 relevant questions on variables (mcq / true-false / mcq) | 1.5 s | 1,389 total |
+| 4 | Topic practice | **AI**, scope `topic`: 3 four-option questions; server scoring ✓; every correct answer a valid option with an explanation ✓; **relevance weak**: about the transcript excerpt (what JavaScript is), not variables specifically | 2.3 s | 1,233 in + 797 out (506 reasoning) |
+
+Total **4 requests, 7,456 tokens**. Input/output split known only for #4 (a script error after
+#3 lost the per-call usage of #1–3; totals come from the server log). Estimated cost
+**≈ 0.0015–0.0049 USD** (bounds from 0.15 USD/M input and 0.60–0.75 USD/M output). Not verified:
+AI notes passing the rules; topic relevance with the default 12,000-character excerpt.
+
+**Real YouTube** (mock AI, `PLAYLIST_MAX_VIDEOS=3`, plain uvicorn — not the live-test fakes):
+public playlist import (freeCodeCamp uploads) ✓ 3 lessons with real titles and durations in 4.2 s;
+single-video import ✓ (real title, 48.28 min) with an unavailable video reported in `skipped`
+(`reason: unavailable`) ✓; malformed playlist → task `failed`, "Couldn't read the playlist from
+YouTube." (`fetch_failed`) ✓; non-YouTube URL → 422 "Only https YouTube playlist links are
+supported" ✓; transcripts `available` for two real videos ✓; **after a server restart** both
+imported courses still have all their lessons ✓. Missing-transcript handling was checked at the
+service level only (non-existent video → `TranscriptMissing`).
+
+**Defect found and fixed locally (uncommitted, awaiting approval):** under plain uvicorn (the
+Docker image's command) every access-log line raised `--- Logging error ---` (25 tracebacks in
+the YouTube run): the redaction filter set `record.args = None` on every record and uvicorn's
+AccessFormatter unpacks `record.args`. Not seen before because the live-test server runs with
+`log_level=warning` and CI only checks `/api/health`. Fix (`app/core/logging.py`): records
+without secrets are left untouched; records with secrets are redacted per argument when the
+result is provably clean, otherwise collapsed as before. 3 regression tests (two fail on the old
+filter). End-to-end: 0 tracebacks, access lines back, `token=[REDACTED]` in a URL.
+Before committing it, a differential test ran 10 representative records (uvicorn access
+lines, Bearer headers, `password=` split across format and argument, JSON bodies, dict
+arguments, keys) through the **old and new filter**: identical redacted text in every case, and
+0 records where the new filter leaks anything the old one didn't. Logging/security tests
+183/183 on PostgreSQL and SQLite.
+
+**Pre-existing redaction gaps found while verifying (not introduced by the fix; not changed —
+need approval):** `redact()` doesn't cover (1) a bare JWT with no `Bearer`/`token=` before it,
+(2) the password inside a database URL (`postgresql://user:PASSWORD@host`), and (3) the full
+Argon2 hash: the pattern stops at the first comma, so the salt/hash part after
+`m=…,t=…,p=…` stays visible. No code path was found that logs a database URL or a bare JWT;
+SQL parameters are hidden (`hide_parameters=True`) and SQLAlchemy logs only warnings, so the
+exposure is low. Proposed fix: three more patterns in `app/core/logging.py` + tests.
+After the fix: backend **900/900 on PostgreSQL 16 (222 s, 99.36 %)** and **900/900 on SQLite
+(241 s, 99.49 %)**, services 100 %, Ruff clean; live 64/64 + 23/23 (0 server tracebacks);
+`npm test` 225 pass, 0 fail, 87 live skipped.
+
+**Still pending:** Docker locally (not installed; CI covered build/run/Compose), Safari, Firefox,
+a real phone, a screen reader, AI notes passing the rules with real Groq, deployment itself. The
+two Phase 10F security-matrix setup errors remain unreproduced with no confirmed cause.

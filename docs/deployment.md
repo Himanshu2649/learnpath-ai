@@ -158,8 +158,11 @@ uptime monitor on `/api/health` (it also keeps a free instance awake while it ru
   timeout (docs: 2xx/3xx within 5 s), rollback location in the dashboard.
 - Neon: where the "direct vs pooled" switch is; free-plan storage and restore window.
 - Cloudflare Pages: `NODE_VERSION` support in the build image; `_headers` in the output
-  directory is applied; which branch the **existing demo project** builds from (if it builds
-  from `main`, merging Phase 10 into `main` redeploys the demo: still demo mode, but new code).
+  directory is applied. **Checked:** this GitHub repository has no Cloudflare Pages integration
+  (no Cloudflare checks/deployments), so `learnpathai.pages.dev` is published another way (direct
+  upload or another repository): confirm how in your Cloudflare dashboard. The repository's own
+  GitHub Pages site deploys from `main`, so merging Phase 10 into `main` redeploys **that** site
+  (still demo mode without `VITE_API_URL`, but new code).
 - Groq: current price and your plan's rate limits for `openai/gpt-oss-120b`.
 
 ## 3. Content Security Policy
