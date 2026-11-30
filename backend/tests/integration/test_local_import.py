@@ -108,3 +108,41 @@ async def test_import_requires_auth_and_drops_unsafe_links(client, register):
     detail = (await client.get(f"/api/courses/{body['course_ids'][0]}",
                                headers=user["headers"])).json()
     assert detail["modules"][0]["lessons"][0]["video_url"] is None
+
+
+async def test_import_can_keep_the_accounts_own_settings(client, register):
+    """Phase 10H: `import_settings: false` imports the learning data but keeps the profile."""
+    user = await register(name="Server Name")
+    before = (await client.get("/api/me/profile", headers=user["headers"])).json()
+    response = await client.post(URL, json={"data": EXPORT, "import_settings": False},
+                                 headers=user["headers"])
+    assert response.status_code == 200, response.text
+    assert response.json()["settings_updated"] is False and len(response.json()["course_ids"]) == 3
+    after = (await client.get("/api/me/profile", headers=user["headers"])).json()
+    assert after == before                                     # name, goal, availability …
+
+
+async def test_import_never_changes_or_removes_existing_account_data(client, register):
+    user = await register()
+    mine = (await client.post("/api/courses", headers=user["headers"], json={
+        "title": "Already on the server", "description": "mine"})).json()
+    logged = (await client.post("/api/study-sessions", headers=user["headers"], json={
+        "date": "2026-01-05", "minutes": 20, "source": "manual",
+        "submission_key": "00000000-0000-4000-8000-000000000001"})).json()
+    body = (await client.post(URL, json={"data": EXPORT}, headers=user["headers"])).json()
+    courses = (await client.get("/api/courses", headers=user["headers"])).json()
+    assert {c["id"] for c in courses} == {mine["id"], *body["course_ids"]}
+    detail = (await client.get(f"/api/courses/{mine['id']}", headers=user["headers"])).json()
+    assert (detail["title"], detail["description"]) == ("Already on the server", "mine")
+    sessions = (await client.get("/api/study-sessions", headers=user["headers"])).json()
+    assert logged["id"] in {s["id"] for s in sessions} and len(sessions) == 5
+
+
+async def test_simultaneous_imports_save_exactly_once(client, register, session):
+    import asyncio
+
+    user = await register()
+    responses = await asyncio.gather(*[client.post(URL, json={"data": EXPORT},
+                                                   headers=user["headers"]) for _ in range(2)])
+    assert sorted(r.status_code for r in responses) == [200, 409]
+    assert await session.scalar(select(func.count(Course.id))) == 3

@@ -150,8 +150,31 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
 - [x] Transcript-cache race found by the notes live failure: fixed and covered (see below)
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10G study planner and revision integration"
 
+## Phase 10H — Moving demo data into an account
+- [x] 10G committed `44c06e9` (includes the transcript-cache race fix)
+- [x] Read PRD §localStorage, api-contracts `import-local-data`, Phase 9 route + service
+- [x] Supported by the existing backend: profile settings, courses (colour), modules, lessons
+      (status, completion date, locks, durations, topics, prerequisites, notes), study sessions,
+      history, quiz attempts (re-scored). **Not supported, reported in `skipped`:** plan tasks,
+      revisions, planner settings, running timer, drafts, course goals, sample transcripts.
+      The UI says so ("Build a new study plan in the planner"); nothing is invented.
+- [x] **Approved API change (additive, no schema change):** `import_settings` (default `true`,
+      the old behaviour). `false` keeps the account's profile; the UI box is unticked by default.
+- [x] Frontend: `src/local-data.js` (read-only, untrusted parsing; v3 + older keys through the
+      demo's `migrateLegacy`; 5 MB check), `src/api/local-import.js`, `src/import-actions.js`
+      (offer → dry-run preview → confirm dialog → import; single-flight; per-account guard;
+      timeout → safe retry; `409 already_imported` = already done; 422 → problems listed;
+      refresh courses / profile / progress / quizzes / plans; remove browser copy only on confirm)
+- [x] Views: Settings "FROM DEMO MODE" panel (connected only), dashboard offer + "Not now"
+- [x] Tests: backend +3 (`test_local_import.py`: settings kept, existing data untouched,
+      simultaneous imports); frontend `import-actions` 12, `import-view` 6, live `import-live` 11
+- [x] Results: see "10H verification"
+- [ ] Browser check (no browser automation) — checklist below
+- [x] Final check: + live test of the exported-file path from another origin (empty storage →
+      file → dry run → confirm → import → repeat = already imported, still 3 courses): 12/12 × 3
+- [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10H local workspace data migration"
+
 ## Later subphases (not started)
-- [ ] 10H localStorage migration
 - [ ] 10I Integration testing
 
 ## How to test 10A yourself
@@ -275,7 +298,7 @@ say which). Delete `smoke.db` afterwards.
 - [ ] Phone width: dashboard, progress cards and chart as before
 
 ## Pending real-world verification (carry forward until deployment)
-- [ ] Real browser check of 10B–10G (no browser automation in these sessions)
+- [ ] Real browser check of 10B–10H (no browser automation in these sessions)
 - [ ] Real Groq: path generation (10C), notes (10D) and quizzes (10F) — controlled smoke tests documented above
 - [ ] Real YouTube: playlist + single-video import and transcripts (10C/10D smoke tests)
 - [ ] GitHub Actions + Docker on the commits after `df5d012` (not pushed yet), incl. the
@@ -398,3 +421,32 @@ SQLite never ran.
 - [ ] Stop the backend → planner shows "couldn't be loaded" + Try again; log in as another
       account → none of the first account's plan appears
 - [ ] Phone width: availability panel, week grid and task cards as before
+
+## 10H verification (2026-11-30, run sequentially)
+- Targeted backend (local import, security matrix, docs, auth, profile): 209 passed on
+  PostgreSQL 16, 209 passed on SQLite
+- Full backend: **PostgreSQL 896 passed** in 3:24 (99.38%); **SQLite 896 passed** in 3:54
+  (99.51%); 0 failed, 0 errors, 0 skipped; services 100%; `local_import.py` route 99%; Ruff clean
+- `npm test`: 304 tests, 224 pass, 0 fail, 80 live tests skipped (they need a server)
+- Live, fresh servers, full logs kept: plain server 63/63 (10A–10E, planner, import), fake-AI
+  server 17/17 (quiz, notes), 0 server tracebacks
+- Builds: demo 253.0 kB, connected 253.1 kB, no secrets in either bundle
+
+## 10H manual browser checklist
+- [ ] In the demo build (no `VITE_API_URL`), change something so the browser has demo data
+- [ ] Open the connected build **on the same origin** (localStorage is per origin), log in →
+      dashboard "We found learning data from demo mode…" → "Not now" hides it for this tab
+- [ ] Settings → "FROM DEMO MODE" shows what was found → "Check what will be imported" →
+      the server's counts, "What won't be imported" (plan tasks…), both settings side by side
+- [ ] Cancel → nothing saved (courses unchanged)
+- [ ] Import with the box unticked → confirm → courses / lessons / notes / sessions / attempts
+      appear; profile name and daily goal unchanged; the dashboard and progress update
+- [ ] Refresh → the panel says "already in your account"; no duplicates
+- [ ] "Remove the browser copy" → confirm → the demo build starts fresh; still logged in
+- [ ] Different origin (e.g. GitHub Pages demo → local app): Export workspace JSON in the demo,
+      then "Or choose an exported file" → same preview
+- [ ] Edit the file to `"version": 2` → "older version… Nothing will be sent"
+- [ ] Stop the backend during the import → "Trying again is safe" → restart → Try again → one copy
+- [ ] Log in as a second account → no offer of the first account's data once it was removed;
+      if the browser copy is still there, the second account can import its own copy
+- [ ] Phone width: the panel fits as the other Settings panels do

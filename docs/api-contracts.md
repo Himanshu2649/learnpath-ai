@@ -235,6 +235,7 @@ your account.
 |---|---|---|
 | `data` | object | The export, unchanged. Checked like the frontend's `validateState()` (version 3, settings, lists…) → else `422 invalid_export` with one detail per problem (`loc: ["body","data","settings","dailyGoal"]`). ≤ 5 MB, ≤ 50 courses, ≤ 300 lessons per course, ≤ 5000 sessions/history items, ≤ 2000 attempts |
 | `dry_run` | bool | `true`: validate and count only. Nothing is saved and the import stays available |
+| `import_settings` | bool | Default `true` (unchanged behaviour). **Phase 10H:** `false` keeps this account's profile settings (name, daily goal, availability, level, weekly hours, goal, known topics) and imports only the learning data; the response's `settings_updated` says which happened |
 
 Imported: profile settings (name, daily goal, availability — JavaScript day `"0"` = Sunday —,
 level, weekly hours, goal, known topics), courses with their colour, modules, lessons (status,
@@ -246,6 +247,10 @@ you, never shared. Unsafe links (`javascript:` …) and unknown values are dropp
 **Not imported (reported in `skipped`):** plan tasks, revisions and planner settings (build a new
 plan), a running timer, unfinished quiz/goal drafts, course goals, the sample transcripts;
 sessions in the future or under 1 minute; attempts whose questions can't be read.
+
+**Existing account data is never changed or removed:** imported courses, sessions, notes, history and attempts are *added* with new IDs; only the profile settings can be replaced, and only with `import_settings: true`.
+
+**Frontend (Phase 10H):** `src/local-data.js` reads the browser copy (or a chosen export file) as untrusted data; `src/import-actions.js` sends `dry_run: true` for the preview, then the import after an explicit confirmation with `import_settings` from an unticked-by-default box.
 
 **All or nothing:** one database transaction; any failure saves nothing and the import can be
 retried. **Response `200`:**

@@ -68,7 +68,7 @@ async def import_local_data(body: LocalImportRequest, user: CurrentUser,
         return LocalImportOut(dry_run=True, imported=plan.counts(), skipped=plan.skipped,
                               course_ids=[], settings_updated=False)
 
-    course_ids = await _save(session, user, plan)
+    course_ids = await _save(session, user, plan, import_settings=body.import_settings)
     result = {"imported": plan.counts(), "skipped": plan.skipped,
               "course_ids": [str(i) for i in course_ids]}
     session.add(BackgroundTask(user_id=user.id, kind=KIND, state=TaskState.SUCCEEDED,
@@ -80,14 +80,14 @@ async def import_local_data(body: LocalImportRequest, user: CurrentUser,
         raise Conflict("Your browser data was already imported",
                        code="already_imported") from None
     return LocalImportOut(dry_run=False, imported=plan.counts(), skipped=plan.skipped,
-                          course_ids=course_ids, settings_updated=True)
+                          course_ids=course_ids, settings_updated=body.import_settings)
 
 
 def _local_day(user, moment: datetime):
     return local_today(user.timezone, moment)
 
 
-async def _save(session, user, plan: ImportPlan) -> list[uuid.UUID]:
+async def _save_settings(session, user, plan: ImportPlan) -> None:
     profile = await session.scalar(select(LearnerProfile).where(LearnerProfile.user_id ==
                                                                 user.id))
     s = plan.settings
@@ -97,6 +97,12 @@ async def _save(session, user, plan: ImportPlan) -> list[uuid.UUID]:
     for column in ("level", "weekly_minutes", "goal", "known_topics", "show_practice_tasks"):
         if getattr(s, column) is not None:
             setattr(profile, column, getattr(s, column))
+
+
+async def _save(session, user, plan: ImportPlan, *, import_settings: bool = True
+                ) -> list[uuid.UUID]:
+    if import_settings:                 # opt-out (Phase 10H): keep the account's own settings
+        await _save_settings(session, user, plan)
 
     course_of: dict[str, uuid.UUID] = {}
     lesson_of: dict[str, uuid.UUID] = {}

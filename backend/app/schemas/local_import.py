@@ -12,6 +12,9 @@ class LocalImportRequest(StrictModel):
                        "learnpath:atlas:v3), unchanged")
     dry_run: bool = Field(default=False, description="true: check and count only, save nothing "
                           "(and the one-time import stays available)")
+    import_settings: bool = Field(default=True, description="false: keep this account's profile "
+                                  "settings (name, daily goal, availability, level, weekly "
+                                  "hours, goal, known topics) and import only the learning data")
 
 
 class SkippedItem(BaseModel):

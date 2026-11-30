@@ -6,7 +6,7 @@ import '@fontsource/dm-sans/700.css';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import './styles.css';
-import {state,save,reset,tickDay,storageError,corruptBackup,clearWorkspace} from './store.js';
+import {state,save,reset,tickDay,storageError,corruptBackup,clearWorkspace,migrateLegacy} from './store.js';
 import {apiConfig,isConnected} from './api/config.js';
 import {createSessionStore} from './api/session.js';
 import {createAuthService,formErrors} from './api/auth.js';
@@ -22,6 +22,8 @@ import {createQuizService} from './api/quizzes.js';
 import {createQuizActions} from './quiz-actions.js';
 import {createPlannerService} from './api/planner.js';
 import {createPlannerActions} from './planner-actions.js';
+import {createLocalImportService} from './api/local-import.js';
+import {createImportActions} from './import-actions.js';
 import {serverStreak} from './server-metrics.js';
 import {localDateKey} from './api/mappers.js';
 import * as D from './domain.js';
@@ -44,6 +46,8 @@ const quizApi=connected?createQuizService(auth):null;
 let quizUi=null; // F4 connected handlers (src/quiz-actions.js)
 const plannerApi=connected?createPlannerService(auth):null;
 let plannerUi=null; // F5 connected handlers (src/planner-actions.js)
+const importApi=connected?createLocalImportService(auth):null;
+let importUi=null; // Phase 10H: demo data → account (src/import-actions.js)
 let courseUi=null; // F1 connected handlers (src/course-actions.js), created once the helpers below exist
 let booting=connected,bootError=null,authNotice='',expiryTimer=null;
 V.ui.connected=connected;
@@ -56,13 +60,13 @@ const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothin
 function applyAccount(result){state.settings={...state.settings,...result.settings};V.ui.account={email:result.user.email,role:result.user.role};scheduleExpiry();}
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
 // Called for logout, expiry and any rejected token: forget everything of that account.
-function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
+function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
   const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':'';
   const next=reason==='expired'&&here&&!/^(login|register)/.test(here)?`?next=${encodeURIComponent(here)}`:'';
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
 function closeModalIfOpen(){if(modal.open)closeModal();}
 async function boot(){booting=true;bootError=null;render();
-  try{const result=await auth.restore();if(result){applyAccount(result);await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();}}
+  try{const result=await auth.restore();if(result){applyAccount(result);await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}}
   catch(error){if(error.kind!==KINDS.UNAUTHORIZED&&error.kind!==KINDS.ABORTED)bootError=error;}
   booting=false;render(true);courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();if(session?.isAuthenticated)plannerUi?.onRoute(route().parts);}
 function busy(form,on,label){const b=form.querySelector('[type=submit]');if(!b)return;if(on){b.dataset.label=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent=label;}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.label)b.innerHTML=b.dataset.label;}}
@@ -71,7 +75,7 @@ function showApiError(form,error,fields){if(error.kind===KINDS.ABORTED)return;co
 async function submitAuth(form,register){const v=formData(form),errors={};if(register&&!v.name.trim())errors.name='Please enter the name you’d like to use.';
   if(!validation(form,errors))return;busy(form,true,register?'Creating your account…':'Logging in…');
   try{const result=register?await auth.register(v):await auth.login(v);clearWorkspace();applyAccount(result);authNotice='';
-    try{await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();}catch(error){if(error.kind===KINDS.ABORTED)return;bootError=error;render();return;}
+    try{await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}catch(error){if(error.kind===KINDS.ABORTED)return;bootError=error;render();return;}
     const next=form.dataset.next&&!/^(login|register)/.test(form.dataset.next)?form.dataset.next:'dashboard';navigate(next);toast(register?'Welcome to your learning atlas.':`Welcome back, ${state.settings.name}.`);}
   catch(error){busy(form,false);form.querySelector('[name=password]').value='';
     if(error.kind===KINDS.UNAUTHORIZED)showApiError(form,{kind:KINDS.UNEXPECTED,userMessage:'That email and password don’t match an account.'});
@@ -115,6 +119,7 @@ function render(focus=false){
   app.innerHTML=shell(content);mountCompanion();document.title=`${document.querySelector('h1')?.textContent||'Your Learning Atlas'} — LearnPath AI`;
   document.body.classList.remove('menu-open');if(focus){document.querySelector('#main').focus({preventScroll:true});window.scrollTo(0,0);}updateTimer();
   if(params.get('section')==='revision')document.querySelector('#revision')?.scrollIntoView({block:'start'});
+  if(params.get('section')==='import')document.querySelector('#import')?.scrollIntoView({block:'start'});
 }
 function showModal(title,content,handler=null){lastFocus=document.activeElement;confirmAction=null;modalFormAction=handler;modal.innerHTML=`<div class="modal-heading"><div><span class="eyebrow">YOUR LEARNING ATLAS</span><h2 id="modal-title">${title}</h2></div>${btn('modal-close',icon('close'),'icon-button','aria-label="Close dialog"')}</div>${content}`;modal.showModal();requestAnimationFrame(()=>modal.querySelector('input:not([type="hidden"]),textarea,button')?.focus());}
 function closeModal(){modal.close();confirmAction=null;modalFormAction=null;if(lastFocus?.isConnected)lastFocus.focus();}
@@ -155,6 +160,7 @@ async function handleAction(el){const action=el.dataset.action,{c,l,m}=getAction
   if(connected&&progressUi.actions[action]){await progressUi.actions[action](el,{c,l,m});return;}
   if(connected&&quizUi.actions[action]){await quizUi.actions[action](el,{c,l,m});return;}
   if(connected&&plannerUi.actions[action]){await plannerUi.actions[action](el,{c,l,m});return;}
+  if(connected&&importUi.actions[action]){await importUi.actions[action](el,{c,l,m});return;}
   if(connected&&!CONNECTED_ACTIONS.has(action)){toast(NOT_CONNECTED_YET);return;}
   if(action==='logout'){if(progressUi?.hasActiveTimer()){confirmDialog('Save your focus session first?','Your study timer is still open. Save it to your account before logging out?',async()=>{await progressUi.stopTimer({redraw:false});auth.logout();},'Save & log out');return;}auth.logout();return;}
   if(action==='session-retry'){boot();return;}
@@ -238,7 +244,7 @@ document.addEventListener('submit',event=>{event.preventDefault();const form=eve
 document.addEventListener('input',event=>{const el=event.target;if(el.id==='course-search'){V.ui.search=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();}if(el.closest('#quiz-form')&&el.type==='radio'){const draft=state.quizDraft;if(!draft)return;draft.answers[el.name]=Number(el.value);el.closest('.answer-options').querySelectorAll('.answer-option').forEach(n=>n.classList.toggle('selected',n.contains(el)));save();if(connected)quizUi.saveDraft();const n=Object.keys(draft.answers).length;document.querySelector('.quiz-progress>span').textContent=`${n} of ${draft.questions.length} answered`;const progress=document.querySelector('.quiz-progress [role="progressbar"]');progress.setAttribute('aria-valuenow',Math.round(n/draft.questions.length*100));progress.firstElementChild.style.width=`${n/draft.questions.length*100}%`;}
   if(el.closest('#goal-form')){const c=V.getCourse(el.closest('form').dataset.id),draft=state.wizardDraft?.courseId===c.id?state.wizardDraft:{...c.goal,courseId:c.id};draft[el.name]=el.name==='resources'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value;state.wizardDraft=draft;save();}
 });
-document.addEventListener('change',event=>{const el=event.target;switch(el.id){case 'course-filter':V.ui.filter=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'subject-filter':V.ui.subject=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'progress-course':V.ui.progressCourse=el.value;render();progressUi?.onRoute();break;case 'quiz-course':V.ui.quizCourse=el.value;navigate(`quizzes?course=${el.value}`);break;case 'plan-course':if(connected){V.ui.plannerSelection=el.value;V.ui.weekOffset=0;navigate(el.value==='all'?'planner':`planner?course=${el.value}`);}break;case 'session-course':{const target=document.querySelector('#session-lesson'),c=V.getCourse(el.value);target.innerHTML=`<option value="">No specific lesson</option>${c?D.lessons(c).map(l=>`<option value="${l.id}">${e(l.title)}</option>`).join(''):''}`;break;}case 'trend-scope':{if(connected){quizUi.trendScope(el);break;}const target=document.querySelector('#result-trend');target.innerHTML=V.trend(state.attempts.filter(a=>a.courseId===target.dataset.course&&(el.value==='course'||a.quizId===target.dataset.quiz)));break;}}});
+document.addEventListener('change',event=>{const el=event.target;switch(el.id){case 'course-filter':V.ui.filter=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'subject-filter':V.ui.subject=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'progress-course':V.ui.progressCourse=el.value;render();progressUi?.onRoute();break;case 'quiz-course':V.ui.quizCourse=el.value;navigate(`quizzes?course=${el.value}`);break;case 'import-settings':importUi?.setImportSettings(el.checked);break;case 'import-file':if(connected)importUi.loadFile(el.files?.[0]);break;case 'plan-course':if(connected){V.ui.plannerSelection=el.value;V.ui.weekOffset=0;navigate(el.value==='all'?'planner':`planner?course=${el.value}`);}break;case 'session-course':{const target=document.querySelector('#session-lesson'),c=V.getCourse(el.value);target.innerHTML=`<option value="">No specific lesson</option>${c?D.lessons(c).map(l=>`<option value="${l.id}">${e(l.title)}</option>`).join(''):''}`;break;}case 'trend-scope':{if(connected){quizUi.trendScope(el);break;}const target=document.querySelector('#result-trend');target.innerHTML=V.trend(state.attempts.filter(a=>a.courseId===target.dataset.course&&(el.value==='course'||a.quizId===target.dataset.quiz)));break;}}});
 let dragLesson;
 document.addEventListener('dragstart',event=>{const el=event.target.closest('[data-drag-lesson]');if(!el)return;dragLesson={id:el.dataset.dragLesson,courseId:el.dataset.course};event.dataTransfer.setData('text/plain',dragLesson.id);event.dataTransfer.effectAllowed='move';el.classList.add('dragging');});
 document.addEventListener('dragover',event=>{const el=event.target.closest('[data-drag-lesson]');if(el&&dragLesson){event.preventDefault();event.dataTransfer.dropEffect='move';}});
@@ -254,7 +260,9 @@ setInterval(updateTimer,1000);
 if(connected){setInterval(()=>progressUi?.checkpoint(),30_000);window.addEventListener('pagehide',()=>progressUi?.freeze());}
 if(!storageError)save();
 if(!location.hash)history.replaceState(null,'','#/dashboard');
-if(connected){plannerUi=createPlannerActions({state,V,planner:plannerApi,toast,render,confirmDialog,busy,showApiError,refreshCourse:id=>courseUi.refresh(id),onChange:()=>progressUi.changed()});
+if(connected){importUi=createImportActions({V,imports:importApi,auth,storage:globalThis.localStorage,sessionStore:globalThis.sessionStorage,toast,render,confirmDialog,migrateLegacy,
+    refresh:async settingsUpdated=>{await courseUi.loadWorkspace();if(settingsUpdated)applyAccount(await auth.loadProfile());V.ui.quizData={};progressUi.changed();plannerUi.load();render();}});
+  plannerUi=createPlannerActions({state,V,planner:plannerApi,toast,render,confirmDialog,busy,showApiError,refreshCourse:id=>courseUi.refresh(id),onChange:()=>progressUi.changed()});
   quizUi=createQuizActions({state,V,quizzes:quizApi,auth,toast,render,navigate,confirmDialog,route,renderTrend:V.trend,onChange:()=>progressUi.changed()});
   progressUi=createProgressActions({state,V,progress:progressApi,auth,toast,render,route,confirmDialog,closeModal,refreshCourse:id=>courseUi.refresh(id),localDate:()=>localDateKey(new Date().toISOString(),session.user?.timezone||state.settings.timezone||'UTC')});
   notesUi=createNotesActions({V,notes:notesApi,toast,render,confirmDialog,closeModal,busy,showApiError,route});V.ui.transcriptText=notesUi.transcriptText;

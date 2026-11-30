@@ -137,6 +137,19 @@ dashboard refresh); "Reschedule missed" and "Add revision to plan" (the server's
 use their endpoints; "Remove this plan" → `DELETE`. Health, shortfall, options, missed tasks
 and "today" are the server's; connected mode never runs the demo's `schedule()` or `tickDay()`.
 
+## 5f. Moving demo data into an account (implemented in Phase 10H)
+
+After login, `importUi.detect()` reads (only reads) `learnpath:atlas:v3`, or the older demo keys
+converted with the demo's own `migrateLegacy()`. If there's learning data, the dashboard offers
+"Review import", which leads to the Settings panel; a chosen export file works the same way.
+"Check what will be imported" sends `dry_run: true` and shows the server's counts and
+`skipped` reasons (plan tasks, revisions and planner settings aren't imported). The account's
+settings are shown next to the browser's, with an unticked "Also replace my profile settings".
+Confirm → `POST /api/me/import-local-data` (one transaction, once per account). A timeout shows
+"try again"; a retry that finds it saved gets `409 already_imported`, which is shown as done.
+On success, courses, profile (if replaced), progress, quizzes and plans reload. The browser copy
+stays until the learner removes it (confirm dialog; demo keys only, never the login).
+
 ## 6. Data shape differences (frontend → backend)
 
 | Frontend field | Backend field | Notes |
