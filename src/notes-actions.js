@@ -40,7 +40,9 @@ export function createNotesActions(deps) {
     const course = V.getCourse(parts[1]);
     const lesson = lessonIn(course, lessonId);
     const state = ui(lessonId);
-    if (!lesson || state.status === 'ready' || state.status === 'loading' || state.busy) return;
+    // 'ready' counts only while the lesson object still holds the notes (a re-read course has new
+    // lesson objects); otherwise load them again rather than showing "No notes yet".
+    if (!lesson || (state.status === 'ready' && lesson.notes) || state.status === 'loading' || state.busy) return;
     const controller = new AbortController();
     load = { lessonId, controller };
     state.status = 'loading'; state.error = null;

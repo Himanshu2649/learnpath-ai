@@ -29,13 +29,24 @@ export function createCourseActions(deps) {
     return course;
   }
 
+  // Notes aren't part of a course from the server; they're loaded per lesson (notes-actions.js)
+  // onto the lesson object. A re-read course keeps the notes already loaded for lessons it still has,
+  // so saved notes don't disappear from the page after e.g. completing a lesson.
+  function keepNotes(previous, course) {
+    if (!previous) return course;
+    const loaded = new Map(previous.modules.flatMap(m => m.lessons).filter(l => l.notes).map(l => [l.id, l.notes]));
+    for (const lesson of course.modules.flatMap(m => m.lessons)) if (!lesson.notes && loaded.has(lesson.id)) lesson.notes = loaded.get(lesson.id);   // the mapper sends notes: null
+    return course;
+  }
+
   async function loadWorkspace() {
-    state.courses = (await courses.loadAll()).map(withGoal);
+    const before = new Map(state.courses.map(c => [c.id, c]));
+    state.courses = (await courses.loadAll()).map(c => withGoal(keepNotes(before.get(c.id), c)));
   }
 
   function replaceCourse(course) {
     const index = state.courses.findIndex(c => c.id === course.id);
-    if (index >= 0) state.courses[index] = withGoal(course); else state.courses.push(withGoal(course));
+    if (index >= 0) state.courses[index] = withGoal(keepNotes(state.courses[index], course)); else state.courses.push(withGoal(course));
   }
 
   async function refresh(courseId) {

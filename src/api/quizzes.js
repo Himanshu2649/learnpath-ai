@@ -43,6 +43,9 @@ export function toFrontendAttempt(r) {
       selected: index(q.selected), answer: index(q.correct_answer), isCorrect: q.is_correct,
       explanation: q.explanation || '', topic: q.topic || 'General' })),
     unanswered: r.review.filter(q => q.selected === null || q.selected === undefined).length,
+    // Per-topic counts in the shape the demo's attempts have (D.topicPerformance reads it, e.g. the
+    // Overview companion); without it the Overview couldn't open after a quiz.
+    topics: Object.fromEntries((r.topic_results || []).map(t => [t.topic, { correct: t.correct, total: t.total, answered: t.answered }])),
     topicPerformance: r.topic_performance,
   };
 }

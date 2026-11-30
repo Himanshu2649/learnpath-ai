@@ -105,9 +105,9 @@ export function scoreQuiz(bank, answers) {
 }
 export function topicPerformance(attempts, courseId) {
   const relevant = attempts.filter(a => a.courseId === courseId).sort((a,b) => b.completedAt.localeCompare(a.completedAt));
-  const names = [...new Set(relevant.flatMap(a => Object.keys(a.topics)))];
+  const names = [...new Set(relevant.flatMap(a => Object.keys(a.topics || {})))];   // an attempt without topic counts adds nothing
   return names.map(topic => {
-    const recent = relevant.filter(a => a.topics[topic]).slice(0,3);
+    const recent = relevant.filter(a => a.topics?.[topic]).slice(0,3);
     const {correct,total,answered} = recent.reduce((n,a) => ({ correct:n.correct+a.topics[topic].correct, total:n.total+a.topics[topic].total, answered:n.answered+(a.topics[topic].answered ?? a.topics[topic].total) }), {correct:0,total:0,answered:0});
     const accuracy = total ? correct/total*100 : 0, score=Math.round(accuracy*10)/10;
     return {topic,correct,total,answered,score,status:answered<3?'Not enough data':accuracy<60?'Weak':accuracy<80?'Needs review':'Strong'};
