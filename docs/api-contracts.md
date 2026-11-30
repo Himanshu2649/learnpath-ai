@@ -659,6 +659,14 @@ own practice quizzes stay private. Everyone else gets `404`.
 
 **Errors:** `404`, `409`, `422`.
 
+### `GET /api/quiz-attempts/{attempt_id}` (Phase 10F)
+**Auth:** the attempt's owner (`404` for anyone else, or if the quiz's course is no longer
+readable). **Response `200`:** `AttemptResult`, exactly as the submission returned it (score,
+review with correct answers and explanations, topic results, your current topic labels) plus
+`course_id`. Used to show the results again after a refresh, and to recover after a retried
+submission answered `409 already_submitted` (its `details.attempt_id`), so a timeout never
+creates a second attempt. `AttemptResult` from the submission also includes `course_id`.
+
 ### `GET /api/quizzes/{quiz_id}/attempts`
 **Auth:** as `GET /api/quizzes/{id}`. **Only your own** attempts.
 

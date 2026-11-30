@@ -95,6 +95,7 @@ class AttemptSummary(BaseModel):
 
 
 class AttemptResult(AttemptSummary):
+    course_id: uuid.UUID
     topic_results: list[TopicResultOut]
     review: list[ReviewOut]
     topic_performance: list[TopicPerformanceOut] = Field(

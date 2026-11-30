@@ -109,8 +109,22 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
 - [ ] Browser check (no browser automation) — checklist below
 - [x] Approved; committed 10E (see git log)
 
+## Phase 10F — Quizzes and weak topics (F4)
+- [x] 10E committed `6fd15e9`
+- [x] Backend gap closed: `GET /api/quiz-attempts/{id}` (owner only; same result as the
+      submission, + `course_id`; results after refresh and 409 already_submitted recovery);
+      completed_at normalised to UTC; tests incl. security matrix (218 pass)
+- [x] Frontend: `quizzes.js`, `quiz-actions.js`, connected hub / quiz / results / topic table /
+      recommendations; draft kept for the tab; server-only scoring and labels
+- [x] Live launcher: fake AI also answers quiz requests (valid / invalid for "Broken AI…")
+- [x] Tests: `npm test` 240 (185 pass, 55 live skipped); live 55/55 (quiz 8, notes 9, 10A–E 38)
+- [x] Builds secret-free (bundle 224.3 kB)
+- [x] Full backend regression: PostgreSQL 16 892 passed (99.32%), SQLite 892 passed (99.45%),
+      services 100%, Ruff clean (run sequentially after the recovery below)
+- [ ] Browser check (no browser automation) — checklist below
+- [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10F quizzes, attempt history and topic recommendations"
+
 ## Later subphases (not started)
-- [ ] 10F Quizzes and weak topics (F4)
 - [ ] 10G Study planner (F5)
 - [ ] 10H localStorage migration
 - [ ] 10I Integration testing
@@ -237,8 +251,69 @@ say which). Delete `smoke.db` afterwards.
 
 ## Pending real-world verification (carry forward until deployment)
 - [ ] Real browser check of 10B–10E (no browser automation in these sessions)
-- [ ] Real Groq: path generation (10C) and notes (10D) — controlled smoke tests documented above
+- [ ] Real Groq: path generation (10C), notes (10D) and quizzes (10F) — controlled smoke tests documented above
 - [ ] Real YouTube: playlist + single-video import and transcripts (10C/10D smoke tests)
 - [ ] GitHub Actions + Docker on the commits after `df5d012` (not pushed yet), incl. the
       `FORWARDED_ALLOW_IPS` Dockerfile change
 - [ ] Docker locally (not available on this Mac); Compose `frontend` / `db-test` profiles
+
+## 10F manual browser checklist
+- [ ] Quizzes page, new account → “Loading…” then empty history, no labels, no recommendations
+- [ ] Start mixed practice → “chosen from your course’s question bank”; answer some → refresh
+      → the quiz and your answers are still there
+- [ ] Submit with one open → “A few answers are still open” → Cancel → nothing sent → Submit anyway
+- [ ] Results: server score, unanswered count, correct answers + explanations; refresh → same
+- [ ] Stop the backend → Submit → “aren’t submitted yet”, answers kept → restart → Submit → one attempt
+- [ ] Get a topic Weak (answer it wrongly 4 times) → recommendation card with its lessons and
+      “Practise <topic>” → practise well → label improves, card disappears
+- [ ] A lesson with notes → lesson practice → (with Groq) “written by AI”; without → “question bank”
+- [ ] Phone width: question cards and results as before
+
+Real Groq quiz check (optional, ~1 call): with the smoke backend, generate one lesson quiz for a
+lesson that has notes → the toast says “written by AI…”; otherwise the response's `source` and
+`fallback_reason` say why not.
+
+## 10F recovery: PostgreSQL failure and two matrix errors (2026-11-30)
+
+**What happened.** The first full regression was stopped by Claude Code because the Mac was
+critically low on memory. Before the stop, PostgreSQL showed 888 passed, 1 failed, 2 errors, and
+SQLite never ran.
+
+**1. `test_an_attempt_reads_back_exactly_as_it_was_submitted` (a real bug)**
+- Reproduced alone on PostgreSQL. `completed_at` was identical in both responses
+  (`…26.636791Z`). The only difference was the **order** of `topic_results` and
+  `topic_performance`:
+  - submit returned Variables, Functions, Arrays, DOM (question order, from the Python dict)
+  - the read-back returned Functions, Arrays, DOM, Variables
+- Root cause: `quiz_attempts.topic_results` is a JSON column, which is **JSONB on PostgreSQL**.
+  JSONB does not keep object key order (it sorts keys by length, then bytes), while SQLite stores
+  the text as written. So any list built by iterating the stored dict changed order on PostgreSQL
+  once the row was re-read. This affected the attempt read-back, `topic-performance`,
+  recommendations and the adaptive history, not just the new endpoint.
+- Fix (`backend/app/api/routes/quizzes.py`):
+  - `_topic_order()`: one grouped query (min question position per attempt and topic)
+  - `_ordered_topics()`: reorders a stored dict by that order
+  - `_course_attempts()` now returns `(attempt, title, ordered_topics)`, with `QuizAttempt.id`
+    added as a final tiebreak in `ORDER BY`
+  - every caller uses the ordered topics
+  - no schema or migration change; scoring and labels are unchanged
+- Regression test: `test_topic_order_follows_the_questions_on_every_database`. With the pre-fix
+  code restored, it **fails on PostgreSQL and passes on SQLite**. With the fix, it passes on both.
+
+**2. Security-matrix ERRORs (study-plan stranger case; attempt-endpoint owner case)**
+- Each case alone on PostgreSQL passes. The whole matrix run 3 times in a row: 121/121 each time.
+- PostgreSQL server log: only the constraint violations the tests provoke on purpose. No FATAL,
+  out-of-memory, deadlock, terminated connection or cancelled statement.
+- Conclusion: **not reproducible, and no application or fixture defect found.** They coincided
+  with the memory-pressure window that killed the run, but the original tracebacks were not
+  captured (the output was filtered to summary lines), so the exact cause can't be proven. The
+  PostgreSQL log (213 KB) has no trace of it. Recorded as environmental and unconfirmed. Both cases pass in
+  both full runs since.
+
+**Verification after the fix (sequential):**
+- Targeted: quizzes, generation, security matrix, planner, progress, local import, migrations,
+  docs and quiz rules: 322 passed on PostgreSQL, 322 passed on SQLite
+- Full: PostgreSQL 892 passed in 3:58 (99.32%); SQLite 892 passed in 4:01 (99.45%); 0 failed,
+  0 errors, 0 skipped; services 100%; Ruff clean
+- Frontend: `npm test` 240 (185 pass, 55 live skipped); live quiz 8 + notes 9 = 17/17 re-run after
+  the fix; 10A–10E live 38/38 (run earlier in 10F, against code not affected by the fix)

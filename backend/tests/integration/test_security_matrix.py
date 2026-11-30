@@ -64,8 +64,8 @@ async def world(client, register, build, playlists):
     await client.patch(f"/api/lessons/{ids['A']}/notes", json={"summary": "Mine"}, headers=h)
     quiz = (await client.post(f"/api/courses/{course}/adaptive-quiz", json={"count": 3},
                               headers=h)).json()
-    await client.post(f"/api/quizzes/{quiz['id']}/attempts", headers=h, json={
-        "submission_key": str(uuid.uuid4()), "answers": {}, "allow_unanswered": True})
+    attempt = (await client.post(f"/api/quizzes/{quiz['id']}/attempts", headers=h, json={
+        "submission_key": str(uuid.uuid4()), "answers": {}, "allow_unanswered": True})).json()
     session_row = (await client.post("/api/study-sessions", headers=h, json={
         "date": "2026-01-01", "minutes": 25, "source": "manual"})).json()
     plan = (await client.post(f"/api/courses/{course}/study-plan", headers=h, json={
@@ -81,7 +81,8 @@ async def world(client, register, build, playlists):
     return {"owner": owner, "params": {
         "course_id": course, "module_id": detail["modules"][0]["id"], "lesson_id": lesson["id"],
         "quiz_id": quiz["id"], "plan_id": plan["id"], "task_id": None, "topic_id": topic,
-        "session_id": session_row["id"]}, "plan_task": plan["tasks"][0]["id"],
+        "session_id": session_row["id"], "attempt_id": attempt["id"]},
+        "plan_task": plan["tasks"][0]["id"],
         "background_task": started["task_id"]}
 
 

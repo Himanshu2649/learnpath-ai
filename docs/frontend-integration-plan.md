@@ -112,6 +112,18 @@ and `pagehide` freeze keep a refreshed timer honest (restored paused), and saves
 Try again / Discard. Completion and skip use `PATCH /api/lessons/{id}` (un-skip restores
 `previous_status`).
 
+## 5d. Quizzes and weak topics (implemented in Phase 10F)
+
+`src/api/quizzes.js` + `src/quiz-actions.js`: lesson quizzes via `generate-quiz` (AI from notes /
+transcript, else the bank), mixed practice via `adaptive-quiz` (always selected), module / topic
+practice via `adaptive-quiz` (AI-written when notes or cached transcripts exist, else selected); the
+quiz page says which. Questions arrive without answers. The open quiz (answers + its
+`submission_key`) is kept for the tab; the server scores; a retry after a timeout answers
+`409 already_submitted` → the app reads `GET /api/quiz-attempts/{id}` and shows it (no second
+attempt). Topic labels, the score trend and recommendations come from `topic-performance` /
+`recommendations` (no browser calculation); practice buttons carry the server's `topic_id`.
+“Add revision to plan” appears only when the server offers `add_to_plan` (planner: 10G).
+
 ## 6. Data shape differences (frontend → backend)
 
 | Frontend field | Backend field | Notes |

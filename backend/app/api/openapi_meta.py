@@ -136,6 +136,9 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("POST", "/api/quizzes/{quiz_id}/attempts"): (
         "F4-Quizzes", "Submit an attempt", "Scores it; unanswered questions need "
         "allow_unanswered; a reused submission_key returns 409.", (*OWNED, 409)),
+    ("GET", "/api/quiz-attempts/{attempt_id}"): (
+        "F4-Quizzes", "Get one of my attempts", "Score, per-question review with the correct "
+        "answers and explanations, and updated topic labels (results after a refresh).", OWNED),
     ("GET", "/api/quizzes/{quiz_id}/attempts"): (
         "F4-Quizzes", "My attempt history", "Newest first plus the score trend.", OWNED),
     ("GET", "/api/courses/{course_id}/topic-performance"): (

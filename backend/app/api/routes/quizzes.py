@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
@@ -28,7 +28,7 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.rate_limit import GenerationUser
-from app.core.time import local_today, now_utc, sortable_timestamp
+from app.core.time import as_utc, local_today, now_utc, sortable_timestamp
 from app.models import (
     ActivityEvent,
     Course,
@@ -104,22 +104,54 @@ async def _topic_names(session, course_id: uuid.UUID) -> dict[str, str]:
 def _summary(attempt: QuizAttempt, quiz_title: str) -> AttemptSummary:
     return AttemptSummary(id=attempt.id, quiz_id=attempt.quiz_id, quiz_title=quiz_title,
                           score=attempt.score, correct=attempt.correct, total=attempt.total,
-                          difficulty=attempt.difficulty, completed_at=attempt.completed_at)
+                          difficulty=attempt.difficulty,
+                          completed_at=as_utc(attempt.completed_at))   # SQLite reads back naive
+
+
+async def _topic_order(session, attempt_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[str]]:
+    """Each attempt's topics in the order they first appear in its quiz (question position).
+
+    `topic_results` is stored as a JSON object, and PostgreSQL's JSONB does NOT keep the order of
+    an object's keys (it sorts them by length, then bytes); SQLite does. So the order must come
+    from something that has one: the questions' positions. One grouped query for all attempts.
+    """
+    if not attempt_ids:
+        return {}
+    first = func.min(QuizQuestion.position)
+    rows = await session.execute(
+        select(QuizAttemptAnswer.attempt_id, QuizAttemptAnswer.topic_id, first)
+        .join(QuizQuestion, QuizQuestion.id == QuizAttemptAnswer.question_id)
+        .where(QuizAttemptAnswer.attempt_id.in_(attempt_ids),
+               QuizAttemptAnswer.topic_id.is_not(None))
+        .group_by(QuizAttemptAnswer.attempt_id, QuizAttemptAnswer.topic_id))
+    order: dict[uuid.UUID, list[tuple[int, str]]] = {}
+    for attempt_id, topic_id, position in rows:
+        order.setdefault(attempt_id, []).append((position, str(topic_id)))
+    return {a: [t for _, t in sorted(pairs)] for a, pairs in order.items()}
+
+
+def _ordered_topics(topic_results: dict, order: list[str]) -> dict:
+    """topic_results with its keys in question order (any key without answers last, sorted)."""
+    known = [t for t in order if t in topic_results]
+    rest = sorted(t for t in topic_results if t not in set(known))
+    return {t: topic_results[t] for t in known + rest}
 
 
 async def _course_attempts(session, user: User, course_id: uuid.UUID):
-    """Your attempts in a course with their quiz titles, oldest first."""
-    rows = await session.execute(
+    """Your attempts in a course, oldest first: (attempt, quiz title, topic results in question
+    order). The order is explicit, so PostgreSQL and SQLite give the same answer."""
+    rows = (await session.execute(
         select(QuizAttempt, Quiz.title).join(Quiz, Quiz.id == QuizAttempt.quiz_id)
         .where(QuizAttempt.user_id == user.id, QuizAttempt.course_id == course_id)
-        .order_by(QuizAttempt.completed_at, QuizAttempt.created_at))
-    return rows.all()
+        .order_by(QuizAttempt.completed_at, QuizAttempt.created_at, QuizAttempt.id))).all()
+    order = await _topic_order(session, [a.id for a, _ in rows])
+    return [(a, title, _ordered_topics(a.topic_results, order.get(a.id, []))) for a, title in rows]
 
 
 def _performance(attempts, names: dict[str, str]) -> list[TopicPerformanceOut]:
     results = topic_performance([
-        AttemptTopics(completed_at=sortable_timestamp(a.completed_at), topics=a.topic_results)
-        for a, _ in attempts])
+        AttemptTopics(completed_at=sortable_timestamp(a.completed_at), topics=topics)
+        for a, _, topics in attempts])
     return [TopicPerformanceOut(topic_id=uuid.UUID(r.topic), topic=names[r.topic],
                                 correct=r.correct, total=r.total, answered=r.answered,
                                 score=r.score, status=r.status, label=r.label)
@@ -221,18 +253,48 @@ async def submit_attempt(quiz_id: uuid.UUID, body: AttemptSubmit, user: CurrentU
         raise Conflict("This quiz attempt was already submitted",
                        code="already_submitted") from None
 
+    return await _attempt_result(session, user, course, quiz, attempt,
+                                 {item.question_id: item for item in result.review})
+
+
+async def _attempt_result(session, user: User, course: Course, quiz: Quiz, attempt: QuizAttempt,
+                          answers: dict) -> AttemptResult:
+    """The full result (score, per-question review with the correct answers, updated topic
+    labels). Built the same way right after submitting and when the attempt is read later, so a
+    refreshed results page shows exactly what was shown the first time."""
     names = await _topic_names(session, course.id)
     attempts = await _course_attempts(session, user, course.id)
+    topics = next((t for a, _, t in attempts if a.id == attempt.id), None)
+    if topics is None:                      # not in this course's list (shouldn't happen)
+        order = await _topic_order(session, [attempt.id])
+        topics = _ordered_topics(attempt.topic_results, order.get(attempt.id, []))
     return AttemptResult(
-        **_summary(attempt, quiz.title).model_dump(),
-        topic_results=[TopicResultOut(topic_id=uuid.UUID(t), topic=names[t], **vars(tally))
-                       for t, tally in result.topics.items() if t in names],
+        **_summary(attempt, quiz.title).model_dump(), course_id=course.id,
+        topic_results=[TopicResultOut(topic_id=uuid.UUID(t), topic=names[t], **tally)
+                       for t, tally in topics.items() if t in names],
         review=[ReviewOut(question_id=q.id, prompt=q.prompt, type=q.type, options=q.options,
-                          selected=item.selected, correct_answer=q.correct_answer,
-                          is_correct=item.is_correct, explanation=q.explanation,
+                          selected=answers[q.id].selected, correct_answer=q.correct_answer,
+                          is_correct=answers[q.id].is_correct, explanation=q.explanation,
                           topic=names.get(str(q.topic_id)) if q.topic_id else None)
-                for q, item in zip(quiz.questions, result.review, strict=True)],
+                for q in quiz.questions],
         topic_performance=_performance(attempts, names))
+
+
+@router.get("/quiz-attempts/{attempt_id}", response_model=AttemptResult)
+async def get_attempt(attempt_id: uuid.UUID, user: CurrentUser,
+                      session: SessionDep) -> AttemptResult:
+    """One of YOUR attempts with its full review, e.g. to show the results page again after a
+    refresh, or after a retried submission answered 409 already_submitted (Phase 10F)."""
+    attempt = await session.scalar(select(QuizAttempt).where(QuizAttempt.id == attempt_id)
+                                   .options(selectinload(QuizAttempt.answers)))
+    if attempt is None or attempt.user_id != user.id:     # someone else's looks like none
+        raise NotFound("Quiz attempt not found")
+    try:
+        quiz, course = await _get_quiz(session, user, attempt.quiz_id)
+    except NotFound:
+        raise NotFound("Quiz attempt not found") from None
+    return await _attempt_result(session, user, course, quiz, attempt,
+                                 {a.question_id: a for a in attempt.answers})
 
 
 @router.get("/quizzes/{quiz_id}/attempts", response_model=AttemptHistory)
@@ -255,7 +317,7 @@ async def course_topic_performance(course_id: uuid.UUID, user: CurrentUser,
     names = await _topic_names(session, course.id)
     return CourseTopicPerformance(
         course_id=course.id, topics=_performance(attempts, names),
-        score_trend=[_summary(attempt, title) for attempt, title in attempts])
+        score_trend=[_summary(attempt, title) for attempt, title, _ in attempts])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -295,8 +357,8 @@ async def _past_attempts(session, user: User, course: Course,
     """This learner's attempts, with topic IDs turned into names (the banks use names)."""
     return [PastAttempt(completed_at=sortable_timestamp(a.completed_at), score=a.score,
                         difficulty=a.difficulty,
-                        topics={names[t]: v for t, v in a.topic_results.items() if t in names})
-            for a, _ in await _course_attempts(session, user, course.id)]
+                        topics={names[t]: v for t, v in topics.items() if t in names})
+            for a, _, topics in await _course_attempts(session, user, course.id)]
 
 
 async def _question_pool(session, user: User, course: Course) -> list[BankQuestion]:

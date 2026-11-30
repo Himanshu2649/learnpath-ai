@@ -78,8 +78,8 @@ def fake_transcript(video_id: str) -> str:
 class FakeLiveAI:
     """LIVE_FAKE_AI=1 only: a deterministic stand-in for Groq, so the frontend's live tests can
     exercise the backend's real validation and fallback code without spending credits.
-    Notes: valid notes, except for lessons titled "Broken AI…" (an invalid answer → the backend
-    must fall back to sample notes). Every other AI task is refused (→ rule-based fallback)."""
+    Notes and quizzes: valid output, except for lessons titled "Broken AI…" (an invalid answer →
+    the backend must fall back). Every other AI task is refused (→ rule-based fallback)."""
 
     name, model = "fake-live", "fake-live-model"
 
@@ -88,9 +88,11 @@ class FakeLiveAI:
 
         from app.ai.client import AIError, AIResult
 
+        data = json.loads(user[user.index("{"):])
+        if task == "quiz":
+            return AIResult(data=self._quiz(data), model=self.model, latency_ms=1, total_tokens=40)
         if task != "notes":
             raise AIError("provider_error")
-        data = json.loads(user[user.index("{"):])
         title = data["lesson_title"]
         if title.startswith("Broken AI"):
             return AIResult(data={"summary": "Too short."}, model=self.model, latency_ms=1,
@@ -109,6 +111,19 @@ class FakeLiveAI:
             "practice_tasks": [f"Practise {title} once."],
         }
         return AIResult(data=notes, model=self.model, latency_ms=1, total_tokens=50)
+
+    @staticmethod
+    def _quiz(data: dict) -> dict:
+        """`count` valid questions (the right answer is always option index 1), or an invalid
+        answer (wrong number of questions) for "Broken AI…" lessons/titles."""
+        title = data.get("lesson_title") or data.get("title") or "Practice"
+        topic = (data.get("lesson_topics") or ["Practice"])[0]
+        count = data["count"] - (1 if title.startswith("Broken AI") else 0)
+        return {"questions": [{
+            "type": "mcq", "prompt": f"AI question {i + 1} about {title}?",
+            "options": ["Wrong", "Right", "Also wrong", "Still wrong"], "answer": 1,
+            "explanation": f"Because {title} works that way.", "topic": topic,
+            "difficulty": 1} for i in range(count)]}
 
 
 playlist_service.fetch_playlist_entries = fake_playlist

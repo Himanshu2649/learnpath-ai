@@ -255,3 +255,88 @@ async def test_simultaneous_identical_submissions_create_one_attempt(client, reg
                                        for _ in range(3)])
     assert sorted(r.status_code for r in responses) == [201, 409, 409]
     assert await session.scalar(select(func.count(QuizAttempt.id))) == 1
+
+
+# ---------- Phase 10F: read an attempt back (results after a refresh, timeout recovery) ----------
+
+async def test_an_attempt_reads_back_exactly_as_it_was_submitted(client, register, quiz_for):
+    user = await register()
+    ids, quiz = await quiz_for(user)
+    questions = await _questions(client, user, quiz.id)
+    answers = _answers(questions, {0, 1, 2, 3, 4, 5}, skip={9})
+    submitted = await _submit(client, user, quiz.id, answers, allow_unanswered=True)
+    assert submitted.status_code == 201
+    first = submitted.json()
+    again = (await client.get(f"/api/quiz-attempts/{first['id']}", headers=user["headers"])).json()
+    assert again == first                                   # identical review, labels, score
+    assert again["course_id"] == ids["course"]
+    assert (again["score"], again["correct"], again["total"]) == (60, 6, 10)
+    assert again["review"][9]["selected"] is None           # unanswered stays unanswered
+
+
+async def test_a_timed_out_submission_is_recovered_through_already_submitted(client, register,
+                                                                             quiz_for):
+    """The client resends the same key after a timeout: 409 already_submitted points at the
+    attempt, which it then reads — no second attempt is ever created."""
+    user = await register()
+    _, quiz = await quiz_for(user, ["js1", "js2", "js3"])
+    questions = await _questions(client, user, quiz.id)
+    body = {"submission_key": str(uuid.uuid4()),
+            "answers": _answers(questions, {0, 1, 2}, bank_ids=["js1", "js2", "js3"])}
+    url = f"/api/quizzes/{quiz.id}/attempts"
+    original = (await client.post(url, json=body, headers=user["headers"])).json()
+    retry = await client.post(url, json=body, headers=user["headers"])
+    assert retry.status_code == 409
+    attempt_id = retry.json()["error"]["details"]["attempt_id"]
+    assert attempt_id == original["id"]
+    recovered = (await client.get(f"/api/quiz-attempts/{attempt_id}",
+                                  headers=user["headers"])).json()
+    assert recovered["score"] == 100
+    history = (await client.get(url, headers=user["headers"])).json()
+    assert len(history["attempts"]) == 1
+
+
+async def test_retaking_keeps_every_attempt(client, register, quiz_for):
+    user = await register()
+    _, quiz = await quiz_for(user, ["js1", "js2", "js3"])
+    questions = await _questions(client, user, quiz.id)
+    three = ["js1", "js2", "js3"]
+    for right in ({0}, {0, 1}, {0, 1, 2}):
+        response = await _submit(client, user, quiz.id, _answers(questions, right, bank_ids=three))
+        assert response.status_code == 201
+    history = (await client.get(f"/api/quizzes/{quiz.id}/attempts",
+                                headers=user["headers"])).json()
+    assert history["trend"] == [33, 67, 100]
+    for summary in history["attempts"]:                     # each one still readable
+        detail = await client.get(f"/api/quiz-attempts/{summary['id']}", headers=user["headers"])
+        assert detail.json()["score"] == summary["score"]
+
+
+async def test_attempts_are_private(client, register, quiz_for):
+    owner, stranger = await register(), await register()
+    _, quiz = await quiz_for(owner, ["js1"])
+    [question] = await _questions(client, owner, quiz.id)
+    attempt = (await _submit(client, owner, quiz.id, {question["id"]: 1})).json()
+    assert (await client.get(f"/api/quiz-attempts/{attempt['id']}", headers=stranger["headers"])
+            ).status_code == 404
+    assert (await client.get(f"/api/quiz-attempts/{uuid.uuid4()}", headers=owner["headers"])
+            ).status_code == 404
+    assert (await client.get(f"/api/quiz-attempts/{attempt['id']}")).status_code == 401
+
+
+async def test_topic_order_follows_the_questions_on_every_database(client, register, quiz_for):
+    """Regression (Phase 10F): topic_results is stored as JSON, and PostgreSQL's JSONB doesn't
+    keep key order (it sorts keys by length) while SQLite does. Topic lists must follow the
+    questions' order on both: here js1 Variables, js3 Functions, js5 Arrays, js7 DOM."""
+    user = await register()
+    ids, quiz = await quiz_for(user)
+    questions = await _questions(client, user, quiz.id)
+    result = (await _submit(client, user, quiz.id, _answers(questions, {0, 2, 4, 6}))).json()
+    expected = ["Variables", "Functions", "Arrays", "DOM"]
+    assert [t["topic"] for t in result["topic_results"]] == expected
+    assert [t["topic"] for t in result["topic_performance"]] == expected
+    again = (await client.get(f"/api/quiz-attempts/{result['id']}", headers=user["headers"])).json()
+    assert [t["topic"] for t in again["topic_results"]] == expected
+    course = (await client.get(f"/api/courses/{ids['course']}/topic-performance",
+                               headers=user["headers"])).json()
+    assert [t["topic"] for t in course["topics"]] == expected
