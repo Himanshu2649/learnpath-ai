@@ -1,0 +1,13 @@
+# Cloudflare Pages headers for the CONNECTED build (VITE_API_URL set). Not active until copied
+# into the build output: `VITE_API_URL=https://<api> npm run build && cp deploy/cloudflare-pages/connected/_headers dist/`,
+# after replacing https://API.EXAMPLE below with your real API origin (scheme + host, no path).
+# Explained directive by directive in docs/deployment.md ("Content Security Policy").
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://API.EXAMPLE; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

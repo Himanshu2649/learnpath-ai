@@ -1,7 +1,7 @@
 # Phase 10 progress checklist — frontend ↔ backend integration
 
 Kept current while working so a session can resume safely after an interruption. Each subphase
-stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays on the demo.
+stops for review. Nothing is merged into `main` or deployed; the Cloudflare Pages demo (learnpathai.pages.dev) stays as it is.
 
 ## Ground rules (from the request)
 - Keep the existing design, layout, navigation, animations and responsive behaviour.
@@ -188,7 +188,13 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
       with a combined plan): **documented with a proposed fix, not applied (needs approval)**
 - [x] Full results, matrix, findings, deployment plan: **`docs/release-readiness.md`**
 - [x] README "Deliberate limits" no longer says there is no backend (demo vs connected mode)
-- [ ] Real-world checks (Groq, YouTube, Docker, Actions, other browsers, phone, screen reader)
+- [x] Hardening: **M1 fixed** (`readable_courses()` batch, same access rule; regression test;
+      50-course course detail 264 → 19 statements); **CSP** prepared and verified in Chrome
+      (`deploy/cloudflare-pages/`, 69 browser checks, no violations, not deployed); **CI**
+      migration check fixed (0006 → newest); **real YouTube** verified; final regression
+      897/897 on both databases — details in `docs/release-readiness.md` and `docs/deployment.md`
+- [ ] Real-world checks still pending: Groq (needs approval), Docker, GitHub Actions, Safari,
+      Firefox, a real phone, a screen reader
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(qa): phase 10I journeys, browser checks and release readiness"
 
 ## Later subphases (not started)
@@ -459,7 +465,7 @@ SQLite never ran.
       appear; profile name and daily goal unchanged; the dashboard and progress update
 - [ ] Refresh → the panel says "already in your account"; no duplicates
 - [ ] "Remove the browser copy" → confirm → the demo build starts fresh; still logged in
-- [ ] Different origin (e.g. GitHub Pages demo → local app): Export workspace JSON in the demo,
+- [ ] Different origin (e.g. the Cloudflare Pages demo → local app): Export workspace JSON in the demo,
       then "Or choose an exported file" → same preview
 - [ ] Edit the file to `"version": 2` → "older version… Nothing will be sent"
 - [ ] Stop the backend during the import → "Trying again is safe" → restart → Try again → one copy

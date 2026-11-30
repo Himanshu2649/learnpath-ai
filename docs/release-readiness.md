@@ -1,8 +1,13 @@
 # Release readiness (Phase 10I, 2026-11-30)
 
 Branch `feature/backend` at `56b7fa4` (+ the uncommitted Phase 10I changes listed at the end).
-`main` is `77f97c7`; GitHub Pages still serves the demo. Nothing has been pushed since `df5d012`,
-merged or deployed.
+`main` is `77f97c7`; the public demo is on Cloudflare Pages (https://learnpathai.pages.dev/),
+unchanged. 9 local commits after `df5d012` are not pushed; nothing is merged or deployed.
+
+> **Hardening update (later on 2026-11-30)** — see "Release hardening" at the end. M1 is fixed,
+> a verified CSP is prepared (not deployed), the CI migration check is fixed, real YouTube is
+> verified, and the final regression is 897/897 on both databases. Sections below that say
+> otherwise describe the state before that update.
 
 ## Four different kinds of "done"
 
@@ -149,7 +154,7 @@ Measured with a throwaway script (not kept in the repo) that counts SQL statemen
 | `GET /api/study-plans` | 3 → 3 | 9 → 8 |
 | Topic performance | 4 → 4 | 16 → 7 |
 
-- **M1 (Medium, measured): N+1 in `plan_courses()`** (`backend/app/api/planning.py:92`): each
+- **M1 (Medium, measured) — FIXED in the hardening update: N+1 in `plan_courses()`** (`backend/app/api/planning.py:92`): each
   course of a plan is loaded one by one (~5 statements each). It is reached from every course
   detail (`plan_needs_recalculation`) and plan read. Fine at 3–5 courses; at 50 it is ~0.5 s per
   request. **Proposed fix (not applied, needs approval):** load the plan's courses in one
@@ -178,7 +183,8 @@ Measured with a throwaway script (not kept in the repo) that counts SQL statemen
 
 ## Deployment plan (nothing deployed)
 
-1. **Keep the public demo** on GitHub Pages exactly as it is (built without `VITE_API_URL`).
+1. **Keep the public demo** on Cloudflare Pages (`learnpathai.pages.dev`) exactly as it is.
+   (Full, current guide: `docs/deployment.md`.)
 2. **PostgreSQL:** a managed PostgreSQL 16 (for example Neon, Supabase or the backend host's
    own). Enable daily backups; note the connection string as `postgresql+asyncpg://…`.
 3. **Backend:** a container host that builds `backend/Dockerfile` (for example Render, Railway,
@@ -221,3 +227,53 @@ Measured with a throwaway script (not kept in the repo) that counts SQL statemen
 - [ ] Keyboard-only and screen-reader pass (VoiceOver): forms, dialogs, toasts
 - [ ] Timer start / pause / stop and manual logs in the browser
 - [ ] Notes edit / regenerate / undo and playlist import page in the browser
+
+## Release hardening (after the Phase 10I report)
+
+**M1 fixed** (`backend/app/api/access.py` `readable_courses()`, `backend/app/api/planning.py`
+`plan_courses()`): a plan's courses are read in one query, with the same access rule as
+`get_course` (yours, or shared), instead of one `get_course` per course. Regression test
+`test_a_combined_plans_size_doesnt_multiply_database_work` failed before the fix on both
+databases (24 → 54 statements for a course detail, 17 → 47 for a plan read, 2 → 8 courses) and
+passes after (equal). Re-measured with 50 courses in a combined plan: course detail 264 → **19**
+statements (517 → ~104 ms), plan read 257 → **12**, recalculation 264 → **19**; the counts no
+longer depend on the number of courses. Targeted planner / security / course / import / quiz
+tests: 258/258 on PostgreSQL and SQLite.
+
+**CSP prepared and verified, not deployed:** `deploy/cloudflare-pages/{demo,connected}/_headers`,
+explained in `docs/deployment.md`. Testing it changed the draft twice, on evidence: three.js
+reads model textures from `blob:` (`connect-src`/`img-src blob:`) and decodes meshopt-compressed
+models with WebAssembly (`'wasm-unsafe-eval'`, not `'unsafe-eval'`). With the final policy
+enforced: 3D companion at all three quality levels 4/4, browser passes 27/27, 19/19 and a new
+features pass 19/19 (same-browser import with confirmed removal, path generation, notes generate
++ edit + refresh, timer 18 → 19 minutes today, safe video link, weak-topic practice, offline quiz
+keeps answers then submits once, mobile results). **69 checks, no console errors, no CSP
+violations.** The live demo build has no `_headers`; nothing changed there.
+
+**CI fix:** the Compose job asserted `alembic_version = 0006`; the project is at `0008`, so the
+next push would have failed. It now compares with the newest migration file (dry-run: accepts
+0008, rejects 0006; YAML parses). Not run on GitHub (nothing pushed).
+
+**Real YouTube (no key, ~6 requests):** video metadata ✓, transcript of `W6NZfCO5SIk` (38,881
+characters) ✓, non-existent video → `unavailable` ✓, missing transcript → `TranscriptMissing` ✓,
+a real playlist capped at 3 videos ✓, malformed playlist → yt-dlp error, mapped by the import
+job to `fetch_failed` ✓. **Real Groq: not called** (configured: `groq`, `openai/gpt-oss-120b`,
+key set); smoke test and usage estimate in `docs/deployment.md` §7.
+
+**Docker:** not available on this Mac (no docker/podman/colima/OrbStack) → exact commands in
+`docs/deployment.md` §8; still pending.
+
+**Final regression (sequential):**
+
+| Suite | Collected | Passed | Failed | Errors | Skipped | Time | Coverage |
+|---|---|---|---|---|---|---|---|
+| Backend, PostgreSQL 16 | 897 | 897 | 0 | 0 | 0 | 251.7 s | 99.36 % (services 100 %) |
+| Backend, SQLite | 897 | 897 | 0 | 0 | 0 | 245.4 s | 99.49 % (services 100 %) |
+| Security matrix alone (PG / SQLite) | 121 / 121 | 121 / 121 | 0 | 0 | 0 | 37 / 41 s | — |
+| Frontend `npm test` | 312 | 225 | 0 | — | 87 (live) | 6.6 s | not measured |
+| Live, mock-AI server | 64 | 64 | 0 | — | 0 | 20 s | — |
+| Live, fake-AI server (incl. journeys) | 23 | 23 | 0 | — | 0 | 5 s | — |
+| Browser under CSP (4 runs) | 69 | 69 | 0 | — | 0 | not timed | — |
+
+Ruff check clean; builds: demo JS 253.6 kB / CSS 331.2 kB, connected JS 253.7 kB; no secrets
+in either bundle; the API URL only in the connected build.
