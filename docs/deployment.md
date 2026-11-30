@@ -6,7 +6,7 @@ Pages project that talks to a separately hosted FastAPI backend and PostgreSQL d
 
 ```
 learnpathai.pages.dev          (public demo, unchanged, localStorage only)
-learnpathai-app-staging.pages.dev  ──►  staging API  ──►  staging PostgreSQL
+learnpath-ai.pages.dev             ──►  staging API  ──►  staging PostgreSQL
 learnpathai-app.pages.dev          ──►  production API ──►  production PostgreSQL
 ```
 Keep staging and production fully separate: different databases, different `JWT_SECRET`,
@@ -83,7 +83,7 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `ENVIRONMENT` | `production` (same safety checks as production) |
 | `DATABASE_URL` | the converted URL from Step 2 (secret) |
 | `JWT_SECRET` | new random value: `python3 -c "import secrets;print(secrets.token_urlsafe(48))"` (secret) |
-| `CORS_ORIGINS` | the staging Pages URL from Step 7, e.g. `https://learnpathai-app-staging.pages.dev` (https, no trailing slash; several = comma-separated) |
+| `CORS_ORIGINS` | the staging Pages URL from Step 7, e.g. `https://learnpath-ai.pages.dev` (https, no trailing slash; several = comma-separated) |
 | `AI_PROVIDER` | `mock` for the first deploy (no AI cost); `groq` after the smoke test |
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
 | `FORWARDED_ALLOW_IPS` | **leave unset** (the image uses `127.0.0.1`; production refuses `*`) |
@@ -153,12 +153,12 @@ test -n "$API_ORIGIN" && npm ci && npm run build && sed "s#https://API.EXAMPLE#$
 ```
 
 ### Step 9 — Configure CORS
-Put the exact Pages URL from Step 7 (scheme + host, e.g. `https://learnpathai-app-staging.pages.dev`)
+Put the exact Pages URL from Step 7 (scheme + host, e.g. `https://learnpath-ai.pages.dev`)
 in Render's `CORS_ORIGINS` and redeploy the backend. A mismatch shows as a CORS error in the
 browser console on login.
 
 ### Step 10 — Check the CSP headers
-`curl -sI https://learnpathai-app-staging.pages.dev/ | grep -i content-security-policy` →
+`curl -sI https://learnpath-ai.pages.dev/ | grep -i content-security-policy` →
 the policy with your API origin in `connect-src`. In the browser console: no "Refused to …"
 messages. (Directive-by-directive explanation in §3.)
 
