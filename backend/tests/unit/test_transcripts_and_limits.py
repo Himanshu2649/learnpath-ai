@@ -191,3 +191,31 @@ def test_sliding_window_wait_record_clear_and_memory_bound(monkeypatch):
         limiter.record(f"ip{i}", window=1000, now=i)
     assert len(limiter._calls) <= 10                       # attacker-chosen keys stay bounded
     assert "ip24" in limiter._calls and "ip0" not in limiter._calls
+
+
+async def test_two_learners_fetching_a_new_video_at_once_both_succeed(transcripts, monkeypatch):
+    """Regression (Phase 10G): the transcript cache is shared and `video_id` is UNIQUE. Two
+    requests for a video nobody has fetched yet both miss the cache; the second one's insert used
+    to fail (IntegrityError → 500). Both must succeed, and the cache keeps one row."""
+    import asyncio
+    import time
+
+    from app.db.session import SessionLocal
+
+    transcripts[VIDEO] = "Shared words"
+    fetch = transcript_service.fetch_transcript_text            # the fixture's fake fetcher
+    monkeypatch.setattr(transcript_service, "fetch_transcript_text",
+                        lambda video_id: time.sleep(0.2) or fetch(video_id))   # both miss first
+
+    async def learner():
+        async with SessionLocal() as s:
+            result = await get_transcript(s, URL)
+            await s.commit()
+            return result
+
+    first, second = await asyncio.gather(learner(), learner())
+    expected = ("available", "Shared words")
+    assert (first.status, first.text) == (second.status, second.text) == expected
+    async with SessionLocal() as s:
+        rows = (await s.scalars(select(Transcript).where(Transcript.video_id == VIDEO))).all()
+    assert [(r.status, r.text) for r in rows] == [("available", "Shared words")]

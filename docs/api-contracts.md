@@ -817,6 +817,9 @@ day) › `on-track`. **This week** is Monday–Sunday, excluding skipped tasks.
 **Missed (FR-5.4):** a `planned` task whose day has ended becomes `missed` the next time the plan
 is read or re-planned.
 
+**Frontend (Phase 10G):** `src/api/planner.js` uses every endpoint below; see
+`frontend-integration-plan.md` §5e. No contract changed in 10G.
+
 ### `POST /api/courses/{course_id}/study-plan`
 **Auth:** anyone who can read the course (learners can plan a tutor's shared course). One plan
 per learner per course: the first call creates it, later calls **recalculate** it (FR-5.6).

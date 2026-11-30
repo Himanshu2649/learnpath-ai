@@ -124,6 +124,19 @@ attempt). Topic labels, the score trend and recommendations come from `topic-per
 `recommendations` (no browser calculation); practice buttons carry the server's `topic_id`.
 “Add revision to plan” appears only when the server offers `add_to_plan` (planner: 10G).
 
+## 5e. Study planner (implemented in Phase 10G)
+
+`src/api/planner.js` + `src/planner-actions.js`. On entering the planner or the dashboard the app
+reads every plan (`GET /api/study-plans`, then each `GET /api/study-plans/{id}`); their tasks
+feed the planner and "On your horizon". "Plan for" a course → `POST /courses/{id}/study-plan`;
+"All courses" → `POST /study-plans` (`course_ids: null` when every course is ticked, else the
+ticked ones in order). A course with its own plan is never moved silently: `excluded_course_ids`
+or `409 course_in_other_plan` → a confirm dialog → `move_existing_plans: true`. Recalculate
+resends the plan's own settings; task buttons → `PATCH /plan-tasks/{id}` (then the lesson and
+dashboard refresh); "Reschedule missed" and "Add revision to plan" (the server's `add_to_plan`)
+use their endpoints; "Remove this plan" → `DELETE`. Health, shortfall, options, missed tasks
+and "today" are the server's; connected mode never runs the demo's `schedule()` or `tickDay()`.
+
 ## 6. Data shape differences (frontend → backend)
 
 | Frontend field | Backend field | Notes |

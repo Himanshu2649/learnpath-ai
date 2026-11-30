@@ -268,7 +268,7 @@ export function createCourseActions(deps) {
           return;
         }
         navigate(`course/${saved.id}`);
-        toast(existing && saved.planNeedsRecalculation ? 'Course saved. Your study plan needs recalculating (planner coming in a later step).' : 'Course saved successfully.');
+        toast(existing && saved.planNeedsRecalculation ? 'Course saved. Your study plan needs recalculating: open the planner to update it.' : 'Course saved successfully.');
       } catch (error) { busy(form, false); showApiError(form, error, { title: 'title', subject: 'subject', description: 'description', level: 'difficulty' }); }
     },
 

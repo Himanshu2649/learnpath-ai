@@ -124,8 +124,33 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
 - [ ] Browser check (no browser automation) — checklist below
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10F quizzes, attempt history and topic recommendations"
 
+## Phase 10G — Study planner (F5)
+- [x] 10F committed `4f20704`
+- [x] Read PRD F5 / Journey 6 / US-24–27, api-contracts (planner), Phase 9 planner + membership
+- [x] **No backend or database change needed**: every endpoint, rule and error code already
+      exists (Phase 5–9). The frontend only sends settings and shows the server's plans.
+      (Separately, verification found and fixed a transcript-cache race in
+      `transcript_service.py`: one backend file, no schema change. See "10G verification".)
+- [x] `src/api/planner.js`: list / get / course plan / combined plan (all or selected, move
+      existing plans) / delete / task done-skipped / reschedule missed / add revision; mappers
+      (`toFrontendPlan`, `toFrontendTask`, `toPlanBody`; Sunday = 0 ↔ `sun`)
+- [x] `src/planner-actions.js`: loads every plan on entering the planner or dashboard; one
+      request per action; stale-load guard (a change bumps the ticket); course_in_other_plan →
+      "move into combined plan?" dialog (never silent); conflict → reload; 404 → reload;
+      lesson + dashboard refresh after a task changes
+- [x] Views: connected planner (same layout and classes): server health / shortfall / three
+      options with the server's numbers / this week / Today in the learner's zone / missed +
+      reschedule / recalculation reasons / excluded courses + move / course checklist for the
+      combined plan / "Remove this plan"; dashboard "On your horizon" says "Loading" until the
+      server answers; recommendations' "Add revision to plan" uses the server's `add_to_plan`
+- [x] app.js: no browser `tickDay()` in connected mode (the server marks missed tasks)
+- [x] Tests: `planner-actions` 12, `planner-view` 9, live `planner-live` 14
+- [x] Results: see "10G verification" below
+- [ ] Browser check (no browser automation) — checklist below
+- [x] Transcript-cache race found by the notes live failure: fixed and covered (see below)
+- [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10G study planner and revision integration"
+
 ## Later subphases (not started)
-- [ ] 10G Study planner (F5)
 - [ ] 10H localStorage migration
 - [ ] 10I Integration testing
 
@@ -250,7 +275,7 @@ say which). Delete `smoke.db` afterwards.
 - [ ] Phone width: dashboard, progress cards and chart as before
 
 ## Pending real-world verification (carry forward until deployment)
-- [ ] Real browser check of 10B–10E (no browser automation in these sessions)
+- [ ] Real browser check of 10B–10G (no browser automation in these sessions)
 - [ ] Real Groq: path generation (10C), notes (10D) and quizzes (10F) — controlled smoke tests documented above
 - [ ] Real YouTube: playlist + single-video import and transcripts (10C/10D smoke tests)
 - [ ] GitHub Actions + Docker on the commits after `df5d012` (not pushed yet), incl. the
@@ -317,3 +342,59 @@ SQLite never ran.
   0 errors, 0 skipped; services 100%; Ruff clean
 - Frontend: `npm test` 240 (185 pass, 55 live skipped); live quiz 8 + notes 9 = 17/17 re-run after
   the fix; 10A–10E live 38/38 (run earlier in 10F, against code not affected by the fix)
+
+## 10G verification (2026-11-30, run sequentially)
+- Targeted backend (planner, planner rules, security matrix, progress, quizzes): 216 passed on
+  PostgreSQL 16, 216 passed on SQLite
+- Full backend: PostgreSQL 892 passed in 3:37 (99.32%); SQLite 892 passed in 4:00 (99.45%);
+  0 failed, 0 errors, 0 skipped; services 100%; Ruff clean. (No backend code changed in 10G.)
+- `npm test`: 275 tests, 206 pass, 0 fail, 69 live tests skipped (they need a server)
+- Live: 10A–10E + planner 52/52 on one server; quiz + notes 17 on the fake-AI server
+- **Live failure investigated (Part 1 of the 10H request): a real backend race, fixed.**
+  - The failing test: `notes-live` "AI notes from the transcript", seen once with 16/17 when
+    the quiz and notes suites ran in parallel. It did not reproduce in 3 solo + 4 combined
+    reruns, so I wrote a targeted reproduction instead of guessing.
+  - Reproduction: two learners, a lesson each on the same *never-fetched* video, lesson
+    quizzes fired at the same moment, 20 rounds → **20/20 rounds had a 500**. Server log:
+    `IntegrityError: UNIQUE constraint failed: transcripts.video_id`.
+  - Root cause: `transcript_service.get_transcript` read the shared cache, fetched, then
+    inserted a row. Two requests for a new video both missed the cache and both inserted, and
+    the second insert broke the UNIQUE `video_id` (unhandled → 500). Both live suites fetch
+    `W6NZfCO5SIk` first while running in parallel, so the window was hit only sometimes.
+    It was not caused by memory, fixtures or 10G code.
+  - Fix (`backend/app/services/transcript_service.py`, no schema change): a new video is
+    cached with `INSERT … ON CONFLICT (video_id) DO NOTHING` (PostgreSQL and SQLite dialect
+    inserts). The first request's row wins, and the second carries on with the transcript it
+    fetched. Updating an existing row (retry after a failure) is unchanged.
+  - Regression test `test_two_learners_fetching_a_new_video_at_once_both_succeed`: two real
+    sessions run concurrently. **Before the fix: failed on PostgreSQL (UniqueViolation) and
+    SQLite (UNIQUE constraint)**; after: passes on both (3 rounds each, 32/32 in the file).
+  - After the fix: reproduction 0/20 failures, 0 server errors; quiz + notes together 17/17 on
+    5 runs on one server and on 4 fresh servers (cold cache each time), 0 server errors.
+- **Final verification after the fix (sequential):** targeted transcript / notes / generation /
+  quizzes / planner / security matrix 253/253 on PostgreSQL and SQLite; full backend
+  **PostgreSQL 893 passed** in 3:25 (99.32%), **SQLite 893 passed** in 3:52 (99.45%), 0 failed,
+  0 errors, 0 skipped, services 100%, Ruff clean; `npm test` 275 (206 pass, 0 fail, 69 live
+  skipped); live 10A–10E + planner 52/52 (0 server errors)
+- Builds: demo and connected, 241.0 / 241.1 kB, no secrets in either bundle
+
+## 10G manual browser checklist
+- [ ] Planner, new account with courses → "Loading your study plan…" then "blank canvas"
+- [ ] Plan for one course: 60 min Mon–Fri, two weeks → On track; Week view shows weekdays only
+- [ ] Deadline before the start → the server's message on the form; nothing saved
+- [ ] 5 min a day, deadline today → At risk, shortfall, "+N a day", "to <date>", skip minutes;
+      Long session labels
+- [ ] Complete a task → the lesson shows Completed; skip a task → the lesson shows Skipped and
+      leaves the plan; refresh → the same plan
+- [ ] Plan for All courses with a course that has its own plan → it's listed as keeping its plan;
+      "Move into this plan" → confirm → its completed tasks appear in the combined plan
+- [ ] Choose that course in "Plan for" → its tasks only, "part of your all-courses plan", Build
+      disabled
+- [ ] Add a new course → planner shows "you have a new course…" → Recalculate → it's included
+- [ ] Practice: get a topic Weak → "Add revision to plan" → "Revise: <topic>" (15 min) appears
+      after its lesson; again → "already in your plan"
+- [ ] Remove this plan → confirm → plan gone; lessons and progress still there
+- [ ] Dashboard "On your horizon" lists today's server tasks
+- [ ] Stop the backend → planner shows "couldn't be loaded" + Try again; log in as another
+      account → none of the first account's plan appears
+- [ ] Phone width: availability panel, week grid and task cards as before

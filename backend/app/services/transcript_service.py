@@ -18,6 +18,8 @@ from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -117,8 +119,16 @@ async def get_transcript(session: AsyncSession, video_url: str | None) -> Transc
         status, text, detail = TranscriptStatus.ERROR, None, "timeout"
     logger.info("transcript video=%s status=%s detail=%s", video_id, status, detail)
 
-    row = cached or Transcript(video_id=video_id)
-    row.status, row.text, row.error, row.fetched_at = status, text, detail, now_utc()
-    row.language = "en" if text else None
-    session.add(row)
+    values = {"status": status, "text": text, "error": detail, "fetched_at": now_utc(),
+              "language": "en" if text else None}
+    if cached is not None:                   # a retry of an old failure: update the row
+        for name, value in values.items():
+            setattr(cached, name, value)
+    else:
+        # The cache is shared by every learner and `video_id` is UNIQUE, so two requests for a
+        # new video can both get here. ON CONFLICT DO NOTHING lets the first insert win and the
+        # second carry on with the transcript it fetched, instead of failing with a 500.
+        insert = pg_insert if session.get_bind().dialect.name == "postgresql" else sqlite_insert
+        await session.execute(insert(Transcript).values(video_id=video_id, **values)
+                              .on_conflict_do_nothing(index_elements=["video_id"]))
     return TranscriptResult(TranscriptStatus(status), text, video_id)

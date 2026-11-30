@@ -20,6 +20,8 @@ import {createProgressService} from './api/progress.js';
 import {createProgressActions} from './progress-actions.js';
 import {createQuizService} from './api/quizzes.js';
 import {createQuizActions} from './quiz-actions.js';
+import {createPlannerService} from './api/planner.js';
+import {createPlannerActions} from './planner-actions.js';
 import {serverStreak} from './server-metrics.js';
 import {localDateKey} from './api/mappers.js';
 import * as D from './domain.js';
@@ -40,19 +42,21 @@ const progressApi=connected?createProgressService(auth):null;
 let progressUi=null; // F3 connected handlers (src/progress-actions.js)
 const quizApi=connected?createQuizService(auth):null;
 let quizUi=null; // F4 connected handlers (src/quiz-actions.js)
+const plannerApi=connected?createPlannerService(auth):null;
+let plannerUi=null; // F5 connected handlers (src/planner-actions.js)
 let courseUi=null; // F1 connected handlers (src/course-actions.js), created once the helpers below exist
 let booting=connected,bootError=null,authNotice='',expiryTimer=null;
 V.ui.connected=connected;
 // Actions that work in connected mode so far. Everything else is connected in 10C–10H; until then it
 // is refused with a message instead of changing data that would only live in this tab.
-const CONNECTED_ACTIONS=new Set(['menu-toggle','menu-close','modal-close','confirm-action','retry-view','clear-search','goal-edit','logout','session-retry','planner-today','planner-week','week-prev','week-next',
+const CONNECTED_ACTIONS=new Set(['menu-toggle','menu-close','modal-close','confirm-action','retry-view','clear-search','goal-edit','logout','session-retry','planner-today','planner-week','week-prev','week-next','planner-focus-time','planner-extend',
   'goal-back','module-add','module-edit','lesson-add','lesson-edit','notes-edit','manual-log']); // + every action in course-actions.js / notes-actions.js
-const CONNECTED_FORMS=new Set(['login-form','register-form','settings-form','course-form','import-form','goal-form','quiz-form']);
+const CONNECTED_FORMS=new Set(['login-form','register-form','settings-form','course-form','import-form','goal-form','quiz-form','planner-form']);
 const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothing was changed.';
 function applyAccount(result){state.settings={...state.settings,...result.settings};V.ui.account={email:result.user.email,role:result.user.role};scheduleExpiry();}
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
 // Called for logout, expiry and any rejected token: forget everything of that account.
-function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
+function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
   const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':'';
   const next=reason==='expired'&&here&&!/^(login|register)/.test(here)?`?next=${encodeURIComponent(here)}`:'';
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
@@ -60,7 +64,7 @@ function closeModalIfOpen(){if(modal.open)closeModal();}
 async function boot(){booting=true;bootError=null;render();
   try{const result=await auth.restore();if(result){applyAccount(result);await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();}}
   catch(error){if(error.kind!==KINDS.UNAUTHORIZED&&error.kind!==KINDS.ABORTED)bootError=error;}
-  booting=false;render(true);courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();}
+  booting=false;render(true);courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();if(session?.isAuthenticated)plannerUi?.onRoute(route().parts);}
 function busy(form,on,label){const b=form.querySelector('[type=submit]');if(!b)return;if(on){b.dataset.label=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent=label;}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.label)b.innerHTML=b.dataset.label;}}
 function showApiError(form,error,fields){if(error.kind===KINDS.ABORTED)return;const errors=formErrors(error,fields);if(Object.keys(errors).length){validation(form,errors);return;}
   const summary=form?.querySelector('.form-error');if(summary){summary.textContent=error.userMessage;summary.focus();}else toast(error.userMessage,true);}
@@ -90,7 +94,7 @@ function render(focus=false){
       const {parts:q,params:qp}=route();app.innerHTML=authShell(authView(q[0]==='register'?'register':'login',{notice:authNotice,next:qp.get('next')||''}));
       document.title=`${document.querySelector('h1')?.textContent||'Log in'} — LearnPath AI`;if(focus)document.querySelector('#main')?.focus({preventScroll:true});return;}
     if(open){history.replaceState(null,'','#/dashboard');}}
-  tickDay();const {parts:p,params}=route();let content;
+  if(!connected)tickDay();const {parts:p,params}=route();let content;
   try{switch(p[0]){
     case 'dashboard':content=V.dashboard();break;
     case 'courses':content=p[1]==='new'?V.courseForm():p[1]==='edit'?V.courseForm(p[2]):p.length===1?V.courses():V.notFound();break;
@@ -150,10 +154,11 @@ async function handleAction(el){const action=el.dataset.action,{c,l,m}=getAction
   if(connected&&notesUi.actions[action]){await notesUi.actions[action](el,{c,l,m});return;}
   if(connected&&progressUi.actions[action]){await progressUi.actions[action](el,{c,l,m});return;}
   if(connected&&quizUi.actions[action]){await quizUi.actions[action](el,{c,l,m});return;}
+  if(connected&&plannerUi.actions[action]){await plannerUi.actions[action](el,{c,l,m});return;}
   if(connected&&!CONNECTED_ACTIONS.has(action)){toast(NOT_CONNECTED_YET);return;}
   if(action==='logout'){if(progressUi?.hasActiveTimer()){confirmDialog('Save your focus session first?','Your study timer is still open. Save it to your account before logging out?',async()=>{await progressUi.stopTimer({redraw:false});auth.logout();},'Save & log out');return;}auth.logout();return;}
   if(action==='session-retry'){boot();return;}
-  tickDay();
+  if(!connected)tickDay();
   switch(action){
     case 'menu-toggle':document.body.classList.toggle('menu-open');el.setAttribute('aria-expanded',String(document.body.classList.contains('menu-open')));if(document.body.classList.contains('menu-open'))document.querySelector('#sidebar a')?.focus();break;
     case 'menu-close':document.body.classList.remove('menu-open');document.querySelector('[data-action="menu-toggle"]')?.focus();document.querySelector('[data-action="menu-toggle"]')?.setAttribute('aria-expanded','false');break;
@@ -221,7 +226,10 @@ document.addEventListener('submit',event=>{event.preventDefault();const form=eve
     case 'import-form':{const v=formData(form),c=V.getCourse(form.dataset.id);if(!validation(form,!D.playlistURL(v.playlist)?{playlist:'Use a secure YouTube or Vimeo video or playlist link.'}:{}))return;
       if(connected){courseUi.forms['import-form'](form,v,c);break;}c.video=v.playlist.trim();V.ui.importPreview={courseId:c.id,lessons:D.lessons({modules:D.generatePath(c)})};persist('Sample playlist is ready to review. No video data was fetched.');break;}
     case 'quiz-form':if(connected)quizUi.submit();else submitQuiz();break;
-    case 'planner-form':{const v=formData(form),availability=Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,Number(v[`day-${d}`])])),prefs={startDate:v.startDate,deadline:v.deadline,courseId:v['plan-course'],availability},error=D.validatePlan(prefs);if(!validation(form,error?{availability:error}:{}))return;state.planner=prefs;state.settings.availability=availability;const result=D.schedule(state,D.dateKey(),true);if(result.error){toast(result.error,true);return;}state.plan=result.tasks;D.addEvent(state,'plan','Study plan generated');persist('Your study plan is ready.');if(route().params.get('course'))navigate('planner');break;}
+    case 'planner-form':{const v=formData(form),availability=Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,Number(v[`day-${d}`])]));
+      if(connected){const selection=v['plan-course'],boxes=[...form.querySelectorAll('[name=plan-courses]')],ticked=boxes.filter(x=>x.checked).map(x=>x.value),everyCourse=boxes.every(x=>x.checked||(x.dataset.own&&!boxes.some(y=>y.checked&&y.dataset.own)));if(!validation(form,selection==='all'&&state.courses.length&&!ticked.length?{'plan-courses':'Choose at least one course for this plan.'}:{}))return;
+        plannerUi.save(form,{selection,settings:{startDate:v.startDate,deadline:v.deadline,availability},courseIds:selection==='all'&&!everyCourse?ticked:null});break;} // every course = "all" mode: new courses join on recalculation
+      const prefs={startDate:v.startDate,deadline:v.deadline,courseId:v['plan-course'],availability},error=D.validatePlan(prefs);if(!validation(form,error?{availability:error}:{}))return;state.planner=prefs;state.settings.availability=availability;const result=D.schedule(state,D.dateKey(),true);if(result.error){toast(result.error,true);return;}state.plan=result.tasks;D.addEvent(state,'plan','Study plan generated');persist('Your study plan is ready.');if(route().params.get('course'))navigate('planner');break;}
     case 'settings-form':{const v=formData(form);if(!validation(form,!v.name.trim()?{name:'Please enter the name you’d like to use.'}:{}))return;
       if(connected){busy(form,true,'Saving…');auth.updateProfile({name:v.name.trim(),level:v.level,dailyGoal:Number(v.dailyGoal),weeklyHours:Number(v.weeklyHours),showPracticeTasks:!!v.showPracticeTasks})
         .then(result=>{applyAccount(result);render();toast('Your preferences are saved.');}).catch(error=>{busy(form,false);showApiError(form,error);});break;}const oldWeekly=state.settings.weeklyHours,oldLevel=state.settings.level;Object.assign(state.settings,{name:v.name.trim(),level:v.level,dailyGoal:Number(v.dailyGoal),weeklyHours:Number(v.weeklyHours),showPracticeTasks:!!v.showPracticeTasks});persist('Your preferences are saved.');if(oldWeekly!==state.settings.weeklyHours||oldLevel!==state.settings.level)promptRecalculation('Your learning preferences changed. Planner weekday availability remains the time you explicitly set.');break;}
@@ -230,7 +238,7 @@ document.addEventListener('submit',event=>{event.preventDefault();const form=eve
 document.addEventListener('input',event=>{const el=event.target;if(el.id==='course-search'){V.ui.search=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();}if(el.closest('#quiz-form')&&el.type==='radio'){const draft=state.quizDraft;if(!draft)return;draft.answers[el.name]=Number(el.value);el.closest('.answer-options').querySelectorAll('.answer-option').forEach(n=>n.classList.toggle('selected',n.contains(el)));save();if(connected)quizUi.saveDraft();const n=Object.keys(draft.answers).length;document.querySelector('.quiz-progress>span').textContent=`${n} of ${draft.questions.length} answered`;const progress=document.querySelector('.quiz-progress [role="progressbar"]');progress.setAttribute('aria-valuenow',Math.round(n/draft.questions.length*100));progress.firstElementChild.style.width=`${n/draft.questions.length*100}%`;}
   if(el.closest('#goal-form')){const c=V.getCourse(el.closest('form').dataset.id),draft=state.wizardDraft?.courseId===c.id?state.wizardDraft:{...c.goal,courseId:c.id};draft[el.name]=el.name==='resources'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value;state.wizardDraft=draft;save();}
 });
-document.addEventListener('change',event=>{const el=event.target;switch(el.id){case 'course-filter':V.ui.filter=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'subject-filter':V.ui.subject=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'progress-course':V.ui.progressCourse=el.value;render();progressUi?.onRoute();break;case 'quiz-course':V.ui.quizCourse=el.value;navigate(`quizzes?course=${el.value}`);break;case 'session-course':{const target=document.querySelector('#session-lesson'),c=V.getCourse(el.value);target.innerHTML=`<option value="">No specific lesson</option>${c?D.lessons(c).map(l=>`<option value="${l.id}">${e(l.title)}</option>`).join(''):''}`;break;}case 'trend-scope':{if(connected){quizUi.trendScope(el);break;}const target=document.querySelector('#result-trend');target.innerHTML=V.trend(state.attempts.filter(a=>a.courseId===target.dataset.course&&(el.value==='course'||a.quizId===target.dataset.quiz)));break;}}});
+document.addEventListener('change',event=>{const el=event.target;switch(el.id){case 'course-filter':V.ui.filter=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'subject-filter':V.ui.subject=el.value;document.querySelector('#course-results').innerHTML=V.courseResults();break;case 'progress-course':V.ui.progressCourse=el.value;render();progressUi?.onRoute();break;case 'quiz-course':V.ui.quizCourse=el.value;navigate(`quizzes?course=${el.value}`);break;case 'plan-course':if(connected){V.ui.plannerSelection=el.value;V.ui.weekOffset=0;navigate(el.value==='all'?'planner':`planner?course=${el.value}`);}break;case 'session-course':{const target=document.querySelector('#session-lesson'),c=V.getCourse(el.value);target.innerHTML=`<option value="">No specific lesson</option>${c?D.lessons(c).map(l=>`<option value="${l.id}">${e(l.title)}</option>`).join(''):''}`;break;}case 'trend-scope':{if(connected){quizUi.trendScope(el);break;}const target=document.querySelector('#result-trend');target.innerHTML=V.trend(state.attempts.filter(a=>a.courseId===target.dataset.course&&(el.value==='course'||a.quizId===target.dataset.quiz)));break;}}});
 let dragLesson;
 document.addEventListener('dragstart',event=>{const el=event.target.closest('[data-drag-lesson]');if(!el)return;dragLesson={id:el.dataset.dragLesson,courseId:el.dataset.course};event.dataTransfer.setData('text/plain',dragLesson.id);event.dataTransfer.effectAllowed='move';el.classList.add('dragging');});
 document.addEventListener('dragover',event=>{const el=event.target.closest('[data-drag-lesson]');if(el&&dragLesson){event.preventDefault();event.dataTransfer.dropEffect='move';}});
@@ -238,7 +246,7 @@ document.addEventListener('drop',event=>{const el=event.target.closest('[data-dr
 document.addEventListener('dragend',()=>{dragLesson=null;document.querySelectorAll('.dragging').forEach(n=>n.classList.remove('dragging'));});
 modal.addEventListener('click',event=>{if(event.target===modal){const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeModal();}});
 modal.addEventListener('cancel',()=>{confirmAction=null;modalFormAction=null;});
-window.addEventListener('hashchange',()=>{render(true);courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();if(state.timer?.running)toast('Your focus timer is still running. Return to your lesson or stop & save it.');});
+window.addEventListener('hashchange',()=>{render(true);courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();if(session?.isAuthenticated)plannerUi?.onRoute(route().parts);if(state.timer?.running)toast('Your focus timer is still running. Return to your lesson or stop & save it.');});
 window.addEventListener('beforeunload',event=>{if(state.timer?.running){event.preventDefault();event.returnValue='A focus timer is still running.';}});
 window.addEventListener('storage',event=>{if(!connected&&event.key===D.STORAGE_KEY&&event.newValue){try{const next=JSON.parse(event.newValue);if(D.validateState(next)){Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,next);render();}}catch{toast('Updated browser data could not be read.',true);}}});
 document.addEventListener('keydown',event=>{if(!document.body.classList.contains('menu-open'))return;if(event.key==='Escape'){event.preventDefault();document.body.classList.remove('menu-open');document.querySelector('[data-action="menu-toggle"]')?.focus();}if(event.key==='Tab'){const links=[...document.querySelectorAll('#sidebar a')];const first=links[0],last=links.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
@@ -246,7 +254,8 @@ setInterval(updateTimer,1000);
 if(connected){setInterval(()=>progressUi?.checkpoint(),30_000);window.addEventListener('pagehide',()=>progressUi?.freeze());}
 if(!storageError)save();
 if(!location.hash)history.replaceState(null,'','#/dashboard');
-if(connected){quizUi=createQuizActions({state,V,quizzes:quizApi,auth,toast,render,navigate,confirmDialog,route,renderTrend:V.trend,onChange:()=>progressUi.changed()});
+if(connected){plannerUi=createPlannerActions({state,V,planner:plannerApi,toast,render,confirmDialog,busy,showApiError,refreshCourse:id=>courseUi.refresh(id),onChange:()=>progressUi.changed()});
+  quizUi=createQuizActions({state,V,quizzes:quizApi,auth,toast,render,navigate,confirmDialog,route,renderTrend:V.trend,onChange:()=>progressUi.changed()});
   progressUi=createProgressActions({state,V,progress:progressApi,auth,toast,render,route,confirmDialog,closeModal,refreshCourse:id=>courseUi.refresh(id),localDate:()=>localDateKey(new Date().toISOString(),session.user?.timezone||state.settings.timezone||'UTC')});
   notesUi=createNotesActions({V,notes:notesApi,toast,render,confirmDialog,closeModal,busy,showApiError,route});V.ui.transcriptText=notesUi.transcriptText;
   window.addEventListener('beforeunload',event=>{if(notesUi.hasUnsaved()){event.preventDefault();event.returnValue='You have unsaved notes.';}});
