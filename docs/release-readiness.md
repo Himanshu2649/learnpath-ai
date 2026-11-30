@@ -402,3 +402,68 @@ once confirmed, or read Cloudflare's `CF-Connecting-IP` (code change, needs appr
 Argon2 salt/hash after the first comma); the client-IP decision above; Docker locally;
 Safari/Firefox/phone/screen reader; the two unexplained Phase 10F security-matrix setup errors
 (no confirmed cause).
+
+## Security hardening (2026-11-30, newly executed; committed as `250f77b` client IP, `e2b9182` redaction, `d19706e` AI diagnostics)
+
+**1. Client IP / login rate limits (`app/core/rate_limit.py` `client_ip()`, `app/core/config.py`).**
+Vulnerability: with `FORWARDED_ALLOW_IPS=*` (the guide's earlier advice) uvicorn uses the
+leftmost `X-Forwarded-For` entry, which the caller writes; Render's proxy appends rather than
+replaces (community reports — Render's docs don't document it). A caller could rotate forged IPs
+and never hit the login limits. Fix: forwarded headers are ignored by default
+(`TRUSTED_PROXY_HOPS=0`); with `N` the N-th entry from the right is used, only when the direct
+peer is on an internal network (explicit list: 10/8, 172.16/12, 192.168/16, 100.64/10, loopback,
+IPv6 ULA — Python's `is_private` was rejected because it also counts documentation ranges);
+too few / non-IP entries fall back to the peer; production refuses `FORWARDED_ALLOW_IPS=*`; a
+DEBUG line logs only the entry count and a private-peer yes/no for measuring N on staging. Tests:
+`tests/unit/test_client_ip.py` (26), 3 rate-limit integration tests (rotating forged IP still
+blocked; two clients behind one proxy counted separately; a direct caller can't use the header),
+2 config tests. 13 of the new tests fail on the old code. A test caught a weakness in the first
+draft (a direct caller could send one forged entry), which led to the internal-network boundary.
+
+**2. Redaction gaps (`app/core/logging.py` `_PATTERNS`).** (a) bare JWTs (no `Bearer`/`token=`)
+leaked whole; (b) `scheme://user:PASSWORD@host` passwords leaked (no pattern existed); (c) Argon2
+hashes leaked their salt and hash after the first comma of `m=…,t=…,p=…`. Fix: three patterns
+(full Argon2 form, URL userinfo password, `eyJ….….…` tokens). Tests: 7 new secret cases (bare JWT,
+PostgreSQL and Redis URLs, Argon2 salt and hash, `JWT_SECRET=`, `GROQ_API_KEY=`, `DATABASE_URL=`),
+a traceback test (exception messages), and 5 "leave ordinary text alone" cases (YouTube URLs,
+localhost, a password-less socket URL, emails, access lines). All 7 secret cases + the traceback
+test fail on the committed filter.
+
+**3. AI validation diagnostics (`app/ai/generation.py`, `app/ai/validation.py`).** A rejected AI
+answer now logs one WARNING with metadata only: fallback reason, stable rule ids (digits replaced,
+e.g. `summary_has_n_words_needs_n_n`), model, latency, total tokens, response length, failing
+field paths and missing field names. Never the generated text, prompt, transcript or user data;
+schema and rules unchanged. Tests plant marker text in the AI reply and prove it never reaches
+the logs. No Groq calls were made.
+
+**Regression (newly executed, sequential):** backend **949/949 on PostgreSQL 16** (230.9 s,
+99.37 %) and **949/949 on SQLite** (274.3 s, 99.50 %), 0 failed / errors / skipped; services
+100 %; every changed file 100 %; Ruff clean; security matrix + targeted security 229/229 on both
+(before the last 3 test additions); live 64/64 (mock AI) and 23/23 (fake AI), 0 server
+tracebacks; `npm test` 312 (225 pass, 0 fail, 87 live skipped); demo + connected builds, no
+secrets. Frontend code unchanged in this step.
+
+**Cross-browser (newly executed; Playwright 1.48.2 in a scratch folder — current Playwright
+refuses Firefox/WebKit on macOS 12):** Chromium (Chrome 150) **34/34**, Firefox **131.0 34/34**,
+WebKit **18.0 34/34**, each at 1366×900 and 390×844, against the connected build with the CSP
+enforced and a live backend (fake AI): keyboard-only registration (Tab order, Enter submits),
+course, goal wizard → path, notes generate, notes dialog (focus moves inside; Escape closes and
+returns focus to its button), notes edit, quiz by clicking answer cards, results, plan, refresh
+persistence, logout, second account can't see the first account's course, no horizontal overflow.
+App console errors: none (only the expected 404 "no notes yet"). Harness artefacts, verified:
+the CSP blocked Playwright's own injected `<script>`/eval in all engines (proof it's enforced) and,
+in WebKit, Playwright's screenshot styles (proved: page load clean, every screenshot call
+refused). **WebKit 18 ≠ Safari** (same engine, not the Safari app); **390 px emulation ≠ a
+physical phone**.
+
+**Accessibility (axe-core 4.10, 18 page scans per engine, consistent across engines):** no
+critical issues. Serious: `color-contrast` — sidebar nav text `#687160` on `#eef0e6` = 4.42:1
+(AA needs 4.5:1), the 9 px "YOUR WORKSPACE" label `#727b6a` = 3.83:1; `nested-interactive` — the
+results page's `.score-trend` has focusable children. Moderate: `landmark-unique` (sidebar
+landmark without a label), `region` (one line of the auth screen outside a landmark). All are
+pre-existing design/markup issues; **not changed** (UI changes need approval). Proposed: darken
+the two greys slightly, label the sidebar landmark, give the trend chart a non-interactive role.
+
+**Still open:** a real Safari, Firefox desktop app and a physical phone; a screen reader
+(VoiceOver); Docker locally; measuring `TRUSTED_PROXY_HOPS` on staging; the accessibility fixes
+above; the two Phase 10F security-matrix setup errors (unreproduced, cause unconfirmed).

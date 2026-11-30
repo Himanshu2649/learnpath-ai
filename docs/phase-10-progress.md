@@ -209,6 +209,14 @@ stops for review. Nothing is merged into `main` or deployed; the Cloudflare Page
 - [x] Release audit: production guard, JWT, Docker, builds, CSP limits, demo untouched
 - [x] Found: `FORWARDED_ALLOW_IPS=*` would let callers forge their IP (login limits bypass) —
       guide corrected (leave unset for staging); **production client-IP decision pending approval**
+- [x] Docs committed `a88b65a` (not pushed)
+- [x] Hardening committed (`250f77b`, `e2b9182`, `d19706e`): safe client IP (`TRUSTED_PROXY_HOPS`, internal-
+      network boundary, production refuses `FORWARDED_ALLOW_IPS=*`); the three redaction gaps
+      fixed; metadata-only AI validation diagnostics — 949/949 on PostgreSQL and SQLite
+- [x] Cross-browser: Chromium 150, Firefox 131, WebKit 18 — 34/34 each (desktop + mobile size),
+      CSP enforced; axe: no critical, pre-existing contrast/landmark issues reported, not changed
+- [ ] Real Safari, a physical phone, VoiceOver; accessibility fixes (need approval); measure
+      `TRUSTED_PROXY_HOPS` on staging
 - [ ] Still pending: Docker locally, Safari, Firefox, a real phone, a screen reader, AI notes
       passing the rules, deployment
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(qa): phase 10I journeys, browser checks and release readiness"

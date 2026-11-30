@@ -86,27 +86,47 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `CORS_ORIGINS` | the staging Pages URL from Step 7, e.g. `https://learnpathai-app-staging.pages.dev` (https, no trailing slash; several = comma-separated) |
 | `AI_PROVIDER` | `mock` for the first deploy (no AI cost); `groq` after the smoke test |
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
-| `FORWARDED_ALLOW_IPS` | **leave unset for staging** (do not use `*`: see "Client IPs behind Render" below) |
+| `FORWARDED_ALLOW_IPS` | **leave unset** (the image uses `127.0.0.1`; production refuses `*`) |
+| `TRUSTED_PROXY_HOPS` | `0` (the default) until measured on staging — see "Client IPs behind Render" |
 | optional | `ACCESS_TOKEN_EXPIRE_MINUTES` (60), `AI_RATE_LIMIT_PER_MINUTE` (10), `LOG_LEVEL` (INFO) |
 
 On start the app refuses unsafe production settings (SQLite, `CORS_ORIGINS=*`, http origins,
 the example secret) and Render shows the reason in the logs.
 
-### Client IPs behind Render (why `FORWARDED_ALLOW_IPS=*` is unsafe)
-The login rate limits count failures per client IP. Behind a proxy, the real IP is in the
-`X-Forwarded-For` header. Render's proxy **appends** to that header and doesn't remove what the
-caller sent (community reports; Render's FastAPI guide says to *restrict* `--forwarded-allow-ips`).
-uvicorn 0.55 with `FORWARDED_ALLOW_IPS=*` takes the **leftmost** entry — the caller's own text.
-Checked with uvicorn's real code: header `6.6.6.6, 203.0.113.7` → `*` gives the forged
-`6.6.6.6`; trusting only the proxy's network gives `203.0.113.7`. With `*`, an attacker could
-invent a new IP for every login attempt and bypass both login limits.
-- **Staging:** leave it unset (uvicorn trusts only `127.0.0.1`). Every visitor then appears with
-  Render's proxy address, so the login limits are shared — fine for a staging site used by you.
-  Thanks to the logging fix, Render's logs show that proxy address on every request line.
-- **Before public production (blocker):** decide with evidence from staging — trust exactly
-  Render's proxy range (if Render documents or support confirms it), or read Cloudflare's
-  `CF-Connecting-IP`, which Render's public services receive and Cloudflare overwrites (a small
-  code change: needs approval).
+### Client IPs behind Render (how the login limits identify callers safely)
+**The vulnerability (found in Phase 10I, fixed in code):** the login rate limits count failures
+per client IP. `X-Forwarded-For` lists whatever the caller wrote **first** and each proxy's
+appended address **last**. Render's proxy appends without removing the caller's text (community
+reports; Render's docs don't describe it). uvicorn with `FORWARDED_ALLOW_IPS=*` uses the
+**leftmost** entry — so a caller could invent a new IP for every attempt and never be limited.
+
+**The fix (app code, `client_ip()` in `backend/app/core/rate_limit.py`):**
+- `TRUSTED_PROXY_HOPS=0` (default): forwarded headers are ignored; the direct connection's
+  address is used. Nothing to spoof — safe locally, in Docker and on Render.
+- `TRUSTED_PROXY_HOPS=N`: the N-th entry **from the right** (what your own proxies wrote) is
+  the client; anything further left is ignored. It is believed only when the direct connection
+  comes from an internal network (10/8, 172.16/12, 192.168/16, 100.64/10, loopback, IPv6 ULA):
+  a caller reaching the app straight from the internet can't use the header. Too few entries or
+  a non-IP value → the direct address.
+- Production refuses to start with `FORWARDED_ALLOW_IPS=*`.
+
+**Staging (now):** leave both at their defaults. All visitors then share Render's proxy
+address for the login limits — fine for a staging site you use alone.
+
+**Measuring N on staging (no addresses are ever logged):**
+1. Render → Environment → `LOG_LEVEL=DEBUG` → Save and deploy.
+2. Open the staging site in your browser and log in once (browsers send no `X-Forwarded-For`).
+3. Render → Logs → find `client ip: K X-Forwarded-For entries, peer on a private network: True/False`.
+4. If the peer is on a private network: `TRUSTED_PROXY_HOPS=K` (the number of entries your
+   request arrived with). If it says `False`, keep `0` (the peer isn't an internal proxy).
+5. Set `LOG_LEVEL=INFO` again and redeploy.
+6. Check: a wrong password 6 times from your browser → the 6th answer is "Too many login
+   attempts"; a phone on mobile data can still log in (a different client is counted separately).
+
+**Limitations (infrastructure-dependent):** the safety of N > 0 relies on every proxy in front
+appending honestly and on the app being reachable from outside only through them; other services
+in your own Render private network could reach it directly. Counters are per process (one
+instance only).
 
 ### Step 6 — Check the health endpoint
 `curl -fsS https://<your-service>.onrender.com/api/health` → HTTP 200 (the first call after a
