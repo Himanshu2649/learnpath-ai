@@ -27,6 +27,17 @@ def _validator(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema(name))
 
 
+def missing_fields(name: str, data: object) -> list[str]:
+    """Names of required properties the output left out (schema names, never generated text)."""
+    missing = set()
+    for error in _validator(name).iter_errors(data):
+        if error.validator == "required" and isinstance(error.instance, dict):
+            prefix = "/".join(map(str, error.absolute_path))
+            missing.update(f"{prefix}/{field}" if prefix else field
+                           for field in error.validator_value if field not in error.instance)
+    return sorted(missing)
+
+
 def schema_errors(name: str, data: object) -> list[str]:
     """Where `data` breaks the schema, e.g. ["summary: is a required property"].
     Messages name the location, not the (untrusted) generated text."""

@@ -12,13 +12,14 @@ available on top. The reason is returned to the client so the UI can say what ha
 
 import json
 import logging
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Generic, TypeVar
 
-from app.ai.client import AIError, JSONProvider
-from app.ai.validation import schema, schema_errors
+from app.ai.client import AIError, AIResult, JSONProvider
+from app.ai.validation import missing_fields, schema, schema_errors
 
 logger = logging.getLogger("learnpath.ai")
 PROMPTS = Path(__file__).parent / "prompts"
@@ -58,12 +59,31 @@ async def ai_or_fallback(provider: JSONProvider | None, *, task: str, data: dict
         return Outcome(fallback(), "sample", exc.reason)
     errors = schema_errors(task, result.data)
     if errors:
-        logger.warning("ai task=%s outcome=schema_mismatch problems=%d first=%s",
-                       task, len(errors), errors[0])
+        fields = sorted({error.split(": ")[0] for error in errors})[:10]
+        logger.warning("ai task=%s outcome=schema_mismatch %s problems=%d fields=%s missing=%s "
+                       "first=%s", task, _diagnostics(result), len(errors), ",".join(fields),
+                       ",".join(missing_fields(task, result.data)) or "-", errors[0])
         return Outcome(fallback(), "sample", "schema_mismatch")
     try:
         value = parse(result.data)
     except ValueError as exc:
-        logger.warning("ai task=%s outcome=rule_violation reason=%s", task, exc)
+        logger.warning("ai task=%s outcome=rule_violation %s rules=%s reason=%s", task,
+                       _diagnostics(result), ",".join(rule_ids(str(exc))), exc)
         return Outcome(fallback(), "sample", "rule_violation")
     return Outcome(value, "ai", None, result.model)
+
+
+def _diagnostics(result: AIResult) -> str:
+    """Metadata only (Phase 10I hardening): never the generated text, the prompt or the input."""
+    size = len(json.dumps(result.data, ensure_ascii=False))
+    return (f"model={result.model} latency_ms={result.latency_ms} "
+            f"tokens={result.total_tokens} response_chars={size}")
+
+
+def rule_ids(message: str) -> list[str]:
+    """Stable identifiers for PRD-rule failures, e.g. "summary has 70 words (needs 80-150)" →
+    "summary_has_n_words_needs_n_n" (numbers vary per answer; the rule doesn't). Rule messages
+    contain counts and positions only, never generated text."""
+    ids = (re.sub(r"[^a-z]+", "_", re.sub(r"\d+", "n", part.lower())).strip("_")
+           for part in message.split("; "))
+    return [rule for rule in ids if rule] or ["unspecified"]
