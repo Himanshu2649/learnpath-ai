@@ -174,8 +174,24 @@ stops for review. Nothing is merged into `main` or deployed; GitHub Pages stays 
       file → dry run → confirm → import → repeat = already imported, still 3 courses): 12/12 × 3
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(frontend): phase 10H local workspace data migration"
 
+## Phase 10I — Integration, QA and release readiness
+- [x] 10H committed `56b7fa4` (after a live test of the exported-file path from another origin)
+- [x] Journeys A–F automated: `tests/journeys-live.test.js` (6/6, real FastAPI + fake AI)
+- [x] **Real browser** (headless Chrome over DevTools, `scripts/browser-check/`): 27 + 19 checks
+      pass, no console errors; screenshots in `docs/screenshots/phase-10i/`
+- [x] Fixed (Low): logged-out pages sent 3 progress requests (401) each time → `routeLoaded()`
+      loads server data only with a session (`src/app.js`)
+- [x] Fixed (Low): import preview showed API-style reasons → learner wording (`src/views.js`),
+      view test for the fallback
+- [x] Security audit, dependency audits, migrations round-trip on both databases
+- [x] Measured: N+1 in `plan_courses()` (29 → 264 statements per course detail at 50 courses
+      with a combined plan): **documented with a proposed fix, not applied (needs approval)**
+- [x] Full results, matrix, findings, deployment plan: **`docs/release-readiness.md`**
+- [x] README "Deliberate limits" no longer says there is no backend (demo vs connected mode)
+- [ ] Real-world checks (Groq, YouTube, Docker, Actions, other browsers, phone, screen reader)
+- [x] Report delivered; approved 2026-11-30 and committed as "feat(qa): phase 10I journeys, browser checks and release readiness"
+
 ## Later subphases (not started)
-- [ ] 10I Integration testing
 
 ## How to test 10A yourself
 1. Frontend unit tests (no server): `npm test` → 81 pass (the 6 live tests are skipped).
@@ -298,7 +314,7 @@ say which). Delete `smoke.db` afterwards.
 - [ ] Phone width: dashboard, progress cards and chart as before
 
 ## Pending real-world verification (carry forward until deployment)
-- [ ] Real browser check of 10B–10H (no browser automation in these sessions)
+- [x] Real browser check in headless Chrome (Phase 10I, 46 checks); still pending: Safari, Firefox, a real phone, a screen reader
 - [ ] Real Groq: path generation (10C), notes (10D) and quizzes (10F) — controlled smoke tests documented above
 - [ ] Real YouTube: playlist + single-video import and transcripts (10C/10D smoke tests)
 - [ ] GitHub Actions + Docker on the commits after `df5d012` (not pushed yet), incl. the

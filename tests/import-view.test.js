@@ -44,14 +44,19 @@ test('Preview: the server’s counts, what won’t be imported and why, both set
   const html = render(`V.ui.localImport = { phase: 'preview', found: 'ready', source: 'browser', summary, preview, importSettings: false }; console.log(V.settingsView());`);
   const t = text(html);
   assert.match(t, /2 courses 3 modules 9 lessons 2 lesson notes 4 study sessions 5 history events 1 quiz attempts/);
-  assert.match(t, /12 study plan tasks: study plan tasks: build a new plan/);
-  assert.match(html, /build a new plan &lt;b&gt;now&lt;\/b&gt;/);                        // server text stays text
+  assert.match(t, /12 study plan tasks: build a new plan in the study planner/);   // learner wording, no API path
+  assert.doesNotMatch(t, /POST \/api|study plan tasks: study plan tasks/);
   assert.doesNotMatch(html, /<b>now<\/b>/);
   assert.match(t, /In this browser: Browser Alex · 30 min a day · 5 h a week · Beginner/);
   assert.match(t, /In your account: Server Sam · 45 min a day · 6 h a week · Intermediate/);
   assert.match(html, /<input type="checkbox" id="import-settings" >/);
   assert.match(t, /Your existing courses, notes, sessions and history stay exactly as they are/);
   assert.match(html, /data-action="import-confirm"/); assert.match(html, /data-action="import-cancel"/);
+});
+
+test('An unknown skip category shows the server’s own reason, as text', () => {
+  const html = render(`V.ui.localImport = { phase: 'preview', found: 'ready', source: 'file', summary, preview: { ...preview, skipped: [{ what: 'mystery', count: 2, reason: 'new <b>reason</b>' }] } }; console.log(V.settingsView());`);
+  assert.match(html, /2 mystery: new &lt;b&gt;reason&lt;\/b&gt;/);
 });
 
 test('In progress, retry, refused, done, already imported', () => {

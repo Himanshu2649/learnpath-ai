@@ -69,7 +69,7 @@ The versioned **`learnpath:atlas:v3`** localStorage key stores courses/modules/l
 
 All curriculum, summaries, transcripts, and question generation use labelled samples. Unknown subjects use a general study-strategies template/bank. Adaptive proportions are approximate when a scoped sample bank has too few matching questions. Markdown supports a safe subset (headings, bold, inline code, lists); raw HTML is never executed.
 
-No real playlist ingestion, transcript extraction, AI API, authentication, backend, multi-user/cloud sync, or hosted deployment is included. No push or deployment was performed. Optional calendar/PDF exports, reminders, streak freezes, tutor sharing, and extended-track integrations are not implemented. Workspace JSON export is available.
+**Demo mode** (the default, no `VITE_API_URL`) has no real playlist ingestion, transcript extraction, AI API, accounts or cloud sync: everything stays in this browser. **Connected mode** (Phase 10, build with `VITE_API_URL` set) uses the FastAPI backend below for accounts, real playlist import and transcripts, Groq AI with labelled fallbacks, and server-side progress, quizzes and plans; demo data can be imported once into an account. The backend has not been deployed; the public site stays on the demo. Optional calendar/PDF exports, reminders, streak freezes, tutor sharing, and extended-track integrations are not implemented. Workspace JSON export is available.
 
 ## Authors
 

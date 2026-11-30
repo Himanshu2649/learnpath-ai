@@ -125,7 +125,9 @@ export function pathsView(){return `${heading('A MAP FOR YOUR AMBITIONS','Many p
 // Connected mode (Phase 10H): bringing demo-mode browser data into the account. Every number in
 // the preview is the server's dry run; the browser's own counts are only "what was found".
 const IMPORT_LABELS={courses:'courses',modules:'modules',lessons:'lessons',notes:'lesson notes',sessions:'study sessions',history_events:'history events',quiz_attempts:'quiz attempts'};
-const SKIP_LABELS={plan:'study plan tasks',revisions:'planned revisions',planner:'planner settings',sessions:'study sessions',history:'history events',attempts:'quiz attempts',timer:'running timer',quizDraft:'unfinished quiz',wizardDraft:'unfinished goal'};
+const SKIP_LABELS={plan:'study plan tasks',revisions:'planned revisions',planner:'planner settings',sessions:'study sessions',history:'history events',attempts:'quiz attempts',timer:'running timer',quizDraft:'unfinished quiz',wizardDraft:'unfinished goal','course goals':'course goals','lesson transcripts':'lesson transcripts'};
+// Learner wording for the server's skip categories (its own reasons are written for API users); anything new falls back to the server's text.
+const IMPORT_SKIP_REASONS={plan:'build a new plan in the study planner',revisions:'they belonged to the old plan',planner:'choose your study times again when you build a plan',timer:'a running timer can’t move between devices',quizDraft:'unfinished, so there’s nothing to score',wizardDraft:'unfinished',sessions:'no valid date, under 1 minute, or in the future',history:'unknown type or invalid date',attempts:'their course or questions couldn’t be read','course goals':'each course’s level is imported instead','lesson transcripts':'they were sample text; real ones are fetched when you generate notes'};
 const countList=counts=>`<ul class="import-counts">${Object.entries(counts||{}).filter(([,n])=>n).map(([k,n])=>`<li><strong>${Number(n)}</strong> ${e(IMPORT_LABELS[k]||k)}</li>`).join('')||'<li>Nothing to add</li>'}</ul>`;
 function importPanel(){
   const I=ui.localImport||{phase:'idle',found:'none'},S=I.summary,P=I.preview,acct=state.settings;
@@ -136,7 +138,7 @@ function importPanel(){
   switch(I.phase){
     case 'previewing':body=`${found}<p role="status">Checking it with your account… nothing is saved yet.</p>`;break;
     case 'importing':body=`<p role="status">Importing into your account… please keep this page open.</p>`;break;
-    case 'preview':{const skipped=(P.skipped||[]).map(x=>`<li>${Number(x.count)} ${e(SKIP_LABELS[x.what]||x.what)}: ${e(x.reason)}</li>`).join('');
+    case 'preview':{const skipped=(P.skipped||[]).map(x=>`<li>${Number(x.count)} ${e(SKIP_LABELS[x.what]||x.what)}: ${e(IMPORT_SKIP_REASONS[x.what]||x.reason)}</li>`).join('');
       body=`${found}<h3>What will be added</h3>${countList(P.imported)}${skipped?`<h3>What won’t be imported</h3><ul class="import-skipped">${skipped}</ul>`:''}<p class="field-help">Your existing courses, notes, sessions and history stay exactly as they are. Imported items get new IDs in your account. The import can be done once per account.</p>
       <h3>Profile settings</h3><p class="field-help">In this ${I.source==='file'?'file':'browser'}: ${e(S?.settings.name||'—')} · ${S?.settings.dailyGoal??'—'} min a day · ${S?.settings.weeklyHours??'—'} h a week · ${e(S?.settings.level||'—')}<br>In your account: ${e(acct.name||'—')} · ${acct.dailyGoal} min a day · ${acct.weeklyHours} h a week · ${e(acct.level)}</p>
       <label class="preference-check"><input type="checkbox" id="import-settings" ${I.importSettings?'checked':''}><span><strong>Also replace my profile settings</strong><small>Unticked: your account keeps its own settings.</small></span></label>
