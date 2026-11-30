@@ -48,6 +48,20 @@ async def test_register_returns_token_and_creates_profile_with_prd_defaults(clie
     assert profile.level == "beginner"
 
 
+async def test_register_accepts_the_legacy_zone_name_chrome_sends_for_india(client):
+    # Chrome reports India as "Asia/Calcutta"; the deployed image rejected it
+    # (see tests/unit/test_timezones.py).
+    response = await client.post("/api/auth/register", json={
+        "name": "Ravi", "email": "ravi@example.com", "password": "long-enough-pw",
+        "timezone": "Asia/Calcutta"})
+    assert response.status_code == 201
+    data = response.json()
+    assert data["user"]["timezone"] == "Asia/Calcutta"
+    headers = {"Authorization": f"Bearer {data['access_token']}"}
+    summary = await client.get("/api/progress/summary", headers=headers)   # "today" in that zone
+    assert summary.status_code == 200 and summary.json()["today"]
+
+
 async def test_duplicate_email_is_409_case_insensitive(client, register):
     await register(email="dup@example.com")
     response = await client.post("/api/auth/register", json={
