@@ -87,10 +87,54 @@ def test_cors_origins_parse_comma_separated(monkeypatch):
     ('{"password": "hunter22", "email": "a@b.c"}', "hunter22"),
     ("access_token=abc123def", "abc123def"),
     ("key is sk-proj-ABCDEFGHIJKLMNOPQRSTUV", "sk-proj-ABCDEFGHIJKLMNOPQRSTUV"),
+    # Phase 10I hardening: the three gaps (synthetic values only)
+    ("token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJlLXh5eg", "eyJzdWIiOiIxMjMifQ"),
+    ("could not connect to postgresql+asyncpg://learnpath:S3cret-Pass@db.example.com:5432/lp",
+     "S3cret-Pass"),
+    ("redis://default:r3dis-pw@cache.example.com:6379/0", "r3dis-pw"),
+    ("hash=$argon2id$v=19$m=65536,t=3,p=4$c2FsdHNhbHRzYWx0$aGFzaGhhc2hoYXNoaGFzaA",
+     "aGFzaGhhc2hoYXNoaGFzaA"),
+    ("hash=$argon2id$v=19$m=65536,t=3,p=4$c2FsdHNhbHRzYWx0$aGFzaGhhc2hoYXNoaGFzaA",
+     "c2FsdHNhbHRzYWx0"),
+    # Environment-style secrets
+    ("JWT_SECRET=ci-only-not-real-0123456789abcdef", "ci-only-not-real-0123456789abcdef"),
+    ("GROQ_API_KEY=gsk_SYNTHETICSYNTHETIC1234", "gsk_SYNTHETICSYNTHETIC1234"),
+    ("DATABASE_URL=postgresql://u:pw-not-real@h/db", "pw-not-real"),
 ])
 def test_redaction_removes_secrets(raw, leaked):
     cleaned = redact(raw)
     assert leaked not in cleaned and "[REDACTED]" in cleaned
+
+
+@pytest.mark.parametrize("text", [
+    "https://www.youtube.com/watch?v=W6NZfCO5SIk&t=600s",
+    "http://localhost:8000/api/health",
+    "postgresql+asyncpg://postgres:@/lp_test?host=/tmp/pg",       # no password: nothing to hide
+    "learner@example.com logged in",
+    "GET /api/courses/1f2e3d4c HTTP/1.1 200",
+])
+def test_redaction_leaves_ordinary_text_alone(text):
+    assert redact(text) == text
+
+
+def test_secrets_in_exception_tracebacks_are_redacted():
+    import io
+
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.addFilter(RedactSecretsFilter())
+    log = logging.getLogger("test.redaction.traceback")
+    log.addHandler(handler)
+    try:
+        raise ConnectionError("cannot reach postgresql://app:Db-Pass-1@db.example.com/lp with "
+                             "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3In0.c2lnbmF0dXJl")
+    except ConnectionError:
+        log.exception("database down")
+    finally:
+        log.removeHandler(handler)
+    output = stream.getvalue()
+    assert "ConnectionError" in output and "database down" in output     # still useful
+    assert "Db-Pass-1" not in output and "eyJzdWIiOiI3In0" not in output
 
 
 def test_redaction_filter_applies_to_formatted_log_args():

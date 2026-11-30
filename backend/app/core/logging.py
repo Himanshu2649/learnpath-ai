@@ -17,8 +17,17 @@ _PATTERNS = [
                    r"([\"']?)[^\"',\s}]+\2"),
         r"\1\2[REDACTED]\2",
     ),
-    # Argon2 password hashes, wherever they appear (e.g. a SQL parameter list)
+    # Argon2 password hashes, wherever they appear (e.g. a SQL parameter list). The full encoded
+    # form first: its parameters contain commas (m=…,t=…,p=…), which the general pattern below
+    # stops at, leaving the salt and hash visible.
+    (re.compile(r"\$argon2(?:id|i|d)\$v=\d+\$m=\d+,t=\d+,p=\d+\$[A-Za-z0-9+/=._-]+"
+                r"\$[A-Za-z0-9+/=._-]+"), "[REDACTED]"),
     (re.compile(r"\$argon2[a-z]*\$[^\s'\",)]+"), "[REDACTED]"),
+    # Passwords inside URLs: postgresql+asyncpg://user:PASSWORD@host/db (any scheme)
+    (re.compile(r"(?i)\b([a-z][a-z0-9+.\-]*://[^\s:/@]+:)[^\s@/]+@"), r"\1[REDACTED]@"),
+    # JSON Web Tokens on their own (no "Bearer" or "token=" in front): header.payload.signature,
+    # base64url, the header always starting with eyJ ('{"')
+    (re.compile(r"\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]+"), "[REDACTED]"),
     # Groq keys (gsk_...) and OpenAI-style keys (sk-...)
     (re.compile(r"gsk_[A-Za-z0-9]{16,}"), "[REDACTED]"),
     (re.compile(r"sk-[A-Za-z0-9_\-]{16,}"), "[REDACTED]"),
