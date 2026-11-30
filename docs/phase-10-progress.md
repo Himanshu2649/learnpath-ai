@@ -204,6 +204,11 @@ stops for review. Nothing is merged into `main` or deployed; the Cloudflare Page
       committed as "fix(backend): keep uvicorn access-log records formattable while redacting secrets"
 - [ ] Pre-existing redaction gaps (bare JWT, database-URL password, Argon2 salt/hash after the
       first comma): proposed fix, **awaiting approval**
+- [x] Logging fix pushed (`afba895`); Groq notes diagnosis: 2 runs, both AI notes passed every
+      rule → the earlier failure was occasional, not systematic (failing rule unknown)
+- [x] Release audit: production guard, JWT, Docker, builds, CSP limits, demo untouched
+- [x] Found: `FORWARDED_ALLOW_IPS=*` would let callers forge their IP (login limits bypass) —
+      guide corrected (leave unset for staging); **production client-IP decision pending approval**
 - [ ] Still pending: Docker locally, Safari, Firefox, a real phone, a screen reader, AI notes
       passing the rules, deployment
 - [x] Report delivered; approved 2026-11-30 and committed as "feat(qa): phase 10I journeys, browser checks and release readiness"

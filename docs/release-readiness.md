@@ -347,3 +347,58 @@ After the fix: backend **900/900 on PostgreSQL 16 (222 s, 99.36 %)** and **900/9
 **Still pending:** Docker locally (not installed; CI covered build/run/Compose), Safari, Firefox,
 a real phone, a screen reader, AI notes passing the rules with real Groq, deployment itself. The
 two Phase 10F security-matrix setup errors remain unreproduced with no confirmed cause.
+
+## Logging fix, Groq notes diagnosis and release audit (2026-11-30, newly executed)
+
+**Logging fix committed** as `afba895` and pushed (`4f98502..afba895`). Verified before
+committing: the 3 regression tests (2 fail on the old filter), a differential test of 10 records
+through the old and new filter (identical redacted text, 0 records weaker), logging/security
+tests 183/183 on PostgreSQL and SQLite, full backend 900/900 on both, Ruff clean.
+**CI for `afba895`** — run [46471924948](https://github.com/Himanshu2649/learnpath-ai/actions/runs/46471924948):
+**success**. Lint, migrations and tests (PostgreSQL) 159 s: dependencies from the lockfile ✓,
+Ruff ✓, migrations upgrade/check/downgrade/upgrade ✓, PostgreSQL tests with coverage ≥ 85 % ✓
+(82 s), services coverage ✓, SQLite tests ✓ (53 s). Docker image 39 s: build ✓ (17 s), migrate +
+start in production mode + health ✓, non-root, no `.env`/tests ✓. Compose 71 s: stack ✓,
+migrations at the newest revision ✓, data survives a full restart ✓. Mock AI only.
+
+**Groq notes diagnosis** (approved: 2 more requests; both used, cap enforced, no retries):
+
+| Run | Transcript excerpt | Result | Groq time | Tokens (in + out, reasoning) | finish |
+|---|---|---|---|---|---|
+| 1 | 12,000 chars (default) | **AI notes, every rule passed**: summary 139 words, 3 concepts (1 sentence each), 3 takeaways, 2 tasks | 3.9 s | 3,077 + 1,577 (907) | stop |
+| 2 | 3,000 chars (the failing run's setting) | **AI notes, every rule passed**: summary 113 words, 3 concepts, 4 takeaways | 4.1 s | 1,317 + 1,574 (1,041) | stop |
+
+Both replies: valid JSON, no schema errors, not truncated (~1,575 of 2,048 output tokens). So
+the earlier `rule_violation` was **not** systematic (not the prompt, JSON, schema, missing
+fields, formatting or truncation): the same input passed on a second try. It was an occasional
+content-rule miss; the model works near the limits (summary 139/150 words; concepts and
+takeaways at the minimum of 3). **Which rule failed then is unknown**: that reply wasn't kept and
+its WARNING line was filtered out of the captured output. The fallback (labelled sample notes,
+reason recorded) worked as designed; no validation was loosened. Cost of the 2 runs
+≈ 0.0026–0.0030 USD; all 6 Groq requests today: 15,001 tokens ≈ 0.004–0.008 USD.
+Note: the test lesson ("Variables…") points at a 48-minute general JavaScript course, so the
+notes are about JavaScript in general — a test-input mismatch, not a model fault.
+
+**Release audit (verified today):**
+- Production settings guard refuses SQLite, CORS `*`, http origins, short JWT secrets and the
+  example secret; accepts a valid configuration. JWT HS256, 60-minute tokens.
+- Dockerfile: non-root `app` user, port 8000, `HEALTHCHECK` on `/api/health`,
+  `FORWARDED_ALLOW_IPS=127.0.0.1` by default.
+- Builds: demo and connected (Render-style API URL) build; no secrets in either bundle. CSP
+  `_headers`: longest line ~393 of 2,000 characters, 6 of 100 rules (Cloudflare limits).
+- `main` untouched (`77f97c7`); no Cloudflare integration in this repository; the public demo
+  wasn't touched.
+
+**New finding (High for public production, fixed in the docs, not in code):** the guide
+recommended `FORWARDED_ALLOW_IPS=*` on Render. uvicorn 0.55 then uses the **leftmost**
+`X-Forwarded-For` entry, which the caller controls, and Render's proxy appends rather than
+replaces (community reports). Demonstrated with uvicorn's own code: `*` returns a forged
+address. With it, the login rate limits could be bypassed by faking a new IP per attempt.
+`docs/deployment.md` now says to leave it unset for staging (safe; the limits are then shared
+behind Render's proxy address). Production needs a decision: trust exactly Render's proxy range
+once confirmed, or read Cloudflare's `CF-Connecting-IP` (code change, needs approval).
+
+**Still open (not changed):** pre-existing redaction gaps (bare JWT, database-URL password,
+Argon2 salt/hash after the first comma); the client-IP decision above; Docker locally;
+Safari/Firefox/phone/screen reader; the two unexplained Phase 10F security-matrix setup errors
+(no confirmed cause).

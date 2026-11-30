@@ -21,8 +21,8 @@ Prices change; **every figure is an estimate to check on the provider's pricing 
 | Part | Free tier (limits) | Always-on (estimate) |
 |---|---|---|
 | Cloudflare Pages | free for static sites | free |
-| Render web service | free instance **spins down after 15 min idle; the next request waits tens of seconds** while it starts; no custom domain | ~7 USD/month (starter) |
-| Neon PostgreSQL | free plan (small storage, compute pauses when idle and wakes in under a second, short restore history) | ~20 USD/month and up |
+| Render web service | 750 free instance-hours per workspace per month (one service all month); **spins down after 15 min idle, and the next request waits up to about a minute** while it starts; suspended until next month if the hours run out; no custom domain | from ~7 USD/month (Starter, 512 MB) |
+| Neon PostgreSQL | free plan: 100 compute-hours and 1 GB storage per project per month; compute scales to zero after 5 min idle and wakes on the next query; no overage bills (it suspends instead) | Launch plan: usage-based (~0.106 USD per compute-hour, ~0.35 USD per GB-month), no minimum |
 | Groq `openai/gpt-oss-120b` | free plan with rate limits may exist on your account (check) | ~0.15 USD per million input tokens, ~0.60–0.75 USD per million output tokens (third-party listings, Nov 2026; check Groq's own page) |
 
 **Staging: about 0 USD** (all free tiers) plus Groq usage. **Small always-on production:**
@@ -86,15 +86,31 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `CORS_ORIGINS` | the staging Pages URL from Step 7, e.g. `https://learnpathai-app-staging.pages.dev` (https, no trailing slash; several = comma-separated) |
 | `AI_PROVIDER` | `mock` for the first deploy (no AI cost); `groq` after the smoke test |
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
-| `FORWARDED_ALLOW_IPS` | `*` on Render (the container is reachable only through Render's proxy; this lets the login rate limit see real client IPs) |
+| `FORWARDED_ALLOW_IPS` | **leave unset for staging** (do not use `*`: see "Client IPs behind Render" below) |
 | optional | `ACCESS_TOKEN_EXPIRE_MINUTES` (60), `AI_RATE_LIMIT_PER_MINUTE` (10), `LOG_LEVEL` (INFO) |
 
 On start the app refuses unsafe production settings (SQLite, `CORS_ORIGINS=*`, http origins,
 the example secret) and Render shows the reason in the logs.
 
+### Client IPs behind Render (why `FORWARDED_ALLOW_IPS=*` is unsafe)
+The login rate limits count failures per client IP. Behind a proxy, the real IP is in the
+`X-Forwarded-For` header. Render's proxy **appends** to that header and doesn't remove what the
+caller sent (community reports; Render's FastAPI guide says to *restrict* `--forwarded-allow-ips`).
+uvicorn 0.55 with `FORWARDED_ALLOW_IPS=*` takes the **leftmost** entry — the caller's own text.
+Checked with uvicorn's real code: header `6.6.6.6, 203.0.113.7` → `*` gives the forged
+`6.6.6.6`; trusting only the proxy's network gives `203.0.113.7`. With `*`, an attacker could
+invent a new IP for every login attempt and bypass both login limits.
+- **Staging:** leave it unset (uvicorn trusts only `127.0.0.1`). Every visitor then appears with
+  Render's proxy address, so the login limits are shared — fine for a staging site used by you.
+  Thanks to the logging fix, Render's logs show that proxy address on every request line.
+- **Before public production (blocker):** decide with evidence from staging — trust exactly
+  Render's proxy range (if Render documents or support confirms it), or read Cloudflare's
+  `CF-Connecting-IP`, which Render's public services receive and Cloudflare overwrites (a small
+  code change: needs approval).
+
 ### Step 6 — Check the health endpoint
 `curl -fsS https://<your-service>.onrender.com/api/health` → HTTP 200 (the first call after a
-spin-down can take tens of seconds). Open `https://<your-service>.onrender.com/docs` to see the API.
+spin-down can take up to about a minute). Open `https://<your-service>.onrender.com/docs` to see the API.
 
 ### Step 7 — Create the separate Cloudflare Pages project
 1. Cloudflare → Workers & Pages → **Create → Pages → Connect to Git** → this repository →
@@ -108,7 +124,8 @@ Project → Settings → Environment variables (build):
   credentials: the app refuses those). This value is **public** in the JavaScript; it's only an
   address.
 - `API_ORIGIN` = the same value (used only during the build, for the CSP; not bundled).
-- `NODE_VERSION` = `22` (Vite 7 needs Node ≥ 20.19).
+- `NODE_VERSION` = `22` (Vite 7 needs Node ≥ 20.19; Cloudflare's current build image already
+  defaults to Node 22, so this just pins it).
 
 Build command:
 ```bash
@@ -131,9 +148,18 @@ Register → dashboard → create a course → generate a path (labelled sample 
 timer for over a minute → complete the lesson → take a quiz → see results and topic labels →
 build an "All courses" plan → import an exported demo file in a fresh account (Settings).
 
+### Step 11b — Switch from mock AI to real Groq (only after Steps 6–13 pass, and with approval)
+1. Groq console → API Keys → create a key named `learnpath-staging` (a separate key per
+   environment, so it can be revoked alone).
+2. Render → your service → **Environment** → add `GROQ_API_KEY` (paste, it's stored as a secret),
+   change `AI_PROVIDER` to `groq` → **Save, rebuild and deploy**.
+3. Generate one path, one set of notes and one quiz; each should say it was written by AI, or
+   show a labelled fallback with its reason. Expected: < 1 US cent for these three.
+4. To turn AI off again instantly: set `AI_PROVIDER=mock` and redeploy.
+
 ### Step 12 — Persistent data
 Refresh: still logged in, same data. Log out, log in again: same data. Wait until Render spins
-down (15 min idle) and open the site again: after the cold start, everything is still there
+down (15 min idle; Neon also pauses after 5 min) and open the site again: after the cold start, everything is still there
 (it's in Neon, not in the container).
 
 ### Step 13 — Account isolation
