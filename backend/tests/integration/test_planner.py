@@ -698,3 +698,43 @@ async def test_simultaneous_plan_edits_get_a_clean_409(client, register, plan_co
     rows = await session.scalars(select(StudyPlanCourse.course_id).where(
         StudyPlanCourse.user_id == uuid.UUID(user["user"]["id"])))
     assert sorted(map(str, rows)) == [a_id]                            # A is still in one plan
+
+
+async def test_a_combined_plans_size_doesnt_multiply_database_work(client, register, plan_course):
+    """Regression (M1, Phase 10I): every course detail and plan read checks the plan that
+    schedules the course. Its courses used to be loaded one at a time (about 5 SQL statements
+    per course in the plan), so one request cost 29 statements with 3 courses and 264 with 50.
+    The statement count must not depend on how many courses the combined plan holds."""
+    from sqlalchemy import event
+
+    from app.db.session import engine
+
+    async def statements(user, method, url, **kw):
+        count = [0]
+
+        def tick(*_args, **_kwargs):
+            count[0] += 1
+
+        event.listen(engine.sync_engine, "before_cursor_execute", tick)
+        try:
+            response = await client.request(method, url, headers=user["headers"], **kw)
+        finally:
+            event.remove(engine.sync_engine, "before_cursor_execute", tick)
+        assert response.status_code == 200, response.text
+        return count[0], response.json()
+
+    measured = {}
+    for size in (2, 8):
+        user = await register()
+        courses = [await plan_course(user, n=3) for _ in range(size)]
+        settings = {"start_date": str(next_monday()),
+                    "deadline": str(next_monday() + timedelta(30))}
+        plan = (await client.post("/api/study-plans", headers=user["headers"],
+                                  json=settings)).json()
+        assert len(plan["course_ids"]) == size
+        first_course_id, _ = courses[0]
+        detail, body = await statements(user, "GET", f"/api/courses/{first_course_id}")
+        assert body["plan_needs_recalculation"] is False
+        read, _ = await statements(user, "GET", f"/api/study-plans/{plan['id']}")
+        measured[size] = (detail, read)
+    assert measured[8] == measured[2], measured

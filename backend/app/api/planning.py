@@ -12,9 +12,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.access import get_course, my_course_ids
+from app.api.access import my_course_ids, readable_courses
 from app.api.structure import ordered_lessons, prerequisites_of
-from app.core.errors import Conflict, NotFound
+from app.core.errors import Conflict
 from app.core.time import local_today, now_utc
 from app.models import (
     Course,
@@ -94,14 +94,9 @@ async def plan_courses(session: AsyncSession, user: User, plan: StudyPlan) -> li
     (study_plan_courses.position). A deleted course has no row any more (ON DELETE CASCADE);
     a course you can no longer read (a tutor stopped sharing it) is left out until it's
     readable again, without losing its row."""
-    courses = []
-    for member in sorted(plan.memberships, key=lambda m: m.position):
-        try:
-            course, _ = await get_course(session, user, member.course_id, structure=True)
-        except NotFound:
-            continue
-        courses.append(course)
-    return courses
+    members = sorted(plan.memberships, key=lambda m: m.position)
+    found = await readable_courses(session, user, [m.course_id for m in members])
+    return [found[m.course_id] for m in members if m.course_id in found]   # M1: one batch
 
 
 def set_members(plan: StudyPlan, user: User, course_ids: list[uuid.UUID]) -> None:

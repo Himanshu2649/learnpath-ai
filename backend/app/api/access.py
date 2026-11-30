@@ -59,6 +59,20 @@ async def get_course(session: AsyncSession, user: User, course_id: uuid.UUID, *,
     raise NotFound("Course not found")
 
 
+async def readable_courses(session: AsyncSession, user: User,
+                           course_ids: list[uuid.UUID]) -> dict[uuid.UUID, Course]:
+    """Many courses at once, with their structure, by the same rule as `get_course` (yours, or
+    shared by a tutor). The ones you can't read are simply missing from the result. One query
+    for the courses plus a fixed few for their structure, however many courses are asked for."""
+    if not course_ids:
+        return {}
+    rows = await session.scalars(
+        select(Course)
+        .where(Course.id.in_(course_ids), or_(Course.owner_id == user.id, Course.is_shared))
+        .options(*_structure_options()))
+    return {course.id: course for course in rows}
+
+
 async def get_module(session: AsyncSession, user: User, module_id: uuid.UUID, *,
                      write: bool = False) -> tuple[Course, Module]:
     course_id = await session.scalar(select(Module.course_id).where(Module.id == module_id))
