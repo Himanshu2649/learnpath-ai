@@ -133,3 +133,59 @@ async def test_registration_and_other_endpoints_are_not_affected(client, registe
         await _login(attacker, f"x{i}@example.com")
     user = await register()                                     # default test client IP
     assert (await client.get("/api/me/profile", headers=user["headers"])).status_code == 200
+
+
+@pytest.fixture
+def behind_proxy(monkeypatch):
+    """The app runs behind ONE proxy we control (TRUSTED_PROXY_HOPS=1) whose address is the
+    direct connection; the proxy appends the real client to X-Forwarded-For."""
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+
+
+async def test_behind_a_proxy_a_rotating_forged_ip_is_still_blocked(register, from_ip, clock,
+                                                                     behind_proxy):
+    """Regression (Phase 10I hardening): an attacker forges a new address in front of every
+    attempt; the proxy-appended (real) address stays the same, so the limit still applies."""
+    user = await register()
+    email = user["user"]["email"]
+    proxy = await from_ip("10.0.0.5")
+    for i in range(5):
+        response = await proxy.post("/api/auth/login", json={"email": email, "password": "x"},
+                                    headers={"X-Forwarded-For": f"6.6.6.{i}, 198.51.100.7"})
+        assert response.status_code == 401
+    blocked = await proxy.post("/api/auth/login", json={"email": email, "password": PASSWORD},
+                               headers={"X-Forwarded-For": "6.6.6.200, 198.51.100.7"})
+    assert blocked.status_code == 429
+
+
+async def test_behind_a_proxy_different_clients_are_counted_separately(register, from_ip, clock,
+                                                                        behind_proxy):
+    """Legitimate identification is kept: two real clients behind the same proxy don't share a
+    limit, so one attacker can't block everyone else's logins."""
+    user = await register()
+    email = user["user"]["email"]
+    proxy = await from_ip("10.0.0.5")
+    for _ in range(5):
+        await proxy.post("/api/auth/login", json={"email": email, "password": "x"},
+                         headers={"X-Forwarded-For": "198.51.100.7"})
+    attacker = await proxy.post("/api/auth/login", json={"email": email, "password": PASSWORD},
+                                headers={"X-Forwarded-For": "198.51.100.7"})
+    owner = await proxy.post("/api/auth/login", json={"email": email, "password": PASSWORD},
+                             headers={"X-Forwarded-For": "198.51.100.8"})
+    assert (attacker.status_code, owner.status_code) == (429, 200)
+
+
+async def test_a_request_that_bypasses_the_proxy_cant_use_the_header(register, from_ip, clock,
+                                                                      behind_proxy):
+    """Fewer entries than trusted proxies → the direct address, so a caller reaching the app
+    directly can't pick an IP either (here: the header is missing on later attempts)."""
+    user = await register()
+    email = user["user"]["email"]
+    direct = await from_ip("203.0.113.50")
+    for i in range(5):
+        await direct.post("/api/auth/login", json={"email": email, "password": "x"},
+                          headers={"X-Forwarded-For": f"6.6.6.{i}"} if i % 2 else {})
+    response = await direct.post("/api/auth/login", json={"email": email, "password": PASSWORD})
+    assert response.status_code == 429

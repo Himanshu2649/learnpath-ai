@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     login_max_failures_per_account_ip: int = Field(default=5, ge=1, le=100)
     login_max_failures_per_ip: int = Field(default=20, ge=1, le=1000)
     login_window_seconds: int = Field(default=900, ge=60, le=86_400)
+    # Client IP behind reverse proxies (Phase 10I hardening). 0 = ignore X-Forwarded-For and use
+    # the direct connection's address (nothing to spoof). N = exactly N proxies you control append
+    # to X-Forwarded-For in front of the app: the N-th entry from the right is the client.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+    # Read by uvicorn itself (--proxy-headers); declared here only so production refuses "*".
+    forwarded_allow_ips: str = "127.0.0.1"
 
     # ---- Playlist import (yt-dlp) and background tasks ----
     playlist_max_videos: int = Field(default=100, ge=1, le=500)
@@ -78,6 +84,9 @@ class Settings(BaseSettings):
                         and not o.startswith(("http://localhost", "http://127.0.0.1"))]
             if insecure:
                 problems.append(f"CORS_ORIGINS must use https in production: {insecure}")
+            if "*" in [ip.strip() for ip in self.forwarded_allow_ips.split(",")]:
+                problems.append("FORWARDED_ALLOW_IPS can't be * in production: callers could forge "
+                                "their IP and bypass the login limits; use TRUSTED_PROXY_HOPS")
             if problems:
                 raise ValueError("Unsafe production settings: " + "; ".join(problems))
         return self

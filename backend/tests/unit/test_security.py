@@ -136,6 +136,18 @@ def test_a_secret_split_across_format_and_args_collapses_to_safe_text():
     assert "hunter22" not in record.getMessage() and record.args is None
 
 
+@pytest.mark.parametrize("value", ["*", "10.0.0.1, *"])
+def test_production_refuses_trusting_every_forwarded_for_sender(value):
+    with pytest.raises(ValidationError, match="FORWARDED_ALLOW_IPS"):
+        Settings(environment="production", database_url="postgresql+asyncpg://u:p@h/db",
+                 cors_origins=["https://app.example.com"], forwarded_allow_ips=value)
+
+
+def test_development_still_starts_and_the_safe_default_is_used():
+    settings = Settings(environment="development")
+    assert (settings.forwarded_allow_ips, settings.trusted_proxy_hops) == ("127.0.0.1", 0)
+
+
 def test_cors_origins_accept_a_list():
     assert Settings(cors_origins=["http://a.test"]).cors_origins == ["http://a.test"]
 

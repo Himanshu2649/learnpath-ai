@@ -11,6 +11,8 @@ a restart forgets them. The image runs ONE worker on purpose; share the counters
 before scaling out.
 """
 
+import ipaddress
+import logging
 import math
 import time
 from collections import deque
@@ -24,6 +26,7 @@ from app.core.errors import TooManyRequests
 from app.models import User
 
 WINDOW_SECONDS = 60.0
+logger = logging.getLogger("learnpath.client_ip")
 
 
 class SlidingWindowLimiter:
@@ -102,9 +105,51 @@ GenerationUser = Annotated[User, Depends(generation_limit)]
 
 
 def client_ip(request: Request) -> str:
-    """The caller's address as uvicorn reports it. X-Forwarded-For is only honoured from
-    proxies listed in FORWARDED_ALLOW_IPS (uvicorn's setting), so callers can't pick an IP."""
-    return request.client.host if request.client else "unknown"
+    """The caller's address, without letting the caller choose it.
+
+    X-Forwarded-For is a list: anything the caller sends comes first (left), and each proxy
+    appends the address it received the request from (right). So only the right-hand entries
+    that YOUR proxies wrote can be trusted:
+    - TRUSTED_PROXY_HOPS=0 (default): the header is ignored; the direct connection's address is
+      used (as uvicorn reports it; uvicorn applies X-Forwarded-For only for FORWARDED_ALLOW_IPS).
+    - TRUSTED_PROXY_HOPS=N: the N-th entry from the right is the client. Entries further left
+      are the caller's own text and are never used. The header is believed only when the direct
+      connection comes from a private-network address (where an internal proxy connects from):
+      someone reaching the app straight from the internet has a public address and can't use
+      it. Too few entries (the request didn't pass through all N proxies) or an entry that isn't
+      an IP address → the direct address.
+    """
+    peer = request.client.host if request.client else "unknown"
+    hops = get_settings().trusted_proxy_hops
+    raw = ",".join(request.headers.getlist("x-forwarded-for"))
+    entries = [entry.strip() for entry in raw.split(",") if entry.strip()]
+    from_proxy = _is_private(peer)
+    # Counts and a yes/no only, never addresses: measure the proxies on staging with
+    # LOG_LEVEL=DEBUG without writing anyone's IP to the logs.
+    logger.debug("client ip: %d X-Forwarded-For entries, peer on a private network: %s, "
+                 "trusted proxy hops %d", len(entries), from_proxy, hops)
+    if hops == 0 or not from_proxy or len(entries) < hops:
+        return peer
+    try:
+        return str(ipaddress.ip_address(entries[-hops]))
+    except ValueError:
+        return peer
+
+
+# Where an internal reverse proxy connects from. An explicit list: Python's `is_private` also
+# counts documentation and other reserved ranges, which are not internal networks.
+_INTERNAL_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",     # RFC 1918 private networks
+    "100.64.0.0/10",                                     # RFC 6598 (cloud-internal load balancers)
+    "127.0.0.0/8", "::1/128", "fc00::/7"))               # loopback, IPv6 unique-local
+
+
+def _is_private(address: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    return any(ip in network for network in _INTERNAL_NETWORKS if ip.version == network.version)
 
 
 class LoginGuard:
