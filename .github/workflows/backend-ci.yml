@@ -164,8 +164,11 @@ jobs:
             sleep 2
           done
           test "$(docker compose ps -a --format '{{.ExitCode}}' migrate)" = "0"
+          # The newest migration in the repository (revision IDs equal the file prefixes,
+          # 0001 … 0008), so this check doesn't go stale when a migration is added.
+          HEAD=$(ls backend/alembic/versions/[0-9][0-9][0-9][0-9]_*.py | sed -E 's#.*/([0-9]{4})_.*#\1#' | sort | tail -1)
           docker compose exec -T db psql -U learnpath -d learnpath -tAc \
-            "SELECT version_num FROM alembic_version" | grep -qx "0006"
+            "SELECT version_num FROM alembic_version" | grep -qx "$HEAD"
 
       - name: Data survives a restart of the whole stack (pgdata volume)
         run: |
