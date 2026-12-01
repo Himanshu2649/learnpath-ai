@@ -30,7 +30,7 @@ Explicitly **pending** (carried from staging, not resolved by this plan):
 | B9 | **No frontend CI.** Only Backend CI exists (runs for `backend/**`). | `.github/workflows/backend-ci.yml`. | Add a free GitHub Actions job: `npm ci`, `npm test`, `npm run build` for demo and connected builds, plus the CSP `_headers` generation. |
 | B10 | **`/docs` and `/openapi.json` are public.** | Staging Step 14. | Decide: keep (it's an API without secrets) or disable in production with a setting. |
 
-### Blocker status (2026-12-01, implemented locally — not yet committed or deployed)
+### Blocker status (implemented 2026-12-01; deployed to staging in `8dd392f`; verified as below)
 
 | # | Status | What changed | Still open |
 |---|---|---|---|
@@ -42,6 +42,18 @@ Explicitly **pending** (carried from staging, not resolved by this plan):
 
 Tests after these changes: backend 1,012/1,012 (ruff clean); frontend 244 + 87 live; the new
 workflow's four jobs pass in a local run from a clean export (incl. a planted-secret negative test).
+
+**Staging verification of the blockers (2026-12-01, `8dd392f` live; 1 Groq call):**
+
+| # | Result on staging |
+|---|---|
+| B9 | Backend CI run 46646690343: all jobs green. Frontend CI run 46646690774: all four jobs' tests passed (unit, demo build, connected build + CSP, 87/87 live API tests), but the run is marked failed by the **post-job cleanup of `astral-sh/setup-uv`** (cache save, default settings). Fix prepared: same setup-uv settings as Backend CI (pinned version, `cache-dependency-glob: backend/uv.lock`) — not pushed yet. |
+| B1 | **Verified on a real cold start** (backend idle > 5 h): the app's wake-up `/api/health` left at 1.1 s and answered after 28 s; a registration submitted at 2.1 s completed after 30 s (the old 20 s limit would have failed it), "Waking the server…" and the explanatory toast were shown, dashboard reached at 33.8 s. |
+| B3 | Startup and AI lines carry `rss_mb`/`peak_mb` on Render; the highest `peak_mb` observed in Render's logs after the 100-video import and a cold-start session was **213 MB of 512 MB** (≈ 42 %). This is the first actual Render figure; keep watching it under real use. |
+| B7 | **Verified with real Groq (1 call):** the same 100-video playlist that Groq rejected with HTTP 400 before now imports with `path_source: playlist_ai`, no fallback: 100 lessons (100 distinct), 13 modules (9 × 8, 4 × 7, server split), AI module titles in one batched `playlist_titles` call. The original 400's cause remains unconfirmed (the request changed). |
+| B6 | **Blocked by Google configuration:** the backend sees the key ("the YouTube key is present") and calls the API, which answers `403 accessNotConfigured` ("YouTube Data API v3 not enabled for the key's project"); the import then falls back to yt-dlp, which is still blocked on Render → `no_available_videos`. Still `accessNotConfigured` after enabling was reported: check that the API is enabled in **the same project that owns the key** (Credentials page → the key → its project), then wait a few minutes. No Groq call was spent (grouping only runs after a successful fetch). |
+| — | Existing features without AI, live browser: 11/11 (register, manual module + lesson, 65 s timer, complete, bank quiz, Overview after quiz, plan, logout/login persistence, no console/CSP errors, no AI or YouTube requests). |
+
 
 ### Creating the restricted YouTube Data API key (you, in Google Cloud; free)
 1. console.cloud.google.com → create a project, e.g. `learnpath-staging` (no billing needed for

@@ -308,6 +308,13 @@ Notifications (deploy failures); Cloudflare Pages → Deployments. `/docs` and `
 public on staging; decide before production whether to keep them. No uptime monitor is set up on
 purpose: it would keep the free instance awake.
 
+### Production-blocker verification on staging (2026-12-01, `8dd392f`)
+Cold-start handling verified on a real cold start (registration succeeded after 30 s with the
+"Waking the server…" state); 100-video playlist AI-grouped with one Groq call (13 named modules,
+100 distinct lessons); Render memory peak 213 MB of 512 MB (first real figure, from the deployed process's `peak_mb` log lines); no-AI regression 11/11;
+single-video import via the YouTube Data API blocked by `accessNotConfigured` (Google project
+configuration). Details and open items: `docs/production-plan.md`, "Blocker status".
+
 ### Provider assumptions to verify yourself (they can change)
 - Render: Docker root directory + `PORT` handling, free-tier spin-down time, health-check
   timeout (docs: 2xx/3xx within 5 s), rollback location in the dashboard.
