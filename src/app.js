@@ -10,6 +10,7 @@ import {state,save,reset,tickDay,storageError,corruptBackup,clearWorkspace,migra
 import {apiConfig,isConnected} from './api/config.js';
 import {createSessionStore} from './api/session.js';
 import {createAuthService,formErrors} from './api/auth.js';
+import {checkHealth} from './api/client.js';
 import {KINDS} from './api/errors.js';
 import {authShell,authView,unreachableView} from './auth-views.js';
 import {createCourseService} from './api/courses.js';
@@ -66,6 +67,7 @@ function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
 function closeModalIfOpen(){if(modal.open)closeModal();}
 async function boot(){booting=true;bootError=null;render();
+  checkHealth(auth.client,{timeout:90_000}).catch(()=>{}); // wakes a sleeping free backend while the learner types; result unused
   try{const result=await auth.restore();if(result){applyAccount(result);await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}}
   catch(error){if(error.kind!==KINDS.UNAUTHORIZED&&error.kind!==KINDS.ABORTED)bootError=error;}
   booting=false;render(true);routeLoaded();}
@@ -74,15 +76,19 @@ function routeLoaded(){if(!session?.isAuthenticated)return;courseUi?.onRoute();n
 function busy(form,on,label){const b=form.querySelector('[type=submit]');if(!b)return;if(on){b.dataset.label=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent=label;}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.label)b.innerHTML=b.dataset.label;}}
 function showApiError(form,error,fields){if(error.kind===KINDS.ABORTED)return;const errors=formErrors(error,fields);if(Object.keys(errors).length){validation(form,errors);return;}
   const summary=form?.querySelector('.form-error');if(summary){summary.textContent=error.userMessage;summary.focus();}else toast(error.userMessage,true);}
-async function submitAuth(form,register){const v=formData(form),errors={};if(register&&!v.name.trim())errors.name='Please enter the name you’d like to use.';
-  if(!validation(form,errors))return;busy(form,true,register?'Creating your account…':'Logging in…');
+let authInFlight=false;
+async function submitAuth(form,register){if(authInFlight)return;const v=formData(form),errors={};if(register&&!v.name.trim())errors.name='Please enter the name you’d like to use.';
+  if(!validation(form,errors))return;busy(form,true,register?'Creating your account…':'Logging in…');authInFlight=true;
+  const slow=setTimeout(()=>{const b=form.querySelector('[type=submit]');if(b?.disabled)b.textContent='Waking the server…';toast('The server is waking up. This can take up to a minute; please keep this page open.');},8000);
   try{const result=register?await auth.register(v):await auth.login(v);clearWorkspace();applyAccount(result);authNotice='';
     try{await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}catch(error){if(error.kind===KINDS.ABORTED)return;bootError=error;render();return;}
     const next=form.dataset.next&&!/^(login|register)/.test(form.dataset.next)?form.dataset.next:'dashboard';navigate(next);toast(register?'Welcome to your learning atlas.':`Welcome back, ${state.settings.name}.`);}
   catch(error){busy(form,false);form.querySelector('[name=password]').value='';
+    if(error.kind===KINDS.TIMEOUT||(register&&error.kind===KINDS.NETWORK)){showApiError(form,{kind:KINDS.UNEXPECTED,userMessage:register?'We didn’t get the server’s answer. Trying again is safe: if your account was already created, you’ll simply be logged in.':'The server took too long to answer. Please try again.'});return;}
     if(error.kind===KINDS.UNAUTHORIZED)showApiError(form,{kind:KINDS.UNEXPECTED,userMessage:'That email and password don’t match an account.'});
     else if(error.code==='email_taken')validation(form,{email:'An account with this email already exists. Log in instead?'});
-    else showApiError(form,error);}}
+    else showApiError(form,error);}
+  finally{clearTimeout(slow);authInFlight=false;}}
 const nav=[['dashboard','home','Overview'],['courses','book','My courses'],['paths','map','Learning paths'],['planner','calendar','Study planner'],['quizzes','quiz','Practice & quizzes'],['progress','chart','My progress']];
 function route(){const raw=location.hash.replace(/^#\/?/,'')||'dashboard';const [path,query='']=raw.split('?');return {parts:path.split('/'),params:new URLSearchParams(query)};}
 function navigate(path){if(location.hash===`#/${path}`)render();else location.hash=`/${path}`;}

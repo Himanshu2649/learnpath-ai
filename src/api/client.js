@@ -134,4 +134,4 @@ function withTimeout(callerSignal, timeout) {
 }
 
 // A health check for the connection indicator and the integration tests (no token needed).
-export const checkHealth = (client, options) => client.get('/api/health', { ...options, auth: false, timeout: 5_000 });
+export const checkHealth = (client, options) => client.get('/api/health', { timeout: 5_000, ...options, auth: false });

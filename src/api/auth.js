@@ -13,8 +13,16 @@ export function browserTimeZone() {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
 }
 
+// Login/register may reach a free backend instance that is asleep: its cold start took ≈ 28 s on
+// staging, longer than the 20 s for ordinary requests.
+export const AUTH_TIMEOUT_MS = 60_000;
+
 export function createAuthService({ baseUrl, session, fetchImpl, onSessionEnded = () => {} }) {
   let profile = null;                      // the server's profile (snake_case), for PUT merges
+  // A registration we stopped waiting for (timeout / network) may still have been saved. If the
+  // same email is then "already taken", logging in with the same password tells whether the
+  // account is the learner's own: then they're simply logged in instead of being stuck.
+  let uncertainRegistration = null;        // lower-cased email, never the password
 
   const client = createClient({
     baseUrl, fetchImpl,
@@ -44,6 +52,12 @@ export function createAuthService({ baseUrl, session, fetchImpl, onSessionEnded 
     return loadProfile();
   }
 
+  async function login({ email, password }) {
+    const response = await client.post('/api/auth/login', { email: String(email).trim(), password },
+      { auth: false, timeout: AUTH_TIMEOUT_MS });
+    return startSession(response);
+  }
+
   async function loadProfile() {
     const loaded = await forCurrentAccount(signal => client.get('/api/me/profile', { signal }));
     profile = loaded;
@@ -59,15 +73,24 @@ export function createAuthService({ baseUrl, session, fetchImpl, onSessionEnded 
 
     // Credentials go straight to the server and are not kept: not in state, not in storage.
     async register({ name, email, password }) {
-      const response = await client.post('/api/auth/register',
-        { name: String(name).trim(), email: String(email).trim(), password, timezone: browserTimeZone() },
-        { auth: false });
-      return startSession(response);
+      const address = String(email).trim();
+      try {
+        const response = await client.post('/api/auth/register',
+          { name: String(name).trim(), email: address, password, timezone: browserTimeZone() },
+          { auth: false, timeout: AUTH_TIMEOUT_MS });
+        uncertainRegistration = null;
+        return await startSession(response);
+      } catch (error) {
+        if (error.kind === KINDS.TIMEOUT || error.kind === KINDS.NETWORK) uncertainRegistration = address.toLowerCase();
+        else if (error.code === 'email_taken' && uncertainRegistration === address.toLowerCase()) {
+          uncertainRegistration = null;
+          try { return await login({ email: address, password }); }
+          catch (loginError) { if (loginError.kind === KINDS.UNAUTHORIZED) throw error; throw loginError; }
+        }
+        throw error;
+      }
     },
-    async login({ email, password }) {
-      const response = await client.post('/api/auth/login', { email: String(email).trim(), password }, { auth: false });
-      return startSession(response);
-    },
+    login,
 
     // After a page refresh: the token from sessionStorage is checked by asking the server for
     // the profile. A 401 ends the session (onUnauthorized); other failures are thrown so the
