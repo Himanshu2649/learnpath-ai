@@ -312,8 +312,9 @@ purpose: it would keep the free instance awake.
 Cold-start handling verified on a real cold start (registration succeeded after 30 s with the
 "Waking the server…" state); 100-video playlist AI-grouped with one Groq call (13 named modules,
 100 distinct lessons); Render memory peak 213 MB of 512 MB (first real figure, from the deployed process's `peak_mb` log lines); no-AI regression 11/11;
-single-video import via the YouTube Data API blocked by `accessNotConfigured` (Google project
-configuration). Details and open items: `docs/production-plan.md`, "Blocker status".
+single-video import via the YouTube Data API verified on 2026-12-02 after a new key (2 lessons with
+API titles and lengths, AI-grouped; the earlier `accessNotConfigured` came from the previous key's
+project). Groq calls for the blocker checks: 2 in total. Details and open items: `docs/production-plan.md`, "Blocker status".
 
 ### Provider assumptions to verify yourself (they can change)
 - Render: Docker root directory + `PORT` handling, free-tier spin-down time, health-check
