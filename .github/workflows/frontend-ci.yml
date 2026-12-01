@@ -1,0 +1,140 @@
+# Frontend CI: unit tests, both production builds (demo and connected, with the Cloudflare Pages
+# CSP step), and the frontend's live API tests against a throwaway local backend.
+# Never calls Groq, YouTube, Neon or any deployed service; needs no secrets.
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "deploy/cloudflare-pages/**"
+      - "backend/**"                    # the live API tests exercise the backend contract
+      - ".github/workflows/frontend-ci.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "deploy/cloudflare-pages/**"
+      - "backend/**"
+      - ".github/workflows/frontend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:                            # a newer push cancels the older run of the same branch
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit and view tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: npm test (live tests skip themselves here; see the live-api job)
+        run: npm test
+
+  build-demo:
+    name: Demo build (no API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build without VITE_API_URL (demo mode, localStorage only)
+        run: env -u VITE_API_URL npm run build
+      - name: The demo bundle names no API and contains no secrets
+        run: |
+          test -f dist/index.html
+          # (`! grep` would not fail the step under bash -e, hence the explicit if/exit)
+          if grep -rlE 'onrender\.com|API\.EXAMPLE|localhost:8000' dist/assets; then echo "demo bundle names an API"; exit 1; fi
+          if grep -rlE 'gsk_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{20,}|eyJ[A-Za-z0-9_-]{15,}\.|postgres(ql)?(\+asyncpg)?://' dist; then echo "secret-like value in dist"; exit 1; fi
+
+  build-connected:
+    name: Connected build (Cloudflare Pages command + CSP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_API_URL: https://api.ci.invalid
+      API_ORIGIN: https://api.ci.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: The exact Pages build command (docs/deployment.md Step 8)
+        run: test -n "$API_ORIGIN" && npm ci && npm run build && sed "s#https://API.EXAMPLE#${API_ORIGIN}#" deploy/cloudflare-pages/connected/_headers > dist/_headers
+      - name: CSP names the API origin and keeps the security headers
+        run: |
+          grep -q "connect-src 'self' blob: $API_ORIGIN" dist/_headers
+          if grep -q 'API.EXAMPLE' dist/_headers; then echo "placeholder left in CSP"; exit 1; fi
+          for h in "X-Frame-Options: DENY" "X-Content-Type-Options: nosniff" "Referrer-Policy" "Permissions-Policy"; do grep -q "$h" dist/_headers; done
+      - name: The bundle targets the configured API and contains no secrets
+        run: |
+          grep -rlq "$VITE_API_URL" dist/assets
+          if grep -rlE 'gsk_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{20,}|eyJ[A-Za-z0-9_-]{15,}\.|postgres(ql)?(\+asyncpg)?://' dist; then echo "secret-like value in dist"; exit 1; fi
+
+  live-api:
+    name: Live API tests (local backend, fake AI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AI_PROVIDER: mock
+      GROQ_API_KEY: ""
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the backend from its lockfile
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Plain backend → 64 live tests
+        run: |
+          export DATABASE_URL="sqlite+aiosqlite:///$RUNNER_TEMP/plain.db"
+          (cd backend && uv run alembic upgrade head)
+          (cd backend && PORT=8010 LIVE_FAKE_AI=0 uv run python scripts/live_test_server.py > "$RUNNER_TEMP/plain.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8010/api/health >/dev/null && break; sleep 1; done
+          for f in api-live auth-live courses-live import-live planner-live progress-live; do
+            LEARNPATH_LIVE_API=http://127.0.0.1:8010 LEARNPATH_LIVE_JWT_SECRET="$JWT_SECRET" \
+              node --test --test-concurrency=1 "tests/$f.test.js"
+          done
+      - name: Fake-AI backend → 23 live tests
+        run: |
+          export DATABASE_URL="sqlite+aiosqlite:///$RUNNER_TEMP/ai.db"
+          (cd backend && uv run alembic upgrade head)
+          (cd backend && PORT=8012 LIVE_FAKE_AI=1 uv run python scripts/live_test_server.py > "$RUNNER_TEMP/ai.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8012/api/health >/dev/null && break; sleep 1; done
+          for f in notes-live quiz-live journeys-live; do
+            LEARNPATH_LIVE_NOTES_API=http://127.0.0.1:8012 LEARNPATH_LIVE_JOURNEY_API=http://127.0.0.1:8012 \
+              node --test --test-concurrency=1 "tests/$f.test.js"
+          done
+      - name: Server logs on failure
+        if: failure()
+        run: tail -n 80 "$RUNNER_TEMP/plain.log" "$RUNNER_TEMP/ai.log" || true

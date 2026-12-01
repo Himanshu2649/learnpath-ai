@@ -23,7 +23,10 @@ let unauthorizedCalls = 0;
 const client = BASE && createClient({ baseUrl: BASE, getToken: () => token, onUnauthorized: () => { unauthorizedCalls++; } });
 
 test('The backend is reachable', { skip }, async () => {
-  assert.deepEqual(await checkHealth(client), { status: 'ok' });
+  const health = await checkHealth(client);
+  assert.equal(health.status, 'ok');
+  assert.ok(['groq', 'mock'].includes(health.ai), `"ai" reports the active provider, got ${health.ai}`);   // since 6f04455
+  assert.deepEqual(Object.keys(health).sort(), ['ai', 'status']);                                           // nothing else exposed
 });
 
 test('CORS lets the Vite dev server call the API, and nobody else', { skip }, async () => {
