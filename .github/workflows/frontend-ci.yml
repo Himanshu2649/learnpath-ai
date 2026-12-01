@@ -112,6 +112,10 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: astral-sh/setup-uv@v6
+        with:                           # same as Backend CI (the default cache setup failed in post-run)
+          version: "0.13.1"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
       - name: Install the backend from its lockfile
         working-directory: backend
         run: uv sync --frozen
