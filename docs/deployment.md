@@ -417,6 +417,34 @@ videos, and a malformed playlist ID (import job reports `fetch_failed`). To repe
 import a short public playlist and generate notes for one of its captioned videos. Keep it
 small: YouTube may rate-limit or block repeated automated requests, especially from cloud IPs.
 
+**YouTube on staging (Render, 2026-12-01; `AI_PROVIDER=groq`, `PLAYLIST_MAX_VIDEOS` default 100;
+1 Groq call in total).** The same requests work from a local machine (Phase 10I).
+
+| Request | Confirmed result | Groq calls |
+|---|---|---|
+| Single-video import (`W6NZfCO5SIk` + invalid `aaaaaaaaaaa`) | task `failed`, `no_available_videos` ("None of these videos can be imported."): the real video was rejected too | 0 (fails before grouping) |
+| Transcript for a lesson video (Step 11b) | `transcript_status: error`; notes → `409 no_transcript` before any AI call; "Generate from title & description" works (lower confidence) | 0 for the refusal |
+| Playlist import (freeCodeCamp uploads `UU8butISFwT-Wl7EV0hUK0BQ`) | task `succeeded`: 100 lessons (the cap), all with real titles, YouTube links and lengths, 100 distinct titles | — |
+| AI grouping of that 100-video playlist | Groq answered **HTTP 400**; stored `path_fallback_reason: upstream_400`; the app fell back to rule-based grouping (13 modules "Part 1…13", up to 8 videos each), labelled "From your videos · AI unavailable" | 1 (rejected) |
+| Non-YouTube link | `422` "Only https YouTube playlist links are supported" | 0 |
+| Malformed playlist ID | task `failed`, `fetch_failed` ("Couldn't read the playlist from YouTube.") | 0 |
+
+**Suspected causes (not confirmed; the server logs only outcome codes, and confirming would
+need more requests or Groq calls):**
+- Single videos and transcripts: YouTube treats requests from cloud/datacenter addresses as
+  automated. Supporting evidence: the playlist uses yt-dlp's *flat* extraction (only the playlist
+  page) and works, while single videos use a *full* watch-page extraction and transcripts use
+  `youtube-transcript-api` — both fail on Render and work locally.
+- Large-playlist grouping: the AI must return every video position (100 here) plus titles and
+  topics within `AI_MAX_OUTPUT_TOKENS=2048`, which `gpt-oss-120b` also spends on reasoning; Groq's
+  JSON mode answers 400 when it can't produce complete valid JSON. **AI grouping has not been
+  verified with real Groq at any playlist size** (the Phase 10I YouTube check used mock AI; the
+  real-Groq checks covered paths, notes and quizzes only), so a small-playlist success is not yet
+  shown either.
+
+The fallbacks behaved as designed in every case: nothing crashed, nothing half-imported, and the
+labels say when AI or a transcript wasn't used. Solutions: `docs/production-plan.md`.
+
 ## 8. Docker and CI
 
 Docker isn't installed on the development Mac, so the image hasn't been built locally since
