@@ -205,8 +205,8 @@ async def test_ai_groups_the_videos(client, register, course, playlists, fake_ai
     course_id = await course(user)
     playlists[LIST] = ("P", entries(5))
     fake_ai.responses["playlist_path"] = {
-        "modules": [{"title": "Setting up", "topics": ["Setup"], "videos": [0, 1]},
-                    {"title": "First programs", "topics": ["Basics"], "videos": [2, 3, 4]}],
+        "modules": [{"title": "Setting up", "topics": ["Setup"], "size": 2},
+                    {"title": "First programs", "topics": ["Basics"], "size": 3}],
         "prerequisites": ["A computer"]}
     task = await _task(client, user, (await _import(client, user, course_id)).json()["task_id"])
     assert (task["result"]["source"], task["result"]["modules"]) == ("ai", 2)
@@ -223,7 +223,7 @@ async def test_bad_ai_grouping_falls_back_to_an_even_split(client, register, cou
     course_id = await course(user)
     playlists[LIST] = ("P", entries(4))
     fake_ai.responses["playlist_path"] = {"modules": [{"title": "All", "topics": ["T"],
-                                                       "videos": [0, 1]}], "prerequisites": []}
+                                                       "size": 2}], "prerequisites": []}
     task = await _task(client, user, (await _import(client, user, course_id)).json()["task_id"])
     assert (task["result"]["source"], task["result"]["fallback_reason"]) == ("rule",
                                                                             "rule_violation")
@@ -318,8 +318,8 @@ async def test_playlist_paths_record_whether_ai_grouped_them(client, register, c
     course_id = await course(user)
     playlists[LIST] = ("P", entries(4))
     fake_ai.responses["playlist_path"] = {
-        "modules": [{"title": "Getting started", "topics": ["Setup"], "videos": [0, 1]},
-                    {"title": "Going further", "topics": ["Basics"], "videos": [2, 3]}],
+        "modules": [{"title": "Getting started", "topics": ["Setup"], "size": 2},
+                    {"title": "Going further", "topics": ["Basics"], "size": 2}],
         "prerequisites": []}
     await _import(client, user, course_id)
     detail = (await client.get(f"/api/courses/{course_id}", headers=user["headers"])).json()
@@ -414,3 +414,76 @@ async def test_latest_import_is_private_to_the_person_who_started_it(client, reg
             ).json()["latest_import"]["state"] == "succeeded"
     assert (await client.get(f"/api/courses/{shared}", headers=learner["headers"])
             ).json()["latest_import"] is None
+
+
+# ---------- B7: large playlists (compact output, batching, all-or-nothing fallback) ----------
+
+def _names_for_request(user_message):
+    """Answer playlist_titles with exactly one name per module in THIS batch."""
+    import json
+    modules = json.loads(user_message.split("\n", 1)[1])["modules"]
+    return {"modules": [{"title": f"Theme {m['index'] + 1} ({len(m['videos'])})",
+                         "topics": ["Topic"]} for m in modules]}
+
+
+async def test_large_playlist_is_split_by_the_server_and_named_by_one_ai_call(
+        client, register, course, playlists, fake_ai):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("Big", entries(100))
+    fake_ai.responses["playlist_titles"] = _names_for_request
+    task = await _task(client, user, (await _import(client, user, course_id)).json()["task_id"])
+    assert (task["state"], task["result"]["source"]) == ("succeeded", "ai")
+    detail, lessons = await _lessons(client, user, course_id)
+    assert detail["path_source"] == "playlist_ai" and len(detail["modules"]) == 13
+    assert [x["title"] for x in lessons] == [f"Lesson {i + 1}" for i in range(100)]   # order kept
+    assert all(2 <= len(m["lessons"]) <= 8 for m in detail["modules"])
+    assert [c["task"] for c in fake_ai.calls] == ["playlist_titles"]                  # one call
+    assert detail["modules"][0]["title"].startswith("Theme 1 (")
+
+
+async def test_very_large_playlist_names_modules_in_batches(client, register, course, playlists,
+                                                            fake_ai, monkeypatch):
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "playlist_max_videos", 200)
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("Huge", entries(200))
+    fake_ai.responses["playlist_titles"] = _names_for_request
+    await _task(client, user, (await _import(client, user, course_id)).json()["task_id"])
+    detail, lessons = await _lessons(client, user, course_id)
+    assert len(detail["modules"]) == 25 and len(lessons) == 200
+    assert [x["title"] for x in lessons] == [f"Lesson {i + 1}" for i in range(200)]
+    assert [c["task"] for c in fake_ai.calls] == ["playlist_titles", "playlist_titles"]  # 15 + 10
+
+
+@pytest.mark.parametrize("answer, reason", [
+    ({"modules": [{"title": "Only one", "topics": ["T"]}]}, "rule_violation"),
+    (AIError("upstream_400"), "upstream_400"),
+])
+async def test_a_failed_naming_call_keeps_the_whole_rule_split(client, register, course, playlists,
+                                                               fake_ai, answer, reason):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("Big", entries(100))
+    fake_ai.responses["playlist_titles"] = answer
+    task = await _task(client, user, (await _import(client, user, course_id)).json()["task_id"])
+    assert (task["result"]["source"], task["result"]["fallback_reason"]) == ("rule", reason)
+    detail, lessons = await _lessons(client, user, course_id)
+    assert detail["path_source"] == "playlist" and detail["path_fallback_reason"] == reason
+    assert [m["title"] for m in detail["modules"]][:2] == ["Part 1", "Part 2"]
+    assert [x["title"] for x in lessons] == [f"Lesson {i + 1}" for i in range(100)]
+
+
+async def test_small_playlists_still_let_the_ai_choose_sizes(client, register, course, playlists,
+                                                             fake_ai):
+    user = await register()
+    course_id = await course(user)
+    playlists[LIST] = ("Small", entries(40))
+    fake_ai.responses["playlist_path"] = {
+        "modules": [{"title": f"Module {i}", "topics": ["T"], "size": 8} for i in range(5)],
+        "prerequisites": []}
+    await _import(client, user, course_id)
+    assert [c["task"] for c in fake_ai.calls] == ["playlist_path"]
+    detail, lessons = await _lessons(client, user, course_id)
+    assert detail["path_source"] == "playlist_ai" and len(lessons) == 40

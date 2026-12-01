@@ -31,6 +31,8 @@ from app.api.routes import (
 from app.core.config import get_settings
 from app.core.errors import ApiError, error_body
 from app.core.logging import configure_logging, install_redaction
+from app.core.memory import PeakWatcher
+from app.core.memory import describe as describe_memory
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -40,7 +42,7 @@ logger = logging.getLogger("learnpath")
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # uvicorn may add its own log handlers after import; make sure they redact too.
     install_redaction()
-    logger.info(get_settings().ai_diagnostics())   # presence only; see Settings.ai_diagnostics
+    logger.info("%s %s", get_settings().ai_diagnostics(), describe_memory())   # presence + MB only
     yield
 
 
@@ -63,6 +65,19 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+# Memory (B3): a log line only when the process's peak memory has grown by 16 MB since the last
+# report, checked at most every 10 s, so Render's logs show real usage without per-request noise.
+memory_watch = PeakWatcher()
+
+
+@app.middleware("http")
+async def report_memory_growth(request, call_next):
+    response = await call_next(request)
+    line = memory_watch.check()
+    if line:
+        logger.info(line)
+    return response
 
 
 @app.exception_handler(ApiError)

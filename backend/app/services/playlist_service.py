@@ -13,6 +13,7 @@ Limits, honestly:
 The official YouTube Data API v3 would be more stable but needs a separate Google API key.
 """
 
+import logging
 import math
 import re
 from collections.abc import Sequence
@@ -20,6 +21,8 @@ from dataclasses import dataclass
 from urllib.parse import parse_qs, urlparse
 
 from app.services.notes_generator import clean_text
+
+logger = logging.getLogger("learnpath.youtube")
 
 _LIST_ID = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
 _VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -146,27 +149,40 @@ def template_from_videos(videos: Sequence[PlaylistVideo], playlist_title: str,
 
 
 def parse_ai_grouping(data: dict, videos: Sequence[PlaylistVideo]) -> tuple[list[dict], list[str]]:
-    """AI "playlist_path" output → module groups, or ValueError. The AI may only choose module
-    boundaries, titles and topics: every video exactly once, in playlist order."""
-    groups, problems, expected = [], [], 0
+    """AI "playlist_path" output → module groups, or ValueError. The AI only chooses module SIZES,
+    titles and topics; the server applies the sizes to the videos in playlist order, so a video
+    can't be moved, lost or used twice: the sizes must add up to exactly the number of videos."""
+    groups, problems, total = [], [], 0
     for index, module in enumerate(data["modules"]):
-        positions = list(module["videos"])
-        if positions != list(range(expected, expected + len(positions))):
-            problems.append(f"module {index + 1} must continue the playlist in order")
-        expected += len(positions)
-        if len(videos) >= 2 and not 2 <= len(positions) <= MAX_LESSONS_PER_MODULE:
+        size = module["size"]
+        total += size
+        if len(videos) >= 2 and not 2 <= size <= MAX_LESSONS_PER_MODULE:
             problems.append(f"module {index + 1} needs 2-8 videos")
-        topics = []
-        for topic in (clean_text(t) for t in module["topics"]):
-            if topic and topic.casefold() not in {t.casefold() for t in topics}:
-                topics.append(topic)
         groups.append({"title": clean_text(module["title"]) or f"Part {index + 1}",
-                       "topics": topics or ["Practice"], "count": len(positions)})
-    if expected != len(videos):
-        problems.append(f"covers {expected} of {len(videos)} videos")
+                       "topics": _topics(module["topics"]), "count": size})
+    if total != len(videos):
+        problems.append(f"covers {total} of {len(videos)} videos")
     if problems:
         raise ValueError("; ".join(problems))
     return groups, [clean_text(p) for p in data["prerequisites"]]
+
+
+def parse_ai_titles(data: dict, sizes: Sequence[int]) -> list[dict]:
+    """AI "playlist_titles" output (names for modules the server already split) → groups with the
+    given sizes, or ValueError when the AI didn't name exactly one module per input module."""
+    modules = data["modules"]
+    if len(modules) != len(sizes):
+        raise ValueError(f"names {len(modules)} of {len(sizes)} modules")
+    return [{"title": clean_text(m["title"]) or f"Part {i + 1}", "topics": _topics(m["topics"]),
+             "count": size} for i, (m, size) in enumerate(zip(modules, sizes, strict=True))]
+
+
+def _topics(raw: Sequence[str]) -> list[str]:
+    topics: list[str] = []
+    for topic in (clean_text(t) for t in raw):
+        if topic and topic.casefold() not in {t.casefold() for t in topics}:
+            topics.append(topic)
+    return topics or ["Practice"]
 
 
 def fetch_playlist_entries(list_id: str, max_videos: int, timeout: float) -> tuple[str, list]:
@@ -252,8 +268,37 @@ def merge_videos(requested: Sequence[dict], fetched: dict[str, dict | str]) -> P
 
 
 def fetch_video_info(video_ids: Sequence[str], timeout: float) -> dict[str, dict | str]:
-    """Blocking yt-dlp metadata reads for single YouTube videos (no downloads). Each failure
-    becomes a skip reason instead of failing the whole import. Tests replace this function."""
+    """Single-video metadata (title, length). With YOUTUBE_API_KEY the official Data API is
+    tried first (B6); when it can't be used (no key, budget, quota, network) yt-dlp reads the
+    watch pages as before. Each failure becomes a skip reason, never a failed import."""
+    from app.core.config import get_settings
+    from app.services import youtube_api
+
+    settings = get_settings()
+    if settings.youtube_api_key:
+        found = youtube_api.fetch_videos(video_ids, settings.youtube_api_key.get_secret_value(),
+                                         timeout, settings.youtube_daily_unit_budget)
+        if found is not None:
+            return found
+    return _fetch_video_info_yt_dlp(video_ids, timeout)
+
+
+def _yt_dlp_failure(text: str) -> str:
+    """A fixed category for the log (never the message): confirms or rules out the suspected
+    cloud-address block (B6) the next time a single-video import fails on the server."""
+    if "not a bot" in text or "sign in to confirm" in text:
+        return "youtube_bot_check"
+    if "private" in text:
+        return "private"
+    if "unavailable" in text or "not available" in text:
+        return "unavailable"
+    if "429" in text or "too many requests" in text:
+        return "rate_limited"
+    return "other"
+
+
+def _fetch_video_info_yt_dlp(video_ids: Sequence[str], timeout: float) -> dict[str, dict | str]:
+    """Blocking yt-dlp metadata reads for single YouTube videos (no downloads)."""
     import yt_dlp
 
     options = {"skip_download": True, "quiet": True, "no_warnings": True,
@@ -267,5 +312,6 @@ def fetch_video_info(video_ids: Sequence[str], timeout: float) -> dict[str, dict
                 found[video_id] = {"title": info.get("title"), "duration": info.get("duration")}
             except Exception as exc:
                 text = str(exc).lower()
+                logger.warning("yt-dlp video read failed: category=%s", _yt_dlp_failure(text))
                 found[video_id] = "private" if "private" in text else "unavailable"
     return found

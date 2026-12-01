@@ -60,11 +60,16 @@ class Settings(BaseSettings):
     playlist_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     task_stale_minutes: int = Field(default=30, ge=1)   # unfinished after this → interrupted
 
+    # ---- YouTube Data API v3 (B6): single-video titles/lengths; optional, free quota ----
+    # Without a key, single videos use yt-dlp as before. Never in the frontend or the repository.
+    youtube_api_key: SecretStr | None = None
+    youtube_daily_unit_budget: int = Field(default=2000, ge=1, le=10_000)
+
     # ---- Transcripts (youtube-transcript-api) ----
     transcript_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     transcript_max_chars: int = Field(default=12000, ge=1000)   # excerpt sent to the AI
 
-    @field_validator("groq_api_key", mode="before")
+    @field_validator("groq_api_key", "youtube_api_key", mode="before")
     @classmethod
     def blank_key_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
@@ -104,8 +109,10 @@ class Settings(BaseSettings):
         raw = os.environ.get("GROQ_API_KEY")
         key = "missing" if raw is None else ("blank" if not raw.strip() else "present")
         names = sorted(repr(n) for n in os.environ if "GROQ" in n.upper())
+        youtube = "present" if self.youtube_api_key else "missing"
         return (f"ai provider active={self.active_ai_provider} AI_PROVIDER={self.ai_provider!r} "
-                f"(the Groq key is {key}) groq-like variable names {names} model {self.groq_model}")
+                f"(the Groq key is {key}) groq-like variable names {names} model {self.groq_model}"
+                f" (the YouTube key is {youtube})")
 
     @field_validator("cors_origins", mode="before")
     @classmethod

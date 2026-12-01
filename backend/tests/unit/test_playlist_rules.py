@@ -11,6 +11,7 @@ from app.services.playlist_service import (
     canonical_url,
     module_sizes,
     parse_ai_grouping,
+    parse_ai_titles,
     playlist_id,
     sort_entries,
     template_from_videos,
@@ -126,13 +127,11 @@ def test_regenerating_from_the_template_matches_lessons_by_video():
     assert all(x.keep_status for m in again for x in m.lessons)
 
 
-def grouping(*sizes, start=0):
-    modules, index = [], start
-    for i, size in enumerate(sizes):
-        modules.append({"title": f"Module {i}", "topics": ["Loops", "loops"],
-                        "videos": list(range(index, index + size))})
-        index += size
-    return {"modules": modules, "prerequisites": ["Basic typing"]}
+def grouping(*sizes):
+    """B7 compact format: the AI gives only each module's size; order follows from the sizes."""
+    return {"modules": [{"title": f"Module {i}", "topics": ["Loops", "loops"], "size": size}
+                        for i, size in enumerate(sizes)],
+            "prerequisites": ["Basic typing"]}
 
 
 def test_ai_grouping_accepted():
@@ -145,15 +144,33 @@ def test_ai_grouping_accepted():
 
 
 @pytest.mark.parametrize("data, problem", [
-    (grouping(3, 3), "covers 6 of 7"),
+    (grouping(3, 3), "covers 6 of 7"),            # a video would be lost
+    (grouping(4, 4), "covers 8 of 7"),            # a video would be used twice / invented
     (grouping(1, 6), "needs 2-8 videos"),
-    (grouping(3, 4, start=1), "continue the playlist in order"),
-    ({"modules": [{"title": "M", "topics": ["T"], "videos": [0, 2, 1, 3, 4, 5, 6]}],
-      "prerequisites": []}, "in order"),
+    (grouping(9), "needs 2-8 videos; covers 9 of 7"),
 ])
 def test_ai_grouping_rule_violations(data, problem):
     with pytest.raises(ValueError, match=problem):
         parse_ai_grouping(data, videos(7))
+
+
+def test_ai_grouping_keeps_every_video_once_in_order():
+    """Whatever valid sizes the AI picks, the lessons are the playlist, unchanged."""
+    for sizes in [(2, 5), (3, 4), (5, 2), (7,)]:
+        groups, _ = parse_ai_grouping(grouping(*sizes), videos(7))
+        template = template_from_videos(videos(7), "P", groups)
+        lessons = [lesson["title"] for m in template["modules"] for lesson in m["lessons"]]
+        assert lessons == [v.title for v in videos(7)]
+
+
+def test_ai_titles_name_exactly_the_given_modules():
+    data = {"modules": [{"title": "Basics", "topics": ["JS", "js"]},
+                        {"title": " ", "topics": [" "]}]}
+    assert parse_ai_titles(data, [8, 7]) == [
+        {"title": "Basics", "topics": ["JS"], "count": 8},
+        {"title": "Part 2", "topics": ["Practice"], "count": 7}]
+    with pytest.raises(ValueError, match="names 2 of 3 modules"):
+        parse_ai_titles(data, [8, 7, 7])
 
 
 def test_real_fetcher_calls_yt_dlp_in_flat_mode(monkeypatch):

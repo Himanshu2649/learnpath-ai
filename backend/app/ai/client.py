@@ -18,6 +18,7 @@ SecretStr), never prompts, never generated text.
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -28,6 +29,7 @@ import openai
 from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
+from app.core.memory import describe as describe_memory
 
 logger = logging.getLogger("learnpath.ai")
 
@@ -55,6 +57,20 @@ class JSONProvider(Protocol):
     async def complete_json(self, *, task: str, system: str, user: str) -> AIResult: ...
 
 
+# Structured grouping tasks need little reasoning; gpt-oss models spend reasoning tokens from the
+# same output budget (B7). Only for these tasks and only for models that accept the setting.
+LOW_REASONING_TASKS = frozenset({"playlist_path", "playlist_titles"})
+
+
+def _error_code(exc: openai.APIStatusError) -> str:
+    """The provider's machine-readable error code/type (e.g. json_validate_failed). Never its
+    message or a failed generation: those can contain input or generated text."""
+    values = (getattr(exc, "code", None), getattr(exc, "type", None))
+    parts = [str(value) for value in values if value]
+    safe = [p for p in parts if re.fullmatch(r"[A-Za-z0-9_.-]{1,60}", p)]
+    return ",".join(dict.fromkeys(safe)) or "-"
+
+
 class GroqProvider:
     name = "groq"
 
@@ -71,6 +87,8 @@ class GroqProvider:
 
     async def complete_json(self, *, task: str, system: str, user: str) -> AIResult:
         started = time.monotonic()
+        extra = ({"reasoning_effort": "low"}
+                 if task in LOW_REASONING_TASKS and self.model.startswith("openai/gpt-oss") else {})
         try:
             response = await self._client.chat.completions.create(
                 model=self.model,
@@ -79,6 +97,7 @@ class GroqProvider:
                 response_format={"type": "json_object"},   # JSON mode (not schema-enforced)
                 temperature=0.2,                           # steady, factual output
                 max_tokens=self._max_tokens,
+                **extra,
             )
         except openai.APITimeoutError:
             raise self._fail(task, started, "timeout") from None
@@ -89,7 +108,8 @@ class GroqProvider:
         except openai.APIConnectionError:
             raise self._fail(task, started, "unreachable") from None
         except openai.APIStatusError as exc:
-            raise self._fail(task, started, f"upstream_{exc.status_code}") from None
+            reason = f"upstream_{exc.status_code}"
+            raise self._fail(task, started, reason, _error_code(exc)) from None
 
         choice = response.choices[0] if response.choices else None
         if choice is None or choice.finish_reason == "length":
@@ -103,14 +123,16 @@ class GroqProvider:
 
         latency = int((time.monotonic() - started) * 1000)
         tokens = response.usage.total_tokens if response.usage else None
-        logger.info("ai task=%s provider=groq model=%s outcome=ok latency_ms=%d tokens=%s",
-                    task, self.model, latency, tokens)
+        logger.info("ai task=%s provider=groq model=%s outcome=ok latency_ms=%d tokens=%s %s",
+                    task, self.model, latency, tokens, describe_memory())
         return AIResult(data=data, model=self.model, latency_ms=latency, total_tokens=tokens)
 
-    def _fail(self, task: str, started: float, reason: str) -> AIError:
+    def _fail(self, task: str, started: float, reason: str,
+              error_code: str | None = None) -> AIError:
         latency = int((time.monotonic() - started) * 1000)
-        logger.warning("ai task=%s provider=groq model=%s outcome=%s latency_ms=%d",
-                       task, self.model, reason, latency)
+        logger.warning("ai task=%s provider=groq model=%s outcome=%s%s latency_ms=%d %s",
+                       task, self.model, reason, f" error_code={error_code}" if error_code else "",
+                       latency, describe_memory())
         return AIError(reason)
 
 

@@ -129,6 +129,8 @@ class FakeProvider:
 
         self.calls.append({"task": task, "system": system, "user": user})
         response = self.responses.get(task)
+        if callable(response):                    # an answer that depends on the request
+            response = response(user)
         if isinstance(response, Exception):
             raise response
         if response is None:

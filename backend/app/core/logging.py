@@ -31,6 +31,8 @@ _PATTERNS = [
     # Groq keys (gsk_...) and OpenAI-style keys (sk-...)
     (re.compile(r"gsk_[A-Za-z0-9]{16,}"), "[REDACTED]"),
     (re.compile(r"sk-[A-Za-z0-9_\-]{16,}"), "[REDACTED]"),
+    # Google API keys (YouTube Data API, B6)
+    (re.compile(r"AIza[0-9A-Za-z_\-]{30,}"), "[REDACTED]"),
 ]
 
 

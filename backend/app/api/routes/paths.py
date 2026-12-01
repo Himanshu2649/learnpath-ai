@@ -16,7 +16,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.client import JSONProvider, get_ai_provider
-from app.ai.generation import ai_or_fallback
+from app.ai.generation import Outcome, ai_or_fallback
 from app.api.access import get_course, get_lesson, get_module, progress_by_lesson
 from app.api.lesson_status import progress_row
 from app.api.planning import plan_state
@@ -67,11 +67,49 @@ from app.services.path_generator import (
 )
 from app.services.playlist_service import (
     PlaylistVideo,
+    module_sizes,
     parse_ai_grouping,
+    parse_ai_titles,
     template_from_videos,
 )
 
 router = APIRouter(prefix="/api")
+
+# Playlist grouping (B7). Up to AI_GROUPING_MAX_VIDEOS the AI chooses module sizes in one call;
+# above that the server splits the videos evenly and the AI only names the modules, in batches of
+# TITLE_BATCH_MODULES (100 videos → 13 modules → 1 call). All or nothing: if any call fails, the
+# whole playlist keeps the rule-based "Part N" grouping and the reason is recorded.
+AI_GROUPING_MAX_VIDEOS = 40
+TITLE_BATCH_MODULES = 15
+MAX_TITLE_BATCHES = 4
+
+
+async def _name_rule_modules(provider: JSONProvider, videos: list[PlaylistVideo],
+                             playlist_title: str, about: dict, rule: dict) -> Outcome:
+    sizes = module_sizes(len(videos))
+    if len(sizes) > TITLE_BATCH_MODULES * MAX_TITLE_BATCHES:
+        return Outcome(rule, "sample", "playlist_too_large")
+    chunks, start = [], 0
+    for size in sizes:
+        chunks.append(videos[start:start + size])
+        start += size
+    groups: list[dict] = []
+    model = None
+    for first in range(0, len(chunks), TITLE_BATCH_MODULES):
+        batch = chunks[first:first + TITLE_BATCH_MODULES]
+        batch_sizes = [len(chunk) for chunk in batch]
+        outcome = await ai_or_fallback(
+            provider, task="playlist_titles",
+            data={**about, "playlist_title": playlist_title,
+                  "modules": [{"index": i, "videos": [v.title[:120] for v in chunk]}
+                              for i, chunk in enumerate(batch)]},
+            parse=lambda data, s=batch_sizes: parse_ai_titles(data, s),
+            fallback=lambda: None)
+        if outcome.source != "ai":
+            return Outcome(rule, "sample", outcome.fallback_reason)
+        groups.extend(outcome.value)
+        model = outcome.model
+    return Outcome(template_from_videos(videos, playlist_title, groups), "ai", None, model)
 
 
 def old_structure(course: Course) -> list[OldModule]:
@@ -213,7 +251,9 @@ async def choose_template(session: AsyncSession, user: User, course: Course, kno
              "description": course.description,
              "learner_goal": profile.goal if profile else "", "learner_level": course.level,
              "known_topics": known}
-    if playlist:
+    if playlist and len(videos) > AI_GROUPING_MAX_VIDEOS:
+        outcome = await _name_rule_modules(provider, videos, playlist.title, about, rule)
+    elif playlist:
         outcome = await ai_or_fallback(
             provider, task="playlist_path",
             data={**about, "playlist_title": playlist.title,
