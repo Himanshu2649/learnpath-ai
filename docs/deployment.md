@@ -259,6 +259,21 @@ request (e.g. `GET /api/courses`) when you need to know the database answers.
   tested). Always back up first.
 - Then run Steps 6, 10 and 11 again.
 
+**Status on staging (2026-12-01): Ready, not rehearsed.** The live rollback rehearsal did **not**
+pass and is not counted as verified.
+- Ready: Cloudflare keeps every build at its own preview address (the `b6fcc92` build `76dbdb17…`
+  still serves its old bundle `index-8fe3Kt4y.js`); CI checks that every migration downgrades;
+  the Neon project shows a restore window; turning AI off (`AI_PROVIDER=mock`) is checked with
+  `/api/health` → `"ai"`; data written before the attempt stayed readable.
+- **Unresolved:** a rollback to `b6fcc92` was selected and confirmed twice in both dashboards, and
+  both showed `b6fcc92` as current, but the live services kept serving the newest code for the
+  whole check window (6 checks over ~2 minutes each time): `/api/health` still returned the `"ai"`
+  field (exists only from `6f04455`) and the site still served `index-XrMir3OQ.js`. Cause not
+  found. Before relying on a rollback, confirm it the same way: the served bundle name and the
+  health response must change, not only the dashboard.
+- If Render switched Auto-Deploy off during the attempt, switch it back on (Settings) or pushes
+  won't deploy.
+
 ### Staging verification record (2026-12-01)
 Staging: frontend `https://learnpath-ai.pages.dev` (Cloudflare Pages, branch `feature/backend`,
 `NODE_VERSION=22`), backend `https://learnpath-api-staging.onrender.com` (Render free, Frankfurt,
@@ -274,6 +289,7 @@ Docker), Neon PostgreSQL (Frankfurt, migrations at `0008`), `AI_PROVIDER=mock` f
 | 13 Isolation | 8/8: B sees nothing of A; A's URLs → "not found"; 9 reads and 21 writes on A's data → 404, A unchanged; reverse direction; no/forged token → 401 |
 | Client IP | `TRUSTED_PROXY_HOPS=1` measured and verified: spoofing blocked, per-client limits; one unexplained early counter reset (see "Client IPs behind Render") |
 | 14 Monitoring | see below |
+| 15 Rollback | **Ready, not rehearsed**: the live rollback did not take effect (see Step 15) |
 | 11b Real Groq | path, notes (title/description fallback), lesson quiz and module quiz written by AI; persisted and isolated; 5 Groq calls (see Step 11b) |
 
 Defects found and fixed on the way: legacy time zone names such as `Asia/Calcutta` were rejected
