@@ -152,3 +152,10 @@ def test_google_keys_are_redacted_and_the_startup_line_shows_presence_only(monke
     monkeypatch.setenv("YOUTUBE_API_KEY", "  ")
     again = Settings(_env_file=None, jwt_secret="x" * 40).ai_diagnostics()
     assert "(the YouTube key is missing)" in again
+
+
+def test_the_ok_line_says_how_many_videos_youtube_returned(caplog):
+    handler = lambda request: httpx.Response(200, json=items(("a" * 11, "T", "PT1M")))  # noqa: E731
+    with caplog.at_level(logging.INFO, logger="learnpath.youtube"):
+        youtube_api.fetch_videos(["a" * 11, "b" * 11], KEY, 5, 100, transport=api(handler))
+    assert "youtube api ok: requested=2 returned=1 units_today=1" in caplog.text

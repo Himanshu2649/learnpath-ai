@@ -71,6 +71,7 @@ def fetch_videos(video_ids: Sequence[str], key: str, timeout: float, budget: int
     used right now (budget, quota, bad key, network): then the caller uses yt-dlp instead."""
     found: dict[str, dict | str] = {}
     ids = list(dict.fromkeys(video_ids))
+    returned = 0
     with httpx.Client(timeout=timeout, transport=transport,
                       headers={"X-Goog-Api-Key": key, "Accept": "application/json"}) as client:
         for start in range(0, len(ids), BATCH):
@@ -92,6 +93,7 @@ def fetch_videos(video_ids: Sequence[str], key: str, timeout: float, budget: int
                 logger.warning("youtube api status=%d reason=%s", response.status_code, reason)
                 return None
             items = {item.get("id"): item for item in response.json().get("items", [])}
+            returned += len(items)
             for video_id in batch:
                 item = items.get(video_id)
                 if item is None:                   # private, deleted or never existed
@@ -100,7 +102,10 @@ def fetch_videos(video_ids: Sequence[str], key: str, timeout: float, budget: int
                 found[video_id] = {"title": (item.get("snippet") or {}).get("title"),
                                    "duration": iso_seconds((item.get("contentDetails") or {})
                                                            .get("duration"))}
-    logger.info("youtube api ok: %d videos, %d units used today", len(ids), quota.used)
+    # requested vs returned: a gap means YouTube didn't list those IDs (private, deleted, or a
+    # request/parsing problem) — the log alone then shows which side to look at.
+    logger.info("youtube api ok: requested=%d returned=%d units_today=%d",
+                len(ids), returned, quota.used)
     return found
 
 

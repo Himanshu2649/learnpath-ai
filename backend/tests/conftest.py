@@ -20,6 +20,8 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", f"sqlite+aiosql
 # real environment variables win over .env values.
 os.environ["AI_PROVIDER"] = "mock"
 os.environ["GROQ_API_KEY"] = ""
+# Same for YouTube: tests never call the real Data API, even with a key in backend/.env.
+os.environ["YOUTUBE_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
