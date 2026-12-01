@@ -6,7 +6,7 @@ import { e, icon, field, btn, heading } from './components.js';
 const brand = `<a class="brand auth-brand" href="#/login"><span class="brand-mark">${icon('book')}</span><span>learnpath<span class="brand-ai">AI</span><small>YOUR LEARNING ATLAS</small></span></a>`;
 
 export function authShell(content) {
-  return `<div class="auth-shell">${brand}<main id="main" tabindex="-1">${content}</main></div>`;
+  return `<div class="auth-shell"><header>${brand}</header><main id="main" tabindex="-1">${content}</main></div>`;
 }
 
 export function authView(mode = 'login', { notice = '', next = '' } = {}) {
