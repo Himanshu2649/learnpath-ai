@@ -30,6 +30,34 @@ Explicitly **pending** (carried from staging, not resolved by this plan):
 | B9 | **No frontend CI.** Only Backend CI exists (runs for `backend/**`). | `.github/workflows/backend-ci.yml`. | Add a free GitHub Actions job: `npm ci`, `npm test`, `npm run build` for demo and connected builds, plus the CSP `_headers` generation. |
 | B10 | **`/docs` and `/openapi.json` are public.** | Staging Step 14. | Decide: keep (it's an API without secrets) or disable in production with a setting. |
 
+### Blocker status (2026-12-01, implemented locally — not yet committed or deployed)
+
+| # | Status | What changed | Still open |
+|---|---|---|---|
+| B9 | **Done locally** | `.github/workflows/frontend-ci.yml`: unit tests; demo build (no API, no secrets); connected build with the exact Pages command and CSP checks; the 87 live API tests against throwaway local backends (fake AI, SQLite). Its first local run found a real stale assertion (`tests/api-live.test.js` expected the pre-`6f04455` health body) — fixed. | First run on GitHub after push. |
+| B1 | **Done locally** | The app pings `/api/health` (90 s) as soon as it opens; login/register wait 60 s (was 20 s); after 8 s the button says "Waking the server…" with an explanatory toast; one auth request at a time; a registration whose answer was lost is retried safely (409 + same email → login with the same password; never reveals more than before). Browser-checked with a 25 s delayed answer and a lost answer. | Real cold start on staging after deploy. |
+| B3 | **Done locally** | Startup line and every AI log line carry `rss_mb`/`peak_mb`; a `memory peak_mb=…` line appears only when the peak grew ≥ 16 MB (checked at most every 10 s). Numbers only. | **Render memory verification stays pending**: read these lines in Render's logs after a realistic session. Local numbers are not Render's. |
+| B7 | **Done locally (mocked)** | Groq's error code/type is logged (never the message or generation); playlist tasks use low reasoning effort (gpt-oss only); up to 40 videos the AI returns module **sizes** (validated: sum = video count, 2–8 each, so order is kept and nothing lost or duplicated); above 40 the server splits evenly and the AI only names modules in batches of 15 (100 videos → 1 call), all-or-nothing fallback; > 60 modules → rule split (`playlist_too_large`). | Cause of the original 400 still **unconfirmed**; verify with ≤ 2 real Groq calls after deploy (one small, one 100-video import). |
+| B6 | **Done locally (mocked)** | Optional `YOUTUBE_API_KEY`: single videos via the official Data API (`videos.list`, 50 ids per unit, key in the `X-Goog-Api-Key` header, never the URL), daily budget `YOUTUBE_DAILY_UNIT_BUDGET` (default 2,000 of the free 10,000), stop after `quotaExceeded` until the next UTC day, fallback to yt-dlp; yt-dlp failures now log a fixed category (`youtube_bot_check`, …) to confirm or rule out the suspected block; Google keys added to log redaction. **Transcripts are unchanged**: the Data API can't download captions of other people's videos. | You create the key (below); verify on staging after deploy. Transcripts on Render remain a limitation (title/description notes; "paste transcript" not built). |
+
+Tests after these changes: backend 1,012/1,012 (ruff clean); frontend 244 + 87 live; the new
+workflow's four jobs pass in a local run from a clean export (incl. a planted-secret negative test).
+
+### Creating the restricted YouTube Data API key (you, in Google Cloud; free)
+1. console.cloud.google.com → create a project, e.g. `learnpath-staging` (no billing needed for
+   the default quota).
+2. APIs & Services → Library → **YouTube Data API v3** → Enable.
+3. APIs & Services → Credentials → Create credentials → **API key**.
+4. Edit the key: name `learnpath-staging-youtube`; **API restrictions → Restrict key → only
+   "YouTube Data API v3"** (required). Application restrictions: if Render shows static outbound
+   IP addresses for the service, restrict to those; otherwise leave "None" (the API restriction
+   still limits a leaked key to read-only public YouTube data and your quota).
+5. Optional safety cap: APIs & Services → YouTube Data API v3 → Quotas → lower "Queries per day".
+6. Render → learnpath-api-staging → Environment → add `YOUTUBE_API_KEY` (paste; one save) → Save,
+   rebuild and deploy — only after the code is deployed. Never put it in the frontend, Cloudflare
+   or the repository. Check: Render Logs startup line says "(the YouTube key is present)".
+7. A separate key per environment (staging/production) so each can be revoked alone.
+
 Non-blocking, recorded: the toast keeps its last message at `opacity:0` (reachable by screen
 readers in browse mode); decorative numerals are `aria-hidden` and still flagged by axe; staging
 notes are lower-confidence without transcripts.
