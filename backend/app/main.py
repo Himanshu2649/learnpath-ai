@@ -40,6 +40,7 @@ logger = logging.getLogger("learnpath")
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # uvicorn may add its own log handlers after import; make sure they redact too.
     install_redaction()
+    logger.info(get_settings().ai_diagnostics())   # presence only; see Settings.ai_diagnostics
     yield
 
 
@@ -94,7 +95,9 @@ meta = APIRouter()
 
 @meta.get("/api/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok"}
+    # "ai": the provider that actually runs ("groq" or "mock"), so a deployment can be checked
+    # without spending an AI call. Status only: nothing about the key.
+    return {"status": "ok", "ai": get_settings().active_ai_provider}
 
 
 # Swagger metadata (tag, summary, description, error responses) comes from one table.

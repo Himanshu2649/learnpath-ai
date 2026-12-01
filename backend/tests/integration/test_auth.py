@@ -137,6 +137,6 @@ async def test_rbac_learner_forbidden_tutor_allowed(client, register):
 
 
 async def test_health_and_openapi_available(client):
-    assert (await client.get("/api/health")).json() == {"status": "ok"}
+    assert (await client.get("/api/health")).json() == {"status": "ok", "ai": "mock"}
     spec = (await client.get("/openapi.json")).json()
     assert "/api/auth/register" in spec["paths"] and "/api/auth/login" in spec["paths"]

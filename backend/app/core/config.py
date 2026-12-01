@@ -4,6 +4,7 @@ Secrets such as JWT_SECRET and OPENAI_API_KEY live only in the environment, neve
 (PRD §15 security: "Keep API credentials and secrets on the backend").
 """
 
+import os
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -95,6 +96,16 @@ class Settings(BaseSettings):
     def active_ai_provider(self) -> Literal["groq", "mock"]:
         """What actually runs: Groq only if it's selected *and* a key is present."""
         return "groq" if self.ai_provider == "groq" and self.groq_api_key else "mock"
+
+    def ai_diagnostics(self) -> str:
+        """One safe line for the startup log: presence only, never a key or any part of it.
+        Variable NAMES containing GROQ are shown with repr() so a stray space or invisible
+        character in a dashboard-entered name becomes visible."""
+        raw = os.environ.get("GROQ_API_KEY")
+        key = "missing" if raw is None else ("blank" if not raw.strip() else "present")
+        names = sorted(repr(n) for n in os.environ if "GROQ" in n.upper())
+        return (f"ai provider active={self.active_ai_provider} AI_PROVIDER={self.ai_provider!r} "
+                f"(the Groq key is {key}) groq-like variable names {names} model {self.groq_model}")
 
     @field_validator("cors_origins", mode="before")
     @classmethod
