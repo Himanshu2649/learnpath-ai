@@ -1,4 +1,4 @@
-# Deploying LearnPath AI (guide; nothing has been deployed)
+# Deploying LearnPath AI (guide; staging deployed and verified 2026-12-01, production not deployed)
 
 The public demo at **https://learnpathai.pages.dev/** (Cloudflare Pages, built **without**
 `VITE_API_URL`) stays exactly as it is. The account-connected app is a **separate** Cloudflare
@@ -87,7 +87,7 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `AI_PROVIDER` | `mock` for the first deploy (no AI cost); `groq` after the smoke test |
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
 | `FORWARDED_ALLOW_IPS` | **leave unset** (the image uses `127.0.0.1`; production refuses `*`) |
-| `TRUSTED_PROXY_HOPS` | `0` (the default) until measured on staging — see "Client IPs behind Render" |
+| `TRUSTED_PROXY_HOPS` | `0` (the default) until measured; measured **`1`** on this staging (Cloudflare → Render) — see "Client IPs behind Render". Measure again for production |
 | optional | `ACCESS_TOKEN_EXPIRE_MINUTES` (60), `AI_RATE_LIMIT_PER_MINUTE` (10), `LOG_LEVEL` (INFO) |
 
 On start the app refuses unsafe production settings (SQLite, `CORS_ORIGINS=*`, http origins,
@@ -110,8 +110,29 @@ reports; Render's docs don't describe it). uvicorn with `FORWARDED_ALLOW_IPS=*` 
   a non-IP value → the direct address.
 - Production refuses to start with `FORWARDED_ALLOW_IPS=*`.
 
-**Staging (now):** leave both at their defaults. All visitors then share Render's proxy
+**Before measuring:** leave both at their defaults. All visitors then share Render's proxy
 address for the login limits — fine for a staging site you use alone.
+
+**Measured on staging (2026-12-01): `TRUSTED_PROXY_HOPS=1`.** The `onrender.com` edge is
+Cloudflare (`server: cloudflare`, `cf-ray`) in front of Render. With `LOG_LEVEL=DEBUG`, failed
+logins carrying 0, 1 and 2 invented `X-Forwarded-For` entries arrived with **1, 2 and 3** entries,
+peer on a private network **True**: exactly one entry is appended (Cloudflare documents that it
+appends the visitor address) and the caller's text stays on the left. Verified after setting
+`TRUSTED_PROXY_HOPS=1` (and `LOG_LEVEL` back to `INFO`; note that saving two variables one after
+the other made two deploys, and each restart clears the in-memory counters):
+- spoofing: 6 failed logins, each with different invented entries → the 6th is `429` (three runs);
+- stable per client: the block held through 7 minutes without any request;
+- independent clients: while this machine stayed blocked (polled every 15 s, never reset), a phone
+  on mobile data got the normal "Incorrect email or password" for the same account.
+`FORWARDED_ALLOW_IPS` stays unset.
+
+**Limitations seen during the measurement (not resolved):** the counters live in the process's
+memory, so every deploy or restart clears them (the first early reset was the second of two
+deploys). A second early reset, about 7 minutes into a 15-minute window, stays **unexplained**:
+no restart showed in Render's logs, this machine's public IPv4 was unchanged and the API has no
+IPv6 address. A later 7-minute silent test and the 15-second poll did not reproduce it. Treat the
+login limits as best-effort brute-force protection, not a guarantee; a shared store (e.g. Redis)
+would make them survive restarts.
 
 **Measuring N on staging (no addresses are ever logged):**
 1. Render → Environment → `LOG_LEVEL=DEBUG` → Save and deploy.
@@ -190,6 +211,9 @@ Opening a URL of the first account's course shows "not found".
 Render → Logs (requests and errors; secrets are redacted by the app) and Metrics; Neon →
 Monitoring (connections, storage); Cloudflare Pages → Deployments (build logs). Optional: an
 uptime monitor on `/api/health` (it also keeps a free instance awake while it runs).
+`/api/health` is static: it shows the process answers, **not** that the database is reachable.
+An uptime monitor on it won't notice a Neon outage; check Neon → Monitoring, or use a logged-in
+request (e.g. `GET /api/courses`) when you need to know the database answers.
 
 ### Step 15 — Rolling back safely
 - **Frontend:** Cloudflare Pages → Deployments → *Rollback* to the previous build.
@@ -198,6 +222,38 @@ uptime monitor on `/api/health` (it also keeps a free instance awake while it ru
   must be undone, `uv run alembic downgrade <previous revision>` (every migration downgrades;
   tested). Always back up first.
 - Then run Steps 6, 10 and 11 again.
+
+### Staging verification record (2026-12-01)
+Staging: frontend `https://learnpath-ai.pages.dev` (Cloudflare Pages, branch `feature/backend`,
+`NODE_VERSION=22`), backend `https://learnpath-api-staging.onrender.com` (Render free, Frankfurt,
+Docker), Neon PostgreSQL (Frankfurt, migrations at `0008`), `AI_PROVIDER=mock`,
+`TRUSTED_PROXY_HOPS=1`. Browser checks: Playwright + Chrome, a browser reporting `Asia/Calcutta`.
+
+| Step | Result |
+|---|---|
+| 6 Health | `200 {"status":"ok"}`; warm ≈ 0.2–0.3 s; first request after 30 min idle 28.3 s (cold start) |
+| 7–10 Pages, `VITE_API_URL`, CORS, CSP | CSP with the Render origin in `connect-src`, no `API.EXAMPLE`; CORS allows only the staging origin; bundle contains no secrets; HTTP → HTTPS |
+| 11 Smoke test | 10/10 through the UI (register, course, sample path, video tab, sample notes, 75 s timer session, complete, quiz + Overview, "All courses" plan, demo export → import) |
+| 12 Persistence | 8/8: reload, logout/login, fresh context, isolation, 30 min idle + cold start, console/network, fixed defects |
+| 13 Isolation | 8/8: B sees nothing of A; A's URLs → "not found"; 9 reads and 21 writes on A's data → 404, A unchanged; reverse direction; no/forged token → 401 |
+| Client IP | `TRUSTED_PROXY_HOPS=1` measured and verified: spoofing blocked, per-client limits; one unexplained early counter reset (see "Client IPs behind Render") |
+| 14 Monitoring | see below |
+
+Defects found and fixed on the way: legacy time zone names such as `Asia/Calcutta` were rejected
+by the slim image (`b6fcc92`, `tzdata`); in connected mode the Overview failed after a quiz, saved
+notes showed "No notes yet" after a course reload, and the new-course page claimed browser-only
+storage (`9ac546e`).
+
+Step 14 checks from outside: health and frontend answer; a logged-in write and read-back reach
+Neon; malformed JSON → the standard `422`, missing token → `401`, unknown route / wrong method →
+`404` / `405`, no stack traces or file paths in any answer; a rejected password is not echoed;
+failed logins → `429` after 5 per client and account. Log redaction is covered by the backend
+tests. Dashboard-only (do these yourself): Render → Metrics (memory/CPU) and Logs (search for
+`eyJ`, `password`, `postgresql://`: only `[REDACTED]` should appear); Neon → Monitoring
+(storage, compute, connections) and the restore window of your plan; Render → Settings →
+Notifications (deploy failures); Cloudflare Pages → Deployments. `/docs` and `/openapi.json` are
+public on staging; decide before production whether to keep them. No uptime monitor is set up on
+purpose: it would keep the free instance awake.
 
 ### Provider assumptions to verify yourself (they can change)
 - Render: Docker root directory + `PORT` handling, free-tier spin-down time, health-check
