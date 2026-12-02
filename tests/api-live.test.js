@@ -26,7 +26,8 @@ test('The backend is reachable', { skip }, async () => {
   const health = await checkHealth(client);
   assert.equal(health.status, 'ok');
   assert.ok(['groq', 'mock'].includes(health.ai), `"ai" reports the active provider, got ${health.ai}`);   // since 6f04455
-  assert.deepEqual(Object.keys(health).sort(), ['ai', 'status']);                                           // nothing else exposed
+  assert.ok(/^([0-9a-f]{7}|unknown)$/.test(health.commit), `"commit" is a short hash or unknown, got ${health.commit}`);
+  assert.deepEqual(Object.keys(health).sort(), ['ai', 'commit', 'status']);                                 // nothing else exposed
 });
 
 test('CORS lets the Vite dev server call the API, and nobody else', { skip }, async () => {

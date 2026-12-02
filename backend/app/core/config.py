@@ -19,6 +19,9 @@ class Settings(BaseSettings):
 
     environment: str = Field(default="development", pattern="^(development|test|production)$")
     log_level: str = "INFO"
+    # B10: /docs, /redoc and /openapi.json. Unset = on everywhere except ENVIRONMENT=production;
+    # true/false overrides either way (staging runs ENVIRONMENT=production and sets API_DOCS=true).
+    api_docs: bool | None = None
 
     # postgresql+asyncpg://user:pass@host:5432/db  (sqlite+aiosqlite:// is used by the test suite)
     database_url: str = "postgresql+asyncpg://learnpath:learnpath@localhost:5432/learnpath"
@@ -69,6 +72,11 @@ class Settings(BaseSettings):
     transcript_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     transcript_max_chars: int = Field(default=12000, ge=1000)   # excerpt sent to the AI
 
+    @field_validator("api_docs", mode="before")
+    @classmethod
+    def blank_docs_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
     @field_validator("groq_api_key", "youtube_api_key", mode="before")
     @classmethod
     def blank_key_is_none(cls, value: object) -> object:
@@ -96,6 +104,10 @@ class Settings(BaseSettings):
             if problems:
                 raise ValueError("Unsafe production settings: " + "; ".join(problems))
         return self
+
+    @property
+    def docs_enabled(self) -> bool:
+        return self.api_docs if self.api_docs is not None else self.environment != "production"
 
     @property
     def active_ai_provider(self) -> Literal["groq", "mock"]:

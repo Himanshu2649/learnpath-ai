@@ -33,6 +33,7 @@ from app.core.errors import ApiError, error_body
 from app.core.logging import configure_logging, install_redaction
 from app.core.memory import PeakWatcher
 from app.core.memory import describe as describe_memory
+from app.core.version import running_commit
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -55,6 +56,10 @@ app = FastAPI(
     "Authenticate with **Authorize**: paste the `access_token` from `POST /api/auth/login`.\n"
     "Every error has the shape `{\"error\": {\"code\", \"message\", \"details\"}}`.",
     openapi_tags=TAGS,
+    # B10: API documentation only where allowed (Settings.docs_enabled).
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url="/redoc" if settings.docs_enabled else None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
 )
 
 # CORS: only the listed frontend origins may call the API from a browser.
@@ -112,7 +117,8 @@ meta = APIRouter()
 async def health() -> dict[str, str]:
     # "ai": the provider that actually runs ("groq" or "mock"), so a deployment can be checked
     # without spending an AI call. Status only: nothing about the key.
-    return {"status": "ok", "ai": get_settings().active_ai_provider}
+    # "commit": the running commit's short hash ("unknown" locally), to confirm deploys/rollbacks.
+    return {"status": "ok", "ai": get_settings().active_ai_provider, "commit": running_commit()}
 
 
 # Swagger metadata (tag, summary, description, error responses) comes from one table.

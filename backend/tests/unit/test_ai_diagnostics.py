@@ -54,7 +54,8 @@ def test_a_variable_name_with_a_hidden_space_is_shown_escaped(monkeypatch):
 
 async def test_health_reports_the_provider_that_actually_runs(client, monkeypatch):
     settings = get_settings()
-    assert (await client.get("/api/health")).json() == {"status": "ok", "ai": "mock"}
+    assert (await client.get("/api/health")).json() == {"status": "ok", "ai": "mock",
+                                                        "commit": "unknown"}
     monkeypatch.setattr(settings, "ai_provider", "groq")
     monkeypatch.setattr(settings, "groq_api_key", None)
     assert (await client.get("/api/health")).json()["ai"] == "mock"      # selected but no key

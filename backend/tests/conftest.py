@@ -22,6 +22,8 @@ os.environ["AI_PROVIDER"] = "mock"
 os.environ["GROQ_API_KEY"] = ""
 # Same for YouTube: tests never call the real Data API, even with a key in backend/.env.
 os.environ["YOUTUBE_API_KEY"] = ""
+# /api/health reports the running commit; tests see "unknown" unless a test sets it.
+os.environ.pop("RENDER_GIT_COMMIT", None)
 
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
