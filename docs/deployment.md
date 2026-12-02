@@ -88,6 +88,7 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
 | `FORWARDED_ALLOW_IPS` | **leave unset** (the image uses `127.0.0.1`; production refuses `*`) |
 | `TRUSTED_PROXY_HOPS` | `0` (the default) until measured; measured **`1`** on this staging (Cloudflare → Render) — see "Client IPs behind Render". Measure again for production |
+| `API_DOCS` | staging: `true` (keeps `/docs`, `/redoc`, `/openapi.json`); production: leave unset → off (B10). Unset elsewhere = on |
 | optional | `ACCESS_TOKEN_EXPIRE_MINUTES` (60), `AI_RATE_LIMIT_PER_MINUTE` (10), `LOG_LEVEL` (INFO) |
 
 On start the app refuses unsafe production settings (SQLite, `CORS_ORIGINS=*`, http origins,
@@ -151,7 +152,10 @@ instance only).
 
 ### Step 6 — Check the health endpoint
 `curl -fsS https://<your-service>.onrender.com/api/health` → HTTP 200 (the first call after a
-spin-down can take up to about a minute). Open `https://<your-service>.onrender.com/docs` to see the API.
+spin-down can take up to about a minute), body `{"status":"ok","ai":"groq"|"mock","commit":"<7-char hash>"}`:
+`commit` comes from Render's `RENDER_GIT_COMMIT` (only a hex hash is ever shown; `unknown` locally or
+if missing), so after a deploy or rollback it tells which commit is really running. Open
+`https://<your-service>.onrender.com/docs` to see the API where `API_DOCS` allows it (staging).
 
 ### Step 7 — Create the separate Cloudflare Pages project
 1. Cloudflare → Workers & Pages → **Create → Pages → Connect to Git** → this repository →
