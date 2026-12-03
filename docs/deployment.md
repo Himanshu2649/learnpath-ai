@@ -88,7 +88,7 @@ Before any later migration: back up first (Neon *branch* or `pg_dump`).
 | `GROQ_API_KEY` | your key (secret; only when `AI_PROVIDER=groq`) |
 | `FORWARDED_ALLOW_IPS` | **leave unset** (the image uses `127.0.0.1`; production refuses `*`) |
 | `TRUSTED_PROXY_HOPS` | `0` (the default) until measured; measured **`1`** on this staging (Cloudflare → Render) — see "Client IPs behind Render". Measure again for production |
-| `API_DOCS` | staging: `true` (keeps `/docs`, `/redoc`, `/openapi.json`); production: leave unset → off (B10). Unset elsewhere = on |
+| `API_DOCS` | production: leave unset → off (B10). Local development: on by default. **Staging: off — accepted known difference** (an `API_DOCS=true` entry never reached the process: startup line `API_DOCS=unset`; decided 2026-12-03 not to work around it) |
 | optional | `ACCESS_TOKEN_EXPIRE_MINUTES` (60), `AI_RATE_LIMIT_PER_MINUTE` (10), `LOG_LEVEL` (INFO) |
 
 On start the app refuses unsafe production settings (SQLite, `CORS_ORIGINS=*`, http origins,
@@ -263,6 +263,32 @@ request (e.g. `GET /api/courses`) when you need to know the database answers.
   tested). Always back up first.
 - Then run Steps 6, 10 and 11 again.
 
+**Live rollback rehearsal on staging (2026-12-03, zero Groq calls): dashboard rollbacks did NOT
+take effect; git pushes did.** Version signals: backend `/api/health` → `"commit"` (from
+`RENDER_GIT_COMMIT`) plus code-level shape; frontend: the served bundle name. Start: backend
+`2c85adc`, frontend `index-Byl5XX3E.js`, Auto-Deploy **On**; database head `0008` for every target
+(no migrations between them); a dedicated test account and course.
+
+| Step (each confirmed by you in the dashboard) | Dashboard said | Observed live (checked ≥ 2–7 min) |
+|---|---|---|
+| 1. Render → Events → **Rollback** to `8916caa` | rollback deploy Live | still `2c85adc`; the startup line still had the `2c85adc`-only "api docs …" part → **no effect** |
+| 2. Render → Manual Deploy → **Deploy a specific commit** `8916caa` | Live | still `2c85adc` → no effect |
+| 2b. Same, commit `a2d9a00` (its code has **no** `commit` field) | "Deploy live for a2d9a00" | the response still had `"commit":"2c85adc"`, which `a2d9a00` can't produce → **code-level proof** the old code didn't run |
+| 3. Cloudflare → Deployments → **Rollback** to `0948054b` (`index-DGfZJ2dM.js`, pre-B1) | rolled back | still `index-Byl5XX3E.js` with the B1 code → no effect |
+| 4. Roll forward: Render "Deploy latest commit" `2c85adc`; Cloudflare rollback to `1322ef46` (latest) | Live / current | `2c85adc`, `index-Byl5XX3E.js` (unchanged throughout) |
+| 5. Auto-Deploy | still **On** | — |
+
+Throughout: health ok, `"ai":"groq"`, login works, the test course persisted, CSP present with the
+API origin, CORS 200; no-AI browser regression after roll-forward 11/11. Same service, same URL,
+the only service for this repository (you confirmed). Cause not found (Render and Cloudflare
+both affected, so likely how dashboard actions reach these projects — not visible to us).
+
+**Reliable rollback path (proven by every deploy so far): a forward `git revert` pushed to the
+deployed branch** — Auto-Deploy builds it and `/api/health` → `commit` / the bundle name confirm it
+within about a minute; history stays intact (no force-push). Database: same rule as before (back
+up, `alembic downgrade` only if a migration must be undone). Until a dashboard rollback is ever
+observed working, treat the dashboard Rollback buttons as unverified.
+
 **Status on staging (2026-12-01): Ready, not rehearsed.** The live rollback rehearsal did **not**
 pass and is not counted as verified.
 - Ready: Cloudflare keeps every build at its own preview address (the `b6fcc92` build `76dbdb17…`
@@ -293,7 +319,7 @@ Docker), Neon PostgreSQL (Frankfurt, migrations at `0008`), `AI_PROVIDER=mock` f
 | 13 Isolation | 8/8: B sees nothing of A; A's URLs → "not found"; 9 reads and 21 writes on A's data → 404, A unchanged; reverse direction; no/forged token → 401 |
 | Client IP | `TRUSTED_PROXY_HOPS=1` measured and verified: spoofing blocked, per-client limits; one unexplained early counter reset (see "Client IPs behind Render") |
 | 14 Monitoring | see below |
-| 15 Rollback | **Ready, not rehearsed**: the live rollback did not take effect (see Step 15) |
+| 15 Rollback | **Rehearsed 2026-12-03: dashboard rollbacks (Render Rollback, Render specific commit, Cloudflare rollback) had no live effect; git push deploys do** — use `git revert` + push (see Step 15) |
 | 11b Real Groq | path, notes (title/description fallback), lesson quiz and module quiz written by AI; persisted and isolated; 5 Groq calls (see Step 11b) |
 
 Defects found and fixed on the way: legacy time zone names such as `Asia/Calcutta` were rejected
