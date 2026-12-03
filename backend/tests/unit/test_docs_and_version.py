@@ -16,7 +16,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize("environment, api_docs, enabled", [
     ("development", None, True), ("test", None, True), ("production", None, False),
     ("production", "true", True), ("development", "false", False), ("production", "", False),
-    ("production", "1", True), ("production", "0", False),
+    ("production", "1", True), ("production", "0", False), ("production", " true ", True),
 ])
 def test_docs_setting(monkeypatch, environment, api_docs, enabled):
     monkeypatch.delenv("API_DOCS", raising=False)
@@ -82,3 +82,18 @@ def test_api_docs_true_turns_documentation_back_on_for_staging():
     status = _app_in_production(API_DOCS="true")
     assert (status["/docs"], status["/redoc"], status["/openapi.json"], status["/api/health"]) == (
         200, 200, 200, 200)
+
+
+@pytest.mark.parametrize("raw, shown, state", [
+    (None, "unset", "on"), ("true", "'true'", "on"), (" true ", "' true '", "on"),
+    ("false", "'false'", "off"), ("x" * 40, "<40 characters>", None)])
+def test_startup_line_says_what_the_process_sees_for_api_docs(monkeypatch, raw, shown, state):
+    monkeypatch.delenv("API_DOCS", raising=False)
+    if raw is not None:
+        monkeypatch.setenv("API_DOCS", raw)
+    if state is None:                                   # not a valid boolean: only the echo matters
+        from app.core.config import _short_repr
+        assert _short_repr(raw) == shown
+        return
+    line = Settings(_env_file=None, jwt_secret="x" * 40).ai_diagnostics()
+    assert f"api docs {state} (API_DOCS={shown}, ENVIRONMENT=" in line

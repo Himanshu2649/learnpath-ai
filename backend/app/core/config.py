@@ -14,6 +14,14 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 PLACEHOLDER_JWT_SECRET = "change-me-to-a-long-random-string-of-at-least-32-chars"  # .env.example
 
 
+
+def _short_repr(value: str | None) -> str:
+    """A non-secret switch's raw value for the startup log: repr() shows stray spaces or quotes;
+    long values are not echoed."""
+    if value is None:
+        return "unset"
+    return repr(value) if len(value) <= 12 else f"<{len(value)} characters>"
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -75,7 +83,10 @@ class Settings(BaseSettings):
     @field_validator("api_docs", mode="before")
     @classmethod
     def blank_docs_is_unset(cls, value: object) -> object:
-        return None if isinstance(value, str) and not value.strip() else value
+        if isinstance(value, str):                 # " true " from a dashboard must not stop startup
+            value = value.strip()
+            return value or None
+        return value
 
     @field_validator("groq_api_key", "youtube_api_key", mode="before")
     @classmethod
@@ -124,7 +135,9 @@ class Settings(BaseSettings):
         youtube = "present" if self.youtube_api_key else "missing"
         return (f"ai provider active={self.active_ai_provider} AI_PROVIDER={self.ai_provider!r} "
                 f"(the Groq key is {key}) groq-like variable names {names} model {self.groq_model}"
-                f" (the YouTube key is {youtube})")
+                f" (the YouTube key is {youtube}) api docs {'on' if self.docs_enabled else 'off'}"
+                f" (API_DOCS={_short_repr(os.environ.get('API_DOCS'))},"
+                f" ENVIRONMENT={self.environment!r})")
 
     @field_validator("cors_origins", mode="before")
     @classmethod
