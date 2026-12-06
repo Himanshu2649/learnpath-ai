@@ -43,8 +43,29 @@ export async function readTranscriptFile(file) {
   if (!file) return { text: '' };
   if (!/\.(srt|vtt|txt)$/i.test(file.name || '')) return { error: 'Choose an .srt, .vtt or .txt file.' };
   if (file.size > TRANSCRIPT_FILE_MAX_BYTES) return { error: 'This file is larger than 1 MB. Choose a smaller caption file or paste the text.' };
-  try { return { text: await file.text() }; }
+  try { return { text: file.arrayBuffer ? decodeTranscript(new Uint8Array(await file.arrayBuffer())) : await file.text() }; }
   catch { return { error: 'This file couldn’t be read. Try another file or paste the text.' }; }
+}
+
+// Caption files come in several encodings: UTF-8 (with or without BOM), UTF-16 from some
+// Windows subtitle tools, and Windows-1252 from older ones. A byte-order mark decides; otherwise
+// strict UTF-8, falling back to Windows-1252 (which can decode any byte) instead of garbling.
+export function decodeTranscript(bytes) {
+  const has = (...b) => b.every((x, i) => bytes[i] === x);
+  if (has(0xef, 0xbb, 0xbf)) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  if (has(0xff, 0xfe)) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+  if (has(0xfe, 0xff)) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { return decodeWindows1252(bytes); }
+}
+
+// Windows-1252 = Latin-1 except 0x80–0x9F (curly quotes, dashes, €…). Decoded by hand because
+// some runtimes' TextDecoder treats this label as plain Latin-1.
+const CP1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+function decodeWindows1252(bytes) {
+  let out = '';
+  for (const b of bytes) out += b >= 0x80 && b <= 0x9f ? CP1252[b - 0x80] : String.fromCharCode(b);
+  return out;
 }
 
 export function createNotesActions(deps) {

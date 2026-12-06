@@ -1,7 +1,7 @@
 // Phase 10D: what the connected notes buttons and editor do — fake service, stand-in UI helpers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNotesActions, readTranscriptFile, transcriptForm, TRANSCRIPT_FILE_MAX_BYTES } from '../src/notes-actions.js';
+import { createNotesActions, readTranscriptFile, decodeTranscript, transcriptForm, TRANSCRIPT_FILE_MAX_BYTES } from '../src/notes-actions.js';
 import { ApiError, KINDS } from '../src/api/errors.js';
 
 const note = (extra = {}) => ({ summary: 'S', keyConcepts: [], takeaways: [], revisionNotes: '', practiceTasks: [], source: 'ai',
@@ -224,4 +224,18 @@ test('Caption files: only .srt/.vtt/.txt up to 1 MB are read, and nothing is upl
   assert.match((await readTranscriptFile({ name: 'a.srt', size: 1, text: async () => { throw new Error('x'); } })).error, /couldn’t be read/);
   assert.deepEqual(await readTranscriptFile(null), { text: '' });
   assert.doesNotMatch(transcriptForm(), /replaces your edited notes/);
+});
+
+test('Caption files in UTF-8 (with/without BOM), UTF-16 LE/BE and Windows-1252 decode correctly', async () => {
+  const text = 'WEBVTT\n\n00:00.000 --> 00:02.000\nCafé, naïve, “quotes” — ünïcödé';
+  const utf8 = new TextEncoder().encode(text);
+  const utf16 = (le) => { const out = [le ? 0xff : 0xfe, le ? 0xfe : 0xff]; for (const ch of text) { const c = ch.charCodeAt(0); out.push(...(le ? [c & 255, c >> 8] : [c >> 8, c & 255])); } return new Uint8Array(out); };
+  const cp1252 = new Uint8Array([...'Café — “ok”'].map(ch => ({ 'é': 0xe9, '—': 0x97, '“': 0x93, '”': 0x94 })[ch] ?? ch.charCodeAt(0)));
+  assert.equal(decodeTranscript(utf8), text);
+  assert.equal(decodeTranscript(new Uint8Array([0xef, 0xbb, 0xbf, ...utf8])), text);
+  assert.equal(decodeTranscript(utf16(true)), text);
+  assert.equal(decodeTranscript(utf16(false)), text);
+  assert.equal(decodeTranscript(cp1252), 'Café — “ok”');
+  const file = { name: 'a.srt', size: 10, arrayBuffer: async () => utf16(true).buffer };
+  assert.deepEqual(await readTranscriptFile(file), { text });
 });
