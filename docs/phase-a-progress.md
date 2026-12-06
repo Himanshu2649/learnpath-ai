@@ -1,7 +1,7 @@
 # Phase A progress (production readiness)
 
 Branch `feature/backend`. Started 2026-12-06 from the audit in `docs/FINAL_PROJECT_AUDIT.md`.
-Every commit is local until pushed; staging auto-deploys from this branch on push. Nothing is
+All Phase A commits are pushed to `feature/backend` and deployed to staging (2026-12-07). Nothing is
 merged into `main`; production does not exist yet.
 
 ## Checklist
@@ -16,8 +16,8 @@ merged into `main`; production does not exist yet.
 | 6 | Password reset: investigate, propose a free email provider | 📝 Proposal below; **needs your decision** | — | — |
 | 7 | Tutor sharing options and security implications | 📝 Options below; **needs your decision** | — | — |
 | 8 | Dependency vulnerabilities | ✅ Done | `d49aeae` | `npm audit` 0 (was 1 critical, 4 moderate, all dev-only); CLI verified on a copy; backend pip-audit clean |
-| 9 | Technical documentation + README | ✅ Done | (this commit) | `docs/architecture.md`, `docs/data-model.md` (generated, drift test), `docs/algorithms.md`; README refreshed |
-| 10 | Rehearse the `git revert` rollback on staging | ⏳ Next | — | Pre-checks: no new migrations in Phase A, so code and database stay compatible both ways |
+| 9 | Technical documentation + README | ✅ Done | `bf3abdb` | `docs/architecture.md`, `docs/data-model.md` (generated, drift test), `docs/algorithms.md`; README refreshed |
+| 10 | Rehearse the `git revert` rollback on staging | ✅ Done | `ac936a7` → `c246779` | Revert live in 63 s, restore in 47 s, checked by `/api/health` commit, bundle hash and the endpoint (401 → 404 → 401); details in `docs/deployment.md` |
 
 ## Latest test results (local, sequential)
 

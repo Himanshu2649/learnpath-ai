@@ -289,6 +289,21 @@ within about a minute; history stays intact (no force-push). Database: same rule
 up, `alembic downgrade` only if a migration must be undone). Until a dashboard rollback is ever
 observed working, treat the dashboard Rollback buttons as unverified.
 
+**`git revert` rollback rehearsed live on staging (2026-12-07, Phase A task 10, zero Groq calls,
+no data written; no migration involved, database head `0008` throughout):**
+
+| Step | Pushed | Staging after | Evidence |
+|---|---|---|---|
+| 0. Before | — | `2c85adc`, `index-Byl5XX3E.js` | — |
+| 1. Deploy Phase A | `bf3abdb` | `bf3abdb`, `index-CUD9jE2G.js` (~1 min) | `GET /api/me/export` without token → 401 (route exists); bundle contains "Download my data" |
+| 2. Roll back: `git revert b5c20c5` (account export/delete) | `ac936a7` | `ac936a7`, `index-9K9pPMed.js` in **63 s** | export → **404**; bundle no longer contains the feature |
+| 3. Roll forward: revert the revert | `c246779` | `c246779`, `index-CUD9jE2G.js` in **47 s** | export → 401; same bundle hash as step 1 (identical tree) |
+
+CI passed on `c246779` (the runs for the two earlier pushes were cancelled when superseded).
+**Result: the `git revert` + push rollback is verified on both Render and Cloudflare Pages.**
+A rollback that crosses a migration still needs the database steps above, which were not part
+of this rehearsal.
+
 **Status on staging (2026-12-01): Ready, not rehearsed.** The live rollback rehearsal did **not**
 pass and is not counted as verified.
 - Ready: Cloudflare keeps every build at its own preview address (the `b6fcc92` build `76dbdb17…`
