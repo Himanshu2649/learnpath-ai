@@ -19,5 +19,10 @@
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
     "vite": "^7.2.0"
+  },
+  "overrides": {
+    "@donmccurdy/caporal": {
+      "glob": "^14.0.7"
+    }
   }
 }
