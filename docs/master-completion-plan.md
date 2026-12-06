@@ -65,14 +65,14 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 |---|---|---|
 | 0 Recovery + audit | ✅ Done | — |
 | 1 Shishpal conversational AI | ✅ **Staging-verified** 2026-12-07 (headless Chrome on the deployed site; 6 of 10 approved Groq calls; 4 UI bugs found and fixed) | — (remaining 4 calls kept in reserve) |
-| 2 Core learning features | ⏳ Re-verify after Phase 1 (audit found them complete) | Regression run + targeted fixes |
-| 3 YouTube + transcripts | ◐ Paste/upload done | Preview, persistence, encoding tests |
+| 2 Core learning features | ✅ Re-verified: backend 1137 / frontend 272 / live 94; every view opened in headless Chrome, no page errors | — |
+| 3 YouTube + transcripts | ✅ Paste/upload with preview (text shown before generating), not persisted by design; encoding detection added | — |
 | 4 Auth/accounts/security | ✅ Feature-complete locally: password reset with **mock** email (`docs/password-reset.md`); deletion/privacy done | Migration `0010` on Neon (you), then push; real email provider needs approval |
 | 5 Data integrity, export, backups | ◐ Export done | Restore rehearsal on a disposable Neon branch (your action) |
 | 6 Tutor sharing | ⏸ Waiting for decision | Option comparison delivered in `phase-a-progress.md` |
-| 7 UI/UX/a11y | ◐ Browser tooling now available (headless Chrome) | Screenshot pass over every view, desktop + phone |
-| 8 Performance | ⏳ | Re-measure memory after Shishpal |
-| 9 QA | Ongoing | Sequential suites after each change |
+| 7 UI/UX/a11y | ✅ axe-core WCAG 2.1 AA on 33 view×width runs: 0 violations (1 documented decorative exception); no overflow at 390 px | VoiceOver / physical phone check is manual (steps in the final report) |
+| 8 Performance | ✅ Measured: sign-in DCL ~0.5 s; 3D chunk lazy; bundle sizes recorded | Cold start PF-1 accepted (paid always-on needs approval) |
+| 9 QA | ✅ Sequential suites after each change; npm audit 0, pip-audit clean | — |
 | 10 Blockers B1–B10 | ◐ B2 rollback done | B5, B8 need production / your approval |
 | 11 Documentation | Ongoing | `docs/shishpal.md` written; privacy notice + README updated for chat |
 | 12 Staging release | ◐ Phase 1 released (`c005ed0`, CI green) | Phase 4 release waits for migration `0010` |

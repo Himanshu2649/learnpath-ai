@@ -21,6 +21,28 @@ YouTube calls were made.** The only file written in the repository is this repor
 
 ---
 
+## 0. Update 2026-12-07 (master completion run; supersedes the matching rows below)
+
+| Area | Was (2026-12-06) | Now | Evidence |
+|---|---|---|---|
+| Shishpal | Keyword rules, "hey" → lesson tip | **Conversational AI (Groq), staging-verified**: 6 real calls, accurate personal answers; labelled offline helper | `docs/shishpal.md`, `docs/master-completion-plan.md` |
+| BUG-1 / S1, S2 | Self-assigned tutor; no sign-up limit | Resolved in Phase A | `docs/phase-a-progress.md` |
+| BUG-2 | Markdown lists as paragraphs | Resolved | `src/components.js` |
+| BUG-3 | Export of browser cache in connected mode | Resolved: `GET /api/me/export` (includes chats) | `backend/app/api/routes/account.py` |
+| BUG-4 | README out of date | Resolved (README refreshed, env tables) | `README.md` |
+| Password reset | Missing | **Feature-complete with mock email**: real email needs a provider decision; migration `0010` pending on Neon | `docs/password-reset.md` |
+| Transcripts | Paste/upload | Plus encoding detection (UTF-8±BOM, UTF-16, Windows-1252) | `src/notes-actions.js` |
+| Browser / E2E | Not re-run | **Headless Chrome** (playwright-core + installed Chrome): staging Shishpal flow; local pass over 14 signed-in views + 5 sign-in views at 1440/390 px | see below |
+| Accessibility | — | axe-core WCAG 2.1 A/AA on 33 view×width runs: **0 violations** except the decorative, `aria-hidden` "01" numeral (contrast 1.72; WCAG 1.4.3 exempts decoration; kept for the visual identity) | `scratchpad` run, recorded in the plan |
+| Layout | — | No horizontal overflow at 390 px on any view; one `h1` per view; no page errors | same |
+| Dependencies | npm 0, pip-audit clean | Still npm 0, pip-audit "no known vulnerabilities" | 2026-12-07 |
+| Performance | PF-1 cold start | Unchanged. Sign-in page DOMContentLoaded ~0.5 s on staging; 3D renderer chunk (168 kB gz) loads only where the character appears; main JS 94 kB gz, CSS 51 kB gz | measured 2026-12-07 |
+| Tests | Backend 1,039 | Backend **1,137**, frontend **272**, live **94** passed | local, sequential |
+
+Still open (needs you): a real email provider and domain; the tutor-sharing option (A or B); a
+restore rehearsal on a disposable Neon branch; production creation (Phase 13: B5 measurement,
+B8 and others); the privacy wording review; Cloudflare analytics confirmation.
+
 ## 1. Executive summary
 
 LearnPath AI is **feature-complete against almost all of the PRD v0.3 must-have and extended
