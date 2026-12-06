@@ -21,6 +21,9 @@ import uvicorn
 
 # `python scripts/x.py` puts scripts/ on the import path; the app lives one level up.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# The live tests sign up dozens of accounts from 127.0.0.1; the sign-up limit (audit S2) has its
+# own backend tests. Set before the app (and its settings) are imported.
+os.environ.setdefault("REGISTER_MAX_PER_IP", "10000")
 
 from app.services import playlist_service, transcript_service  # noqa: E402
 

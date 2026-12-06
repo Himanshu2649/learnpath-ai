@@ -42,7 +42,9 @@ Authorization: Bearer <access_token>
 - Tokens are JWTs signed with HS256 and expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (default 60).
 - The server re-reads the user on every request, so deactivating a user or changing their role
   takes effect immediately.
-- **Roles (RBAC):** `learner` (default) and `tutor`. Each endpoint lists who may call it.
+- **Roles (RBAC):** `learner` (every sign-up) and `tutor`. A caller can never choose a role:
+  an operator grants `tutor` with `uv run python -m scripts.set_role <email> tutor` (audit S1).
+  Each endpoint lists who may call it.
   Ownership is always checked on the server; frontend state is never treated as proof.
 
 ## Error format
@@ -103,12 +105,11 @@ daily goal 30 min, Mon–Fri 60 min availability), then returns a token so the u
 | `name` | string | 1–120 chars, trimmed |
 | `email` | string | Valid email; stored lowercase; unique |
 | `password` | string | 8–128 chars; stored only as an Argon2id hash |
-| `role` | `"learner"` \| `"tutor"` | Optional, default `"learner"` |
 | `timezone` | string | Optional IANA zone, default `"UTC"` (used for streaks, FR-3.5) |
 
 ```json
 { "name": "Asha", "email": "asha@example.com", "password": "correct-horse-battery",
-  "role": "learner", "timezone": "Asia/Kolkata" }
+  "timezone": "Asia/Kolkata" }
 ```
 
 **Response `201`:** `TokenResponse`
@@ -123,7 +124,14 @@ daily goal 30 min, Mon–Fri 60 min availability), then returns a token so the u
 }
 ```
 
-**Errors:** `409 email_taken` (case-insensitive), `422 validation_error`.
+Every account is created as a `learner`; sending `role` (or any unknown field) is a
+`422 validation_error`.
+
+**Rate limit:** `REGISTER_MAX_PER_IP` attempts (default 10) per client IP per
+`REGISTER_WINDOW_SECONDS` (default 3600); every attempt counts, successful or not. Over the
+limit: `429 rate_limited` with `Retry-After`, checked before any password hashing.
+
+**Errors:** `409 email_taken` (case-insensitive), `422 validation_error`, `429 rate_limited`.
 
 ### `POST /api/auth/login`
 Public.

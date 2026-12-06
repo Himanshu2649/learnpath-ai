@@ -22,6 +22,8 @@ os.environ["AI_PROVIDER"] = "mock"
 os.environ["GROQ_API_KEY"] = ""
 # Same for YouTube: tests never call the real Data API, even with a key in backend/.env.
 os.environ["YOUTUBE_API_KEY"] = ""
+# Tests register many users from one in-process "IP"; the sign-up limit has its own tests.
+os.environ["REGISTER_MAX_PER_IP"] = "10000"
 # /api/health reports the running commit; tests see "unknown" unless a test sets it.
 os.environ.pop("RENDER_GIT_COMMIT", None)
 
@@ -79,10 +81,18 @@ def register(client):
     async def _register(role: str = "learner", **overrides) -> dict:
         counter["n"] += 1
         body = {"name": f"User {counter['n']}", "email": f"user{counter['n']}@example.com",
-                "password": "correct-horse-battery", "role": role, **overrides}
+                "password": "correct-horse-battery", **overrides}
         response = await client.post("/api/auth/register", json=body)
         assert response.status_code == 201, response.text
         data = response.json()
+        if role != "learner":
+            # Sign-ups are always learners (audit S1); tutors are promoted by an operator,
+            # exactly as scripts/set_role.py does. The next request re-reads the role.
+            from app.models.enums import Role
+            from scripts.set_role import set_role
+
+            await set_role(data["user"]["email"], Role(role))
+            data["user"]["role"] = role
         return {**data, "headers": {"Authorization": f"Bearer {data['access_token']}"}}
 
     return _register

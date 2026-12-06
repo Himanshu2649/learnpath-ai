@@ -59,6 +59,11 @@ class Settings(BaseSettings):
     login_max_failures_per_account_ip: int = Field(default=5, ge=1, le=100)
     login_max_failures_per_ip: int = Field(default=20, ge=1, le=1000)
     login_window_seconds: int = Field(default=900, ge=60, le=86_400)
+    # Sign-ups per client IP per window (audit S2): stops scripted account creation, which would
+    # otherwise multiply the per-user AI limit and burn Argon2 CPU/RAM on a small instance.
+    # Behind a proxy this needs TRUSTED_PROXY_HOPS set correctly, or every visitor shares one IP.
+    register_max_per_ip: int = Field(default=10, ge=1, le=10_000)
+    register_window_seconds: int = Field(default=3600, ge=60, le=86_400)
     # Client IP behind reverse proxies (Phase 10I hardening). 0 = ignore X-Forwarded-For and use
     # the direct connection's address (nothing to spoof). N = exactly N proxies you control append
     # to X-Forwarded-For in front of the app: the N-th entry from the right is the client.

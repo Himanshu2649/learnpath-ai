@@ -141,3 +141,80 @@ async def test_health_and_openapi_available(client):
                                                         "commit": "unknown"}
     spec = (await client.get("/openapi.json")).json()
     assert "/api/auth/register" in spec["paths"] and "/api/auth/login" in spec["paths"]
+
+
+# ---------- audit S1: nobody chooses their own role ----------
+
+@pytest.mark.parametrize("role", ["tutor", "learner"])
+async def test_sign_up_cannot_choose_a_role(client, role):
+    """Before the fix, {"role": "tutor"} made any visitor a tutor who could push a shared
+    course into every learner's course list. The field is gone: sending it is a 422."""
+    response = await client.post("/api/auth/register", json={
+        "name": "A", "email": "a@example.com", "password": "long-enough-pw", "role": role})
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["loc"][-1] == "role"
+
+
+async def test_every_sign_up_is_a_learner_and_cannot_share(client):
+    response = await client.post("/api/auth/register", json={
+        "name": "A", "email": "a@example.com", "password": "long-enough-pw"})
+    assert response.status_code == 201 and response.json()["user"]["role"] == "learner"
+    headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    shared = await client.post("/api/courses", headers=headers,
+                               json={"title": "Injected", "is_shared": True})
+    assert shared.status_code == 403
+    other = await client.post("/api/auth/register", json={
+        "name": "B", "email": "b@example.com", "password": "long-enough-pw"})
+    listed = await client.get("/api/courses", headers={
+        "Authorization": f"Bearer {other.json()['access_token']}"})
+    assert listed.json() == []
+
+
+async def test_operator_script_grants_and_removes_tutor(client, register):
+    from scripts.set_role import set_role
+
+    user = await register(email="promote@example.com")
+    assert (await client.get("/api/_test/tutor-only", headers=user["headers"])).status_code == 403
+    changed = await set_role("PROMOTE@example.com", Role.TUTOR)
+    assert changed == "promote@example.com: learner → tutor"
+    assert (await client.get("/api/_test/tutor-only", headers=user["headers"])).status_code == 200
+    await set_role("promote@example.com", Role.LEARNER)
+    assert (await client.get("/api/_test/tutor-only", headers=user["headers"])).status_code == 403
+    missing = await set_role("nobody@example.com", Role.TUTOR)
+    assert missing == "No account with the email 'nobody@example.com'."
+
+
+# ---------- audit S2: sign-ups are limited per client IP ----------
+
+async def test_sign_ups_are_limited_per_client_ip(client, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "register_max_per_ip", 3)
+    codes = []
+    for i in range(3):
+        response = await client.post("/api/auth/register", json={
+            "name": "n", "email": f"bulk{i}@example.com", "password": "long-enough-pw"})
+        codes.append(response.status_code)
+    # A failed attempt (duplicate email) counts too, so the 409 can't be used to probe freely.
+    blocked = await client.post("/api/auth/register", json={
+        "name": "n", "email": "bulk0@example.com", "password": "long-enough-pw"})
+    assert codes == [201, 201, 201]
+    assert blocked.status_code == 429 and blocked.json()["error"]["code"] == "rate_limited"
+    assert int(blocked.headers["Retry-After"]) > 0
+    login = await client.post("/api/auth/login", json={   # signing in is not affected
+        "email": "bulk0@example.com", "password": "long-enough-pw"})
+    assert login.status_code == 200
+
+
+async def test_sign_up_limit_is_checked_before_any_password_hashing(client, monkeypatch):
+    from app.api.routes import auth as auth_routes
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "register_max_per_ip", 1)
+    await client.post("/api/auth/register", json={
+        "name": "n", "email": "first@example.com", "password": "long-enough-pw"})
+    hashed = []
+    monkeypatch.setattr(auth_routes, "hash_password", lambda p: hashed.append(p) or "x")
+    response = await client.post("/api/auth/register", json={
+        "name": "n", "email": "second@example.com", "password": "long-enough-pw"})
+    assert response.status_code == 429 and hashed == []

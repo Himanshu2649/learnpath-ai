@@ -6,9 +6,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.deps import SessionDep
 from app.core.errors import Conflict, Unauthorized
-from app.core.rate_limit import LoginGuard
+from app.core.rate_limit import LoginGuard, check_registration
 from app.core.security import DUMMY_HASH, create_access_token, hash_password, verify_password
 from app.models import LearnerProfile, User
+from app.models.enums import Role
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
 
 router = APIRouter(prefix="/api/auth")
@@ -22,13 +23,18 @@ def _token_response(user: User) -> TokenResponse:
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(body: RegisterRequest, session: SessionDep) -> TokenResponse:
-    """Create an account and its learner profile, and log the user straight in."""
+async def register(body: RegisterRequest, request: Request,
+                   session: SessionDep) -> TokenResponse:
+    """Create a learner account and its profile, and log the user straight in.
+
+    Every sign-up is a learner (audit S1): the tutor role is granted only by an operator
+    (`python -m scripts.set_role`), never chosen by the caller."""
+    check_registration(request)       # 429 before any password hashing (audit S2)
     user = User(
         name=body.name,
         email=body.email,
         hashed_password=hash_password(body.password),
-        role=body.role,
+        role=Role.LEARNER,
         timezone=body.timezone,
     )
     user.profile = LearnerProfile()  # every user gets one profile with PRD defaults

@@ -4,6 +4,7 @@
    request limits to costly transcript and AI-generation operations." Each user may make
    `AI_RATE_LIMIT_PER_MINUTE` calls in any 60-second window.
 2. Failed logins (Phase 10B), per client IP + account and per client IP: see `LoginGuard`.
+3. Sign-ups (audit S2), per client IP: see `check_registration`.
 
 Single-worker limitation: the counters live in this process's memory. With several uvicorn
 workers or containers each would count separately (an attacker gets N times the attempts), and
@@ -184,3 +185,14 @@ class LoginGuard:
 
     def succeeded(self) -> None:
         limiter.clear(self.pair)
+
+
+def check_registration(request: Request) -> None:
+    """Sign-ups per client IP (audit S2). Every attempt counts, successful or not, so a script
+    can neither create accounts in bulk nor probe many emails through the 409 answer."""
+    settings = get_settings()
+    wait = limiter.hit(f"register-ip:{client_ip(request)}", settings.register_max_per_ip,
+                       window=float(settings.register_window_seconds))
+    if wait:
+        raise TooManyRequests("Too many sign-ups from this network. Please try again later.",
+                              details={"retry_after_seconds": math.ceil(wait)})
