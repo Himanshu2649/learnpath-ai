@@ -31,7 +31,24 @@ export function authView(mode = 'login', { notice = '', next = '' } = {}) {
       : `New to LearnPath? <a href="#/register${query}">Create an account</a>`}</p>
   </form><aside class="form-aside"><span class="eyebrow">YOUR DATA, WITH YOUR ACCOUNT</span><h2>One atlas,<br><em>wherever you learn.</em></h2>
     <p>Your account keeps your learning path on the LearnPath server. You stay logged in on this tab until you log out or close it.</p>
-    <p>Sample data from the standalone demo stays in this browser and is not added to your account.</p></aside></div>`;
+    <p>Sample data from the standalone demo stays in this browser and is not added to your account.</p>
+    <p><a href="#/privacy">How LearnPath handles your data</a></p></aside></div>`;
+}
+
+// What LearnPath stores and where it goes. Factual: each line matches what the code does
+// (see docs/privacy.md for the sources). Reachable before logging in, from the auth screens and
+// from Settings.
+export function privacyView({ signedIn = false } = {}) {
+  const item = (title, text) => `<section class="panel"><h2>${title}</h2>${text}</section>`;
+  return `${heading('PRIVACY', 'How LearnPath handles <em>your data.</em>', 'A plain description of what is stored, where it goes, and what you can do about it.')}
+  <div class="privacy-notice">
+  ${item('What we store', `<ul><li>Your name, email address and time zone. Your password is stored only as a one-way Argon2id hash, never as the password itself.</li><li>Your learning profile: goal, level, known topics, weekly availability and daily goal.</li><li>What you create and do: courses, modules, lessons, notes, quiz attempts, study sessions, study plans, progress and an activity history.</li><li>Transcripts you paste or upload are used only to write your notes and are not shared with other learners.</li></ul>`)}
+  ${item('Where it is kept', `<p>On the LearnPath server and its database, run by our hosting and database providers. In your browser, the sign-in token is kept in this tab's session storage until you log out or close the tab. The standalone demo keeps its sample workspace in this browser's local storage only.</p>`)}
+  ${item('AI and YouTube', `<p>When you ask for AI-generated paths, notes or quizzes, the server sends the course and lesson details needed for that task (titles, descriptions, topics, level, your learning goal and known topics, and a transcript when there is one) to the AI provider, Groq. Your name, email address and password are never sent. To import videos and fetch captions, the server requests video information from YouTube.</p>`)}
+  ${item('What we don’t do', `<p>No advertising, no tracking cookies, no analytics scripts and no selling of data.</p>`)}
+  ${item('Your choices', `<ul><li><strong>Download your data:</strong> Settings → Download my data gives you everything stored for your account as a JSON file.</li><li><strong>Delete your account:</strong> Settings → Delete my account removes your account and all of its data at once. This cannot be undone. If you shared courses as a tutor, other learners' notes and progress in those courses are removed too.</li></ul>`)}
+  <p class="field-help">${signedIn ? '<a href="#/settings">Back to settings</a>' : '<a href="#/login">Back to log in</a>'}</p>
+  </div>`;
 }
 
 // The server didn't answer while restoring a session: say so and offer a retry. (Never fall

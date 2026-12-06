@@ -167,3 +167,23 @@ test('Repeated failed logins hit the server limit; the 429 reaches the UI as a w
   });
   assert.equal(target.session.isAuthenticated, false);
 });
+
+test('Download my data, then delete the account: wrong password keeps it, right one removes it', { skip }, async () => {
+  const a = app();
+  await a.auth.register({ name: 'Leaving', email: emailOf('leaving'), password: PASSWORD });
+  const exported = await a.auth.exportAccount();
+  assert.equal(exported.format, 'learnpath-account-export');
+  assert.equal(exported.account.email, emailOf('leaving'));
+  assert.equal(JSON.stringify(exported).includes('argon2'), false);
+
+  await assert.rejects(a.auth.deleteAccount('not-the-password'),
+    err => err.kind === KINDS.VALIDATION && err.fieldErrors.password === 'Incorrect password');
+  assert.equal(a.session.isAuthenticated, true);
+
+  const token = a.session.token();
+  await a.auth.deleteAccount(PASSWORD);
+  assert.deepEqual(a.ended, ['deleted']);
+  const stale = createClient({ baseUrl: BASE, getToken: () => token });
+  await assert.rejects(stale.get('/api/me/profile'), err => err.kind === KINDS.UNAUTHORIZED);
+  await assert.rejects(app().auth.login({ email: emailOf('leaving'), password: PASSWORD }), err => err.kind === KINDS.UNAUTHORIZED);
+});
