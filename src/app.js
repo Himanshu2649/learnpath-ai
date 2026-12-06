@@ -17,7 +17,7 @@ import {createCourseService} from './api/courses.js';
 import {createCourseActions} from './course-actions.js';
 import {createNotesService} from './api/notes.js';
 import {createChatService} from './api/chat.js';
-import {configureChat,resetChat,chatPage,loadConversations,bindChatEvents,chat as shishpalChat} from './shishpal/chat.js';
+import {configureChat,resetChat,chatPage,loadConversations,bindChatEvents,scrollToLatest,chat as shishpalChat} from './shishpal/chat.js';
 import {createNotesActions} from './notes-actions.js';
 import {createProgressService} from './api/progress.js';
 import {createProgressActions} from './progress-actions.js';
@@ -141,7 +141,7 @@ function render(focus=false){
     case 'shishpal':content=connected?shishpalPage(params):V.notFound();break;
     default:content=V.notFound();
   }}catch(error){console.error(error);content=`<div class="empty-state"><h1>A little detour.</h1><p>This view couldn’t be opened. Your saved work is still here.</p>${btn('retry-view','Try this view again','btn btn-primary')}${link('dashboard','Return to overview','btn btn-outline')}</div>`;}
-  app.innerHTML=shell(content);mountCompanion();document.title=`${document.querySelector('h1')?.textContent||'Your Learning Atlas'} — LearnPath AI`;
+  app.innerHTML=shell(content);mountCompanion();if(connected)scrollToLatest();document.title=`${document.querySelector('h1')?.textContent||'Your Learning Atlas'} — LearnPath AI`;
   document.body.classList.remove('menu-open');if(focus){document.querySelector('#main').focus({preventScroll:true});window.scrollTo(0,0);}updateTimer();
   if(params.get('section')==='revision')document.querySelector('#revision')?.scrollIntoView({block:'start'});
   if(params.get('section')==='import')document.querySelector('#import')?.scrollIntoView({block:'start'});

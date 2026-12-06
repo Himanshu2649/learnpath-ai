@@ -80,7 +80,7 @@ main:focus-visible{outline:none!important}
 .chat-list-item{width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:10px;font-size:13px;color:var(--ink-700);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-list-item:hover{background:var(--paper-200)}.chat-list-item.is-active{background:var(--sage-200);color:var(--ink-900);font-weight:600}
 .chat-list-item:focus-visible,.chat-chip:focus-visible,.chat-form:focus-within{outline:2px solid #6e9160;outline-offset:2px}
-.chat-main{display:flex;flex-direction:column;min-height:60vh}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.chat-head h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+.chat-main{display:flex;flex-direction:column;min-height:60vh;min-width:0}.chat-thread{min-width:0}.chat-msg{min-width:0}.chat-code{max-width:100%}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.chat-head h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .chat-thread{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:62vh;padding:4px 2px 12px}
 .chat-thread.is-card{max-height:280px;margin:10px 0 8px;gap:6px}
 .chat-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -105,7 +105,7 @@ main:focus-visible{outline:none!important}
 .chat-form textarea{flex:1;min-width:0;border:0;background:transparent;resize:vertical;font:inherit;font-size:16px;color:var(--ink-900);padding:8px 0;outline:none;max-height:40vh}
 .chat-form button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--ink-900);color:var(--paper-50);display:grid;place-items:center;cursor:pointer}
 .chat-form button:hover{background:#2f5a44}.chat-form button:disabled,.shishpal-ask button:disabled{opacity:.5;cursor:wait}.chat-form .icon{width:16px;height:16px}
-@media(max-width:899px){.chat-layout{grid-template-columns:1fr}.chat-sidebar{position:static}.chat-list{max-height:none}.chat-msg{max-width:96%}}
+@media(max-width:899px){.chat-layout{grid-template-columns:minmax(0,1fr)}.chat-sidebar{position:static}.chat-list{max-height:none}.chat-msg{max-width:96%}}
 @media(prefers-reduced-motion:reduce){.chat-dots i{animation:none;opacity:.7}}
 /* The rounded chat boxes show focus themselves (:focus-within), so the field inside doesn't draw a second ring. */
 .shishpal-ask input:focus,.shishpal-ask input:focus-visible,.chat-form textarea:focus,.chat-form textarea:focus-visible{outline:none!important;box-shadow:none;border:0}

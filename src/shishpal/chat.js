@@ -235,6 +235,12 @@ export function bindChatEvents() {
   });
 }
 
+// After a full render: show the newest messages, like a messenger.
+export function scrollToLatest() {
+  if (typeof document === 'undefined') return;
+  for (const region of document.querySelectorAll('[data-chat-region=thread], [data-chat-region=card-thread]')) region.scrollTop = region.scrollHeight;
+}
+
 export function refresh() {
   if (typeof document === 'undefined') return;
   for (const region of document.querySelectorAll('[data-chat-region]')) {
