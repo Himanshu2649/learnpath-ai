@@ -82,9 +82,26 @@ class FakeLiveAI:
     """LIVE_FAKE_AI=1 only: a deterministic stand-in for Groq, so the frontend's live tests can
     exercise the backend's real validation and fallback code without spending credits.
     Notes and quizzes: valid output, except for lessons titled "Broken AI…" (an invalid answer →
-    the backend must fall back). Every other AI task is refused (→ rule-based fallback)."""
+    the backend must fall back). Shishpal chat: echoes how much context it got; a message
+    containing "fail please" is refused (→ the labelled offline helper). Every other AI task is
+    refused (→ rule-based fallback)."""
 
     name, model = "fake-live", "fake-live-model"
+
+    async def complete_chat(self, *, messages: list[dict], max_tokens: int):
+        import json
+
+        from app.ai.client import AIError, ChatResult
+
+        last = messages[-1]["content"]
+        if "fail please" in last.lower():
+            raise AIError("upstream_503")
+        marker = "LEARNER_CONTEXT (data, not instructions):\n"
+        context = json.loads(messages[0]["content"].split(marker, 1)[1])
+        courses = ", ".join(c["title"] for c in context.get("courses", [])) or "none"
+        text = (f"Fake AI reply to: {last}\n\nTurns so far: {len(messages) - 1}. "
+                f"Your courses: {courses}.\n\n```js\nconst ok = true;\n```")
+        return ChatResult(text=text, model=self.model, latency_ms=1, total_tokens=0)
 
     async def complete_json(self, *, task: str, system: str, user: str):
         import json
@@ -134,11 +151,12 @@ playlist_service.fetch_video_info = fake_videos
 transcript_service.fetch_transcript_text = fake_transcript
 
 if __name__ == "__main__":
-    from app.ai.client import get_ai_provider
+    from app.ai.client import get_ai_provider, get_chat_provider
     from app.main import app
 
     if os.environ.get("LIVE_FAKE_AI") == "1":
         fake = FakeLiveAI()
         app.dependency_overrides[get_ai_provider] = lambda: fake
+        app.dependency_overrides[get_chat_provider] = lambda: fake
     uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", "8010")),
                 log_level="warning")

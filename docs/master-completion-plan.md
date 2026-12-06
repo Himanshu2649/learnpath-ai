@@ -51,7 +51,7 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | Auth: register, login, logout, JWT, Argon2id | Complete and verified | `auth.py`, `security.py` | Password reset ❌ (needs email decision) |
 | Account export / deletion / privacy notice | Feature-complete; staging endpoints verified | `account.py`, `auth-views.js` | Privacy wording decisions; browser walkthrough |
 | Tutor sharing | Partial: API only, global publish, operator-granted tutors | `courses.py`, `scripts/set_role.py` | **Product decision (Phase 6)** |
-| **Shishpal companion** | **Broken vs. expectation: keyword rules, not AI** (`src/shishpal/companion.js` `answer()`: "hey" falls through to a lesson tip). Same code in demo and connected app; 3D/2D rendering works | `companion.js` | **Phase 1 (in progress)** |
+| **Shishpal companion** | **Feature-complete (local), not staging-verified.** Connected mode: real AI chat (Groq) with personal context, stored conversations, labelled offline helper, limits. Demo: rule-based tips, labelled, greetings fixed | `docs/shishpal.md`; backend `routes/chat.py`, `services/chat_*.py`; frontend `src/shishpal/chat.js` | Push to staging + real-Groq check (needs approval); browser walkthrough |
 | Security S1/S2 | Resolved | Phase A | S3 enumeration decision; global AI budget (Phase 1 adds one for chat) |
 | Backups / restore | Missing verified restore | `deployment.md` §6 | Phase 5 (needs a disposable Neon branch — your dashboard) |
 | Rollback | Verified live on staging 2026-12-07 (`git revert`, 63 s / 47 s) | `deployment.md` | Security headers + test-course persistence re-check during next rehearsal |
@@ -64,7 +64,7 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | Phase | Status | Next action |
 |---|---|---|
 | 0 Recovery + audit | ✅ Done | — |
-| 1 Shishpal conversational AI | 🔨 In progress | Backend chat API → frontend → tests |
+| 1 Shishpal conversational AI | ✅ Feature-complete locally (backend 1124, frontend 267, live 65+29 passed; no real Groq calls) | Staging push + ≤ 50 real Groq calls, once approved |
 | 2 Core learning features | ⏳ Re-verify after Phase 1 (audit found them complete) | Regression run + targeted fixes |
 | 3 YouTube + transcripts | ◐ Paste/upload done | Preview, persistence, encoding tests |
 | 4 Auth/accounts/security | ◐ Deletion/privacy done | Password reset with mocked email (activation needs approval) |
@@ -74,7 +74,7 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | 8 Performance | ⏳ | Re-measure memory after Shishpal |
 | 9 QA | Ongoing | Sequential suites after each change |
 | 10 Blockers B1–B10 | ◐ B2 rollback done | B5, B8 need production / your approval |
-| 11 Documentation | Ongoing | Shishpal + AI cost docs with Phase 1 |
+| 11 Documentation | Ongoing | `docs/shishpal.md` written; privacy notice + README updated for chat |
 | 12 Staging release | ⏳ | **Push needs your approval** |
 | 13 Production prep | ⏳ | Needs your approval |
 | 14 Final audit | ⏳ | — |
@@ -91,4 +91,4 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 
 ## Phase 1 design (Shishpal)
 
-See `docs/shishpal.md` (written with the implementation).
+See `docs/shishpal.md`. Commits: backend `3f7e95e`, frontend and docs in the following commit.

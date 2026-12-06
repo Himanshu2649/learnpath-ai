@@ -6,12 +6,15 @@ import * as D from '../domain.js';
 import { e, icon } from '../components.js';
 import { classifyDevice, networkPolicy, probeDevice, probeNetwork, overrides, MODELS } from './capabilities.js';
 import { levelFor, LADDER } from './governor.js';
+import { chatEnabled, threadHtml, formHtml, bindChatEvents } from './chat.js';
+import { answer } from './tips.js';
 
 const BASE = `${import.meta.env?.BASE_URL ?? '/'}shishpal/`;
 const DISPOSE_AFTER_MS = 30_000;   // GPU resources are freed after leaving the dashboard this long
 const FETCH_TIMEOUT_MS = 45_000;
 
-// ---------- conversation (session only, never persisted) ----------
+// ---------- demo-mode tips (session only, never persisted; rule-based, not AI) ----------
+// In connected mode the card uses the real AI chat in ./chat.js instead.
 const talk = { i: 0, reply: null, chat: [], open: false, tip: 0 };
 
 function facts() {
@@ -35,16 +38,6 @@ function greetings(f) {
   ];
 }
 
-function answer(q, f) {
-  const t = q.toLowerCase();
-  const nextTip = f.next ? `Try “${f.next.title}” next — it’s about ${f.next.minutes} min.` : 'Create a course and I’ll suggest a first lesson.';
-  if (/streak/.test(t)) return f.streak ? `You’re on a ${f.streak}-day streak. One short lesson today keeps it going.` : 'No streak yet — 10 minutes of study today starts one.';
-  if (/plan|miss|schedule/.test(t)) return f.missed ? `You have ${f.missed} missed ${f.missed === 1 ? 'task' : 'tasks'}. Open the study planner to reschedule.` : 'Nothing missed. Your plan is on track.';
-  if (/goal|time|minute/.test(t)) return f.studied >= f.goal ? 'You’ve reached today’s goal. Anything extra is a bonus.' : `${f.goal - f.studied} minutes to today’s goal. ${nextTip}`;
-  if (/quiz|weak|review|practice/.test(t)) return f.weak ? `${f.weak.topic} scored ${Math.round(f.weak.score)}% recently. A short practice quiz would help.` : 'No weak topics right now. A practice quiz keeps it that way.';
-  const tips = [nextTip, 'Close the video and explain the idea out loud. Then check.', 'Short, regular sessions beat one long one.'];
-  return tips[talk.tip++ % tips.length];
-}
 
 function bubble() {
   const f = facts();
@@ -55,6 +48,13 @@ function bubble() {
 function thread() {
   if (!talk.chat.length) return '';
   return `<div class="shishpal-thread-wrap"><button type="button" class="shishpal-thread-toggle" data-sp="toggle" aria-expanded="${talk.open}" aria-controls="shishpal-thread">${talk.open ? 'Hide conversation' : `Show conversation (${talk.chat.length})`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:${talk.open ? 'rotate(180deg)' : 'none'}"><path d="m6 9 6 6 6-6"/></svg></button>${talk.open ? `<div id="shishpal-thread" class="shishpal-thread" role="log" aria-label="Conversation with Shishpal">${talk.chat.map(c => `<p class="you">${e(c.q)}</p><p class="sp">${e(c.a)}</p>`).join('')}</div>` : ''}</div>`;
+}
+
+// Connected mode: the real AI conversation (shared with the full chat page, #/shishpal).
+function aiChat() {
+  return `<div class="shishpal-thread chat-thread is-card" role="log" aria-live="polite" aria-label="Conversation with Shishpal" data-chat-region="card-thread">${threadHtml({ compact: true })}</div>
+  ${formHtml({ id: 'shishpal-form', compact: true })}
+  <p class="shishpal-note">AI replies using your own learning data; offline tips are labelled. <a href="#/shishpal">Open full chat</a></p>`;
 }
 
 export function companionCard() {
@@ -69,9 +69,9 @@ export function companionCard() {
     <div class="shishpal-bubble" role="status" aria-live="polite">${bubble()}</div>
   </div>
   <div class="shishpal-mode" aria-live="polite">${modeControl()}</div>
-  <form class="shishpal-ask" data-sp="ask"><label for="shishpal-q" class="visually-hidden">Ask Shishpal anything</label><input id="shishpal-q" name="q" placeholder="Ask Shishpal anything…" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send">${icon('arrow')}</button></form>
+  ${chatEnabled() ? aiChat() : `<form class="shishpal-ask" data-sp="ask"><label for="shishpal-q" class="visually-hidden">Ask Shishpal anything</label><input id="shishpal-q" name="q" placeholder="Ask Shishpal anything…" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send">${icon('arrow')}</button></form>
   <div class="shishpal-thread-slot">${thread()}</div>
-  <p class="shishpal-note">Rule-based tips from your saved progress.</p>
+  <p class="shishpal-note">Rule-based tips from your saved progress (no AI in this demo).</p>`}
 </section>`;
 }
 
@@ -245,7 +245,8 @@ function bind(el) {
     else if (a === 'retry') { ctl.status = 'waiting'; ctl.policy = 'lazy'; load3D(); }
     else if (a === 'toggle') { talk.open = !talk.open; el.querySelector('.shishpal-thread-slot').innerHTML = thread(); el.querySelector('.shishpal-thread-toggle')?.focus(); }
   });
-  el.querySelector('[data-sp="ask"]').addEventListener('submit', ev => {
+  bindChatEvents();
+  el.querySelector('[data-sp="ask"]')?.addEventListener('submit', ev => {
     ev.preventDefault();
     const input = ev.currentTarget.elements.q, q = input.value.trim();
     const a = answer(q, facts());

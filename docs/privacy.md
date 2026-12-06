@@ -17,11 +17,14 @@ each statement comes from, so a change to the code can be checked against the no
 | Sign-in token in this tab's session storage | `src/api/session.js` (sessionStorage) |
 | Demo workspace in local storage only | `src/store.js` (`learnpath:atlas:v3`) |
 | AI receives course/lesson details, goal, known topics, transcript; never name, email or password | `backend/app/services/notes_generator.py` `ai_input`, `backend/app/api/routes/paths.py` (`about`), quiz generation inputs |
+| Shishpal conversations stored until deleted; 50 most recent kept | `backend/app/models/chat.py`, `_prune` in `backend/app/api/routes/chat.py` (`CHAT_MAX_CONVERSATIONS`) |
+| Shishpal sends message, recent turns and a learning-data summary; never name, email, password | `backend/app/services/chat_context.py` `learning_context`, `chat_service.build_messages`; test `test_context_is_the_learners_own_real_data` |
+| Delete one or all conversations | `DELETE /api/chat/conversations[/{id}]` |
 | AI provider is Groq | `backend/app/ai/client.py` (`AI_PROVIDER=groq`) |
 | YouTube is asked for video information and captions | `backend/app/services/playlist_service.py`, `transcript_service.py` |
 | No advertising, tracking cookies or analytics scripts | No such scripts in `index.html` or `src/`; fonts are bundled (`@fontsource`), not loaded from Google. **Hosting dashboards must also have analytics off** (see below) |
-| Download my data | `GET /api/me/export` (`backend/app/api/routes/account.py`) |
-| Delete my account, including learner data in your shared courses | `DELETE /api/me`; tests in `backend/tests/integration/test_account.py` |
+| Download my data (includes Shishpal conversations) | `GET /api/me/export` (`backend/app/api/routes/account.py`) |
+| Delete my account (conversations cascade), including learner data in your shared courses | `DELETE /api/me`; tests in `backend/tests/integration/test_account.py` |
 
 ## Open decisions (product owner)
 

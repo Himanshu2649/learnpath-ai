@@ -16,6 +16,8 @@ import {authShell,authView,unreachableView,privacyView} from './auth-views.js';
 import {createCourseService} from './api/courses.js';
 import {createCourseActions} from './course-actions.js';
 import {createNotesService} from './api/notes.js';
+import {createChatService} from './api/chat.js';
+import {configureChat,resetChat,chatPage,loadConversations,bindChatEvents,chat as shishpalChat} from './shishpal/chat.js';
 import {createNotesActions} from './notes-actions.js';
 import {createProgressService} from './api/progress.js';
 import {createProgressActions} from './progress-actions.js';
@@ -31,7 +33,7 @@ import * as D from './domain.js';
 import {banks,sampleNotes} from './data.js';
 import * as V from './views.js';
 import {mountCompanion} from './shishpal/companion.js';
-import {e,icon,link,btn,badge,time,dayLabel,field,selectField,textarea} from './components.js';
+import {e,icon,link,btn,badge,time,dayLabel,field,selectField,textarea,heading} from './components.js';
 const app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let confirmAction=null,modalFormAction=null,toastTimeout,lastFocus=null;
 // ---- Connected mode (Phase 10B): accounts against FastAPI. Demo mode never creates these. ----
@@ -40,6 +42,7 @@ const session=connected?createSessionStore():null;
 const auth=connected?createAuthService({baseUrl:apiConfig.baseUrl,session,onSessionEnded:reason=>sessionEnded(reason)}):null;
 const courseApi=connected?createCourseService(auth):null;
 const notesApi=connected?createNotesService(auth):null;
+const chatApi=connected?createChatService(auth):null; // Shishpal AI chat (Phase 1, src/shishpal/chat.js)
 let notesUi=null; // F2 connected handlers (src/notes-actions.js)
 const progressApi=connected?createProgressService(auth):null;
 let progressUi=null; // F3 connected handlers (src/progress-actions.js)
@@ -61,7 +64,7 @@ const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothin
 function applyAccount(result){state.settings={...state.settings,...result.settings};V.ui.account={email:result.user.email,role:result.user.role};scheduleExpiry();}
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
 // Called for logout, expiry and any rejected token: forget everything of that account.
-function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
+function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();resetChat();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
   const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':reason==='deleted'?'Your account and all of its data were deleted.':'';
   const next=reason==='expired'&&here&&!/^(login|register)/.test(here)?`?next=${encodeURIComponent(here)}`:'';
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
@@ -135,6 +138,7 @@ function render(focus=false){
     case 'planner':content=V.plannerView(params);break;
     case 'settings':content=V.settingsView();break;
     case 'privacy':content=privacyView({signedIn:connected});break;
+    case 'shishpal':content=connected?shishpalPage(params):V.notFound();break;
     default:content=V.notFound();
   }}catch(error){console.error(error);content=`<div class="empty-state"><h1>A little detour.</h1><p>This view couldn’t be opened. Your saved work is still here.</p>${btn('retry-view','Try this view again','btn btn-primary')}${link('dashboard','Return to overview','btn btn-outline')}</div>`;}
   app.innerHTML=shell(content);mountCompanion();document.title=`${document.querySelector('h1')?.textContent||'Your Learning Atlas'} — LearnPath AI`;
@@ -145,6 +149,10 @@ function render(focus=false){
 function showModal(title,content,handler=null){lastFocus=document.activeElement;confirmAction=null;modalFormAction=handler;modal.innerHTML=`<div class="modal-heading"><div><span class="eyebrow">YOUR LEARNING ATLAS</span><h2 id="modal-title">${title}</h2></div>${btn('modal-close',icon('close'),'icon-button','aria-label="Close dialog"')}</div>${content}`;modal.showModal();requestAnimationFrame(()=>modal.querySelector('input:not([type="hidden"]),textarea,button')?.focus());}
 function closeModal(){modal.close();confirmAction=null;modalFormAction=null;if(lastFocus?.isConnected)lastFocus.focus();}
 function confirmDialog(title,description,action,label='Confirm',danger=false){showModal(title,`<p class="dialog-description">${description}</p><div class="dialog-actions">${btn('modal-close','Cancel','btn btn-outline')}${btn('confirm-action',label,`btn ${danger?'btn-danger':'btn-primary'}`)}</div>`);confirmAction=action;}
+// Shishpal full chat page (connected mode). The conversation list loads once per sign-in.
+function shishpalPage(params){shishpalChat.lessonId=params.get('lesson')||null; // the open lesson, as context only (the server checks access)if(!shishpalChat.conversations&&!shishpalChat.listError)queueMicrotask(loadConversations);
+  return chatPage(heading('Your learning companion','Chat with Shishpal','Ask about your courses, get ideas explained, or plan your week. Shishpal uses your own progress to help.'));}
+if(connected){configureChat({service:chatApi,toast,confirm:(title,text,action,label)=>confirmDialog(title,text,action,label,true)});bindChatEvents();}
 function validation(form,errors={}){form.querySelectorAll('.field-error').forEach(x=>x.textContent='');form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));const summary=form.querySelector('.form-error');if(summary)summary.textContent='';
   [...form.elements].filter(x=>x.willValidate&&!x.validity.valid).forEach(x=>{if(!errors[x.name])errors[x.name]=x.validity.valueMissing?'Please fill in this field.':x.validity.tooShort?`Use at least ${x.minLength} characters.`:x.validity.rangeUnderflow?`Use a value of at least ${x.min}.`:x.validity.rangeOverflow?`Use a value no greater than ${x.max}.`:x.validity.stepMismatch?'Choose a value in the indicated increments.':'Check this value and try again.';});
   if(!Object.keys(errors).length)return true;

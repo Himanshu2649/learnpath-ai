@@ -33,7 +33,9 @@ npm run preview    # Preview the production build, normally port 4173
 
 ## Shishpal companion (adaptive 3D)
 
-The dashboard's **Meet Shishpal** card shows the companion as a 3D model on devices and connections that can handle it, and as the PNG illustration everywhere else. Its nudges and replies are rule-based and use your saved progress (streak, missed tasks, daily goal, weak topics). There is no AI.
+The dashboard's **Meet Shishpal** card shows the companion as a 3D model on devices and connections that can handle it, and as the PNG illustration everywhere else. Its nudges are rule-based and use your saved progress (streak, missed tasks, daily goal, weak topics).
+
+**Chat.** Signed in to an account, Shishpal is a real conversational AI (Groq): the dashboard card and the full chat page (`#/shishpal`) send your message to `POST /api/chat/messages`, and the reply uses your own learning data. When AI is unavailable or over its limits, a rule-based offline helper answers and is labelled “Offline tip · not AI”. The standalone demo has no AI: its replies are rule-based tips and are labelled so. Design, limits and privacy: [`docs/shishpal.md`](docs/shishpal.md).
 
 - **Assets:** `public/shishpal/shishpal.png` is the illustration, which is always rendered first and stays as the fallback. There are three optimized models: `shishpal-high.glb` (2.5 MB, full 195k triangles, 2048 px WebP), `shishpal-balanced.glb` (1.6 MB, 131k triangles, 1024 px), and `shishpal-low.glb` (0.8 MB, 57k triangles, 512 px). All three use Meshopt compression and quantization. They are generated from the untouched 15 MB original with `npm run optimize:shishpal`, which defaults to `../../assets/shishpal.glb`. You can pass a different path after `--`.
 - **Device profile** (`src/shishpal/capabilities.js`): a score combines CPU threads, device memory, WebGL 2, max texture size and framebuffer size. Unknown values count as average. Software or major-performance-caveat WebGL forces *low*, ≤2 GB RAM or ≤2 threads forces *low*, phones are capped at *balanced*, and no WebGL means PNG only.
@@ -245,6 +247,15 @@ All of these are read by `app/core/config.py` and listed in `backend/.env.exampl
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | | |
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` / `AI_MAX_OUTPUT_TOKENS` | `30` / `2` / `2048` | | Retries cover timeouts, 429 and 5xx |
 | `AI_RATE_LIMIT_PER_MINUTE` | `10` | | Per user, for generation and import endpoints |
+| `CHAT_MODEL` | *(empty)* | | Shishpal chat model; empty = `GROQ_MODEL` |
+| `CHAT_MAX_INPUT_CHARS` | `2000` | | Longest chat message accepted |
+| `CHAT_MAX_OUTPUT_TOKENS` | `1024` | | Longest reply requested from the model |
+| `CHAT_HISTORY_MESSAGES` | `12` | | Earlier turns sent with each message |
+| `CHAT_RATE_LIMIT_PER_MINUTE` | `6` | | Chat messages per user per minute |
+| `CHAT_DAILY_LIMIT_PER_USER` | `100` | | AI chat replies per user per UTC day (then offline helper) |
+| `CHAT_DAILY_GLOBAL_LIMIT` | `1000` | | AI chat replies per UTC day for the whole server (cost cap) |
+| `CHAT_MAX_CONCURRENT` | `4` | | Chat AI calls at once per server process |
+| `CHAT_MAX_CONVERSATIONS` | `50` | | Conversations kept per user (oldest deleted) |
 | `LOGIN_MAX_FAILURES_PER_ACCOUNT_IP` / `LOGIN_MAX_FAILURES_PER_IP` / `LOGIN_WINDOW_SECONDS` | `5` / `20` / `900` | | Failed logins (and wrong passwords when deleting an account) per client IP + email, and per client IP |
 | `REGISTER_MAX_PER_IP` / `REGISTER_WINDOW_SECONDS` | `10` / `3600` | | Sign-up attempts per client IP; every attempt counts |
 | `TRUSTED_PROXY_HOPS` | `0` | | How many proxies you control append to `X-Forwarded-For`. `0` ignores the header. Set it only after measuring (docs/deployment.md, "Client IPs behind Render"); otherwise all visitors share the proxy's IP and its login/sign-up limits |
