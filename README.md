@@ -1,6 +1,6 @@
 # LearnPath AI · Learning Atlas
 
-A complete frontend demonstration of LearnPath AI (PST_PD_168), following the four-week core scope of PRD v0.3. Built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. The frontend runs on its own, with no backend required. The extended-track **FastAPI + PostgreSQL backend** lives in [`backend/`](backend/); see [Backend (extended track)](#backend-extended-track) below.
+A complete frontend demonstration of LearnPath AI (PST_PD_168), following the four-week core scope of PRD v0.3. Built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. The frontend runs on its own, with no backend required (**demo mode**). Built with `VITE_API_URL`, the same frontend runs in **connected mode** against the extended-track **FastAPI + PostgreSQL backend** in [`backend/`](backend/): see [Backend (extended track)](#backend-extended-track) below and [docs/deployment.md](docs/deployment.md). Staging is deployed (connected app `learnpath-ai.pages.dev`); production is not yet.
 
 ## Run locally
 
@@ -29,6 +29,7 @@ npm run preview    # Preview the production build, normally port 4173
 - **F4:** real sample MCQ/true-false banks for JavaScript, design, Python, and learning strategies; adaptive sample selection/difficulty; lesson/module/topic practice; scoring, explanations, topic labels, revision links/tasks, attempt history, and per-course/per-quiz score trends. Unanswered submissions require confirmation; attempts cannot be submitted twice.
 - **F5:** weekday availability, start/deadline validation, whole-lesson scheduling, prerequisite order, long-session flags, Today/Week views, plan health, deadline shortfall/remedies, reversible skips, missed-task rescheduling, and recalculation preserving completed tasks.
 - Persistent local data, cross-tab synchronization, JSON export, legacy-data migration, corrupt/quota-error recovery, empty/not-found states, inline validation, and demo reset.
+- **Connected mode only:** accounts (log in / sign up), server-side courses, notes, progress, quizzes and plans; real playlist import; Groq AI with labelled fallbacks; notes from **your own transcript** (paste it, or load an `.srt` / `.vtt` / `.txt` caption file); **Download my data** and **Delete my account** in Settings; a [privacy notice](docs/privacy.md) at `#/privacy`; one-time import of the demo's browser data into an account.
 
 ## Shishpal companion (adaptive 3D)
 
@@ -57,7 +58,7 @@ The versioned **`learnpath:atlas:v3`** localStorage key stores courses/modules/l
 
 ## Verification
 
-- **41 automated unit/storage tests** (38 original + 3 regression tests from the QA pass) pass. See [docs/test-checklist.md](docs/test-checklist.md) for the interaction audit.
+- **Frontend:** `npm test` runs 256 unit, view and service tests (no server needed). 88 more **live API tests** run against a real local backend with fake YouTube data and a fake AI (no network, no cost); they skip themselves unless their environment variables are set. See `.github/workflows/frontend-ci.yml` (job `live-api`) for the exact commands. **Backend:** 1068 pytest tests (see [Testing](#testing)). See [docs/test-checklist.md](docs/test-checklist.md) for the interaction audit.
 - Playwright MCP exercised the complete creation → goal → path → notes → lesson completion → quiz → revision → study-plan journey, including persistence after reload.
 - Verified 320px, 390px, 768px, and 1440px layouts across 15 route types, plus mobile navigation and reduced motion; no horizontal overflow or JavaScript page errors in these checks.
 - Edge checks cover prerequisite reorder choices, skip/restore, no-transcript notes, unsupported URLs, unanswered quizzes, duplicate submission prevention, at-risk/missed plans, timer logging, corrupt storage, and demo reset.
@@ -69,7 +70,7 @@ The versioned **`learnpath:atlas:v3`** localStorage key stores courses/modules/l
 
 All curriculum, summaries, transcripts, and question generation use labelled samples. Unknown subjects use a general study-strategies template/bank. Adaptive proportions are approximate when a scoped sample bank has too few matching questions. Markdown supports a safe subset (headings, bold, inline code, lists); raw HTML is never executed.
 
-**Demo mode** (the default, no `VITE_API_URL`) has no real playlist ingestion, transcript extraction, AI API, accounts or cloud sync: everything stays in this browser. **Connected mode** (Phase 10, build with `VITE_API_URL` set) uses the FastAPI backend below for accounts, real playlist import and transcripts, Groq AI with labelled fallbacks, and server-side progress, quizzes and plans; demo data can be imported once into an account. The backend has not been deployed; the public site stays on the demo. Optional calendar/PDF exports, reminders, streak freezes, tutor sharing, and extended-track integrations are not implemented. Workspace JSON export is available.
+**Demo mode** (the default, no `VITE_API_URL`) has no real playlist ingestion, transcript extraction, AI API, accounts or cloud sync: everything stays in this browser. **Connected mode** (Phase 10, build with `VITE_API_URL` set) uses the FastAPI backend below for accounts, real playlist import and transcripts, Groq AI with labelled fallbacks, and server-side progress, quizzes and plans; demo data can be imported once into an account. Staging is deployed; production is not, and the public demo site stays on demo mode. Optional calendar/PDF exports, reminders, streak freezes, password reset and extended-track integrations are not implemented. Tutor sharing exists only in the API (a course's `is_shared`, for accounts an operator has made tutors); the frontend has no sharing screen yet. Export: the demo saves its workspace JSON; connected mode downloads everything stored for the account.
 
 ## Authors
 
@@ -80,7 +81,7 @@ All curriculum, summaries, transcripts, and question generation use labelled sam
 
 ## Backend (extended track)
 
-A FastAPI + PostgreSQL REST API for features F1–F5 of PRD v0.3, with JWT login and learner/tutor roles. It can generate learning paths, notes and quizzes with Groq (an OpenAI-compatible AI service). Every generation is checked against a schema, and when AI isn't available or fails, the backend falls back to the same rules and sample content as the frontend. The frontend above still runs without it. Connecting the two is planned in [docs/frontend-integration-plan.md](docs/frontend-integration-plan.md).
+A FastAPI + PostgreSQL REST API for features F1–F5 of PRD v0.3, with JWT login and learner/tutor roles. It can generate learning paths, notes and quizzes with Groq (an OpenAI-compatible AI service). Every generation is checked against a schema, and when AI isn't available or fails, the backend falls back to the same rules and sample content as the frontend. The frontend above still runs without it, and uses it in connected mode (built with `VITE_API_URL`; the integration history is in [docs/frontend-integration-plan.md](docs/frontend-integration-plan.md) and [docs/phase-10-progress.md](docs/phase-10-progress.md)).
 
 | | |
 |---|---|
@@ -231,6 +232,7 @@ All of these are read by `app/core/config.py` and listed in `backend/.env.exampl
 | Variable | Default | Required | Notes |
 |---|---|---|---|
 | `ENVIRONMENT` | `development` | | `production` refuses SQLite, `CORS_ORIGINS=*`, and plain-http origins other than localhost |
+| `API_DOCS` | empty | | `/docs`, `/redoc`, `/openapi.json`. Empty = on, except with `ENVIRONMENT=production`; `true`/`false` override |
 | `LOG_LEVEL` | `INFO` | | SQL statements and parameters are never logged, even at `DEBUG` |
 | `DATABASE_URL` | local PostgreSQL | ✓ (prod) | Must use an async driver: `postgresql+asyncpg://…` or `sqlite+aiosqlite:///…` |
 | `JWT_SECRET` | — | **✓** | At least 32 characters; the `.env.example` placeholder is refused |
@@ -243,8 +245,14 @@ All of these are read by `app/core/config.py` and listed in `backend/.env.exampl
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | | |
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` / `AI_MAX_OUTPUT_TOKENS` | `30` / `2` / `2048` | | Retries cover timeouts, 429 and 5xx |
 | `AI_RATE_LIMIT_PER_MINUTE` | `10` | | Per user, for generation and import endpoints |
+| `LOGIN_MAX_FAILURES_PER_ACCOUNT_IP` / `LOGIN_MAX_FAILURES_PER_IP` / `LOGIN_WINDOW_SECONDS` | `5` / `20` / `900` | | Failed logins (and wrong passwords when deleting an account) per client IP + email, and per client IP |
+| `REGISTER_MAX_PER_IP` / `REGISTER_WINDOW_SECONDS` | `10` / `3600` | | Sign-up attempts per client IP; every attempt counts |
+| `TRUSTED_PROXY_HOPS` | `0` | | How many proxies you control append to `X-Forwarded-For`. `0` ignores the header. Set it only after measuring (docs/deployment.md, "Client IPs behind Render"); otherwise all visitors share the proxy's IP and its login/sign-up limits |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | | uvicorn's own setting; never `*` in production (the app refuses to start) |
 | `TRANSCRIPT_TIMEOUT_SECONDS` / `TRANSCRIPT_MAX_CHARS` | `15` / `12000` | | |
 | `PLAYLIST_MAX_VIDEOS` / `PLAYLIST_TIMEOUT_SECONDS` | `100` / `30` | | |
+| `YOUTUBE_API_KEY` | empty | | Optional YouTube Data API v3 key (server only) for single-video titles and lengths when yt-dlp is blocked |
+| `YOUTUBE_DAILY_UNIT_BUDGET` | `2000` | | YouTube API units this process may spend per UTC day (free quota 10,000) |
 | `TASK_STALE_MINUTES` | `30` | | An unfinished background task is reported as interrupted after this |
 | `TEST_DATABASE_URL` | SQLite temp file | | Tests only. Point it at an **empty** PostgreSQL test database, because tests drop and recreate tables there |
 | `POSTGRES_PASSWORD` | `learnpath` | | Docker Compose only |
@@ -274,6 +282,7 @@ Responses say where content came from: `source` (`ai`, `sample` or `rule`) and `
 3. Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES`; log in again after that.
 
 **Who can do what:**
+- Every sign-up is a **learner**; the API never lets a caller choose a role. An operator grants or removes the tutor role from the command line: `uv run python -m scripts.set_role someone@example.com tutor` (or `learner`), with the target environment's `DATABASE_URL`.
 - You can always read and change your own courses.
 - A tutor's shared course is read-only for learners, who track only their own progress in it.
 - Anything else answers `404`, so the API never confirms that an item exists.
@@ -282,7 +291,7 @@ Every error has the same shape: `{"error": {"code", "message", "details"}}`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET`/`PUT /api/me/profile`, `POST /api/me/import-local-data` (one-time) |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET`/`PUT /api/me/profile`, `POST /api/me/import-local-data` (one-time), `GET /api/me/export`, `DELETE /api/me` (needs the password) |
 | Courses | `GET`/`POST /api/courses`, `GET`/`PATCH`/`DELETE /api/courses/{id}`, `POST /api/courses/{id}/modules`, `PATCH`/`DELETE /api/modules/{id}`, `POST /api/courses/{id}/lessons`, `PATCH`/`DELETE /api/lessons/{id}` |
 | F1 Paths | `POST /api/courses/{id}/generate-path`, `POST /api/modules/{id}/regenerate`, `POST /api/lessons/{id}/regenerate`, `POST /api/courses/{id}/import-playlist`, `POST /api/courses/{id}/import-videos`, `GET /api/tasks/{id}` |
 | F2 Notes | `GET`/`PATCH /api/lessons/{id}/notes`, `POST /api/lessons/{id}/generate-notes` |
@@ -334,7 +343,7 @@ CI always runs in mock AI mode, so it never needs or uses a Groq key.
 | `ping failed: upstream_404` from `ai_check` | Your key can't use that model. Run `ai_check`, then set `GROQ_MODEL` to a model listed in your Groq console |
 | `ping failed: auth_failed` | Wrong or revoked `GROQ_API_KEY` |
 | Generation returns `source: "sample"` | Read `fallback_reason`. `null` means mock mode (no key); anything else is the reason the AI result wasn't used |
-| `409 no_transcript` | The video has no captions. Write notes manually, or resend with `from_title_and_description: true` |
+| `409 no_transcript` | No transcript could be fetched. Paste one or load a caption file (`transcript_text`), write notes manually, or resend with `from_title_and_description: true` |
 | Playlist import task `failed` | Read `result.error_code`: `playlist_unavailable` (private or missing), `timeout`, `fetch_failed` (YouTube blocked or changed; update yt-dlp) |
 | Browser shows a CORS error | Add the page's exact origin to `CORS_ORIGINS` and restart |
 | `connection refused` to PostgreSQL | Start it (`docker compose up -d db`) and check `DATABASE_URL`: host `db` inside Compose, `localhost` from your Mac |
@@ -342,8 +351,8 @@ CI always runs in mock AI mode, so it never needs or uses a Groq key.
 
 ### Known limitations
 
-- **One server process.** The rate limiters (AI generation and failed logins) and background imports live in memory in that process; with several workers each would count separately, and a restart forgets the counters. Running several workers needs a shared store such as Redis (a PRD stretch goal), so the image runs one worker. If the server restarts mid-import, that import is reported as `failed` with `"Interrupted"` and can simply be started again.
+- **One server process.** The rate limiters (AI generation, failed logins and sign-ups) and background imports live in memory in that process; with several workers each would count separately, and a restart forgets the counters. Running several workers needs a shared store such as Redis (a PRD stretch goal), so the image runs one worker. If the server restarts mid-import, that import is reported as `failed` with `"Interrupted"` and can simply be started again.
 - **Playlist import scrapes YouTube** with yt-dlp, with no official API key. A YouTube change can break it until yt-dlp is updated, and private playlists aren't supported.
-- **Transcripts** exist only for YouTube videos that have captions. Other lessons use the no-transcript fallbacks.
-- **Reverse proxies:** set `FORWARDED_ALLOW_IPS` to the proxy's address, otherwise every request appears to come from the proxy and shares one login limit.
-- **Frontend integration** is in progress (Phase 10): with `VITE_API_URL` set the frontend uses accounts and the profile; other screens are connected step by step (docs/phase-10-progress.md).
+- **Transcripts** are fetched only for YouTube videos that have captions, and YouTube blocks these requests from cloud hosts such as Render. Learners can paste the transcript or load an `.srt` / `.vtt` file instead; otherwise the no-transcript fallbacks apply.
+- **Reverse proxies:** set `TRUSTED_PROXY_HOPS` to the number of proxies you control (measure it first; see docs/deployment.md), otherwise every request appears to come from the proxy and shares one login and sign-up limit.
+- **No password reset or email** yet: a learner who forgets their password cannot recover the account. See [docs/phase-a-progress.md](docs/phase-a-progress.md) for the proposal.
