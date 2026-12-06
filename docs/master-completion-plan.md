@@ -64,18 +64,18 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | Phase | Status | Next action |
 |---|---|---|
 | 0 Recovery + audit | ✅ Done | — |
-| 1 Shishpal conversational AI | ✅ Feature-complete locally (backend 1124, frontend 267, live 65+29 passed; no real Groq calls) | Push approved: waiting for migration `0009` on Neon (see “Staging release of Phase 1”), then ≤ 10 real Groq calls + browser checks |
+| 1 Shishpal conversational AI | ✅ **Staging-verified** 2026-12-07 (headless Chrome on the deployed site; 6 of 10 approved Groq calls; 4 UI bugs found and fixed) | — (remaining 4 calls kept in reserve) |
 | 2 Core learning features | ⏳ Re-verify after Phase 1 (audit found them complete) | Regression run + targeted fixes |
 | 3 YouTube + transcripts | ◐ Paste/upload done | Preview, persistence, encoding tests |
-| 4 Auth/accounts/security | ◐ Deletion/privacy done | Password reset with mocked email (activation needs approval) |
+| 4 Auth/accounts/security | ✅ Feature-complete locally: password reset with **mock** email (`docs/password-reset.md`); deletion/privacy done | Migration `0010` on Neon (you), then push; real email provider needs approval |
 | 5 Data integrity, export, backups | ◐ Export done | Restore rehearsal on a disposable Neon branch (your action) |
 | 6 Tutor sharing | ⏸ Waiting for decision | Option comparison delivered in `phase-a-progress.md` |
-| 7 UI/UX/a11y | ◐ | Needs browser tooling for screenshots |
+| 7 UI/UX/a11y | ◐ Browser tooling now available (headless Chrome) | Screenshot pass over every view, desktop + phone |
 | 8 Performance | ⏳ | Re-measure memory after Shishpal |
 | 9 QA | Ongoing | Sequential suites after each change |
 | 10 Blockers B1–B10 | ◐ B2 rollback done | B5, B8 need production / your approval |
 | 11 Documentation | Ongoing | `docs/shishpal.md` written; privacy notice + README updated for chat |
-| 12 Staging release | ⏳ | **Push needs your approval** |
+| 12 Staging release | ◐ Phase 1 released (`c005ed0`, CI green) | Phase 4 release waits for migration `0010` |
 | 13 Production prep | ⏳ | Needs your approval |
 | 14 Final audit | ⏳ | — |
 
@@ -122,6 +122,61 @@ VS Code Problems:
   `backend/.venv/bin/python`.
 - `"frozen_clock" is not accessed` is a hint for a pytest fixture used for its side effect: not a
   defect.
+
+## Phase 1 staging verification (2026-12-07)
+
+Order followed:
+1. You ran migration `0009` on Neon, after a backup branch.
+2. Pushed `7282f16`.
+3. CI: both workflows green; the backend job runs the migrations on PostgreSQL 16.
+4. Render `/api/health` reported `commit 7282f16`, `ai groq`.
+5. Cloudflare served the new bundle.
+
+**Real browser.** Headless Chrome (fresh profile) on `https://learnpath-ai.pages.dev` with
+throwaway accounts whose learning data was created without AI. Checked:
+- the character (3D/PNG) is unchanged;
+- dashboard card and full page;
+- desktop and 390 px phone;
+- typing indicator;
+- send failure with "Try again" (intercepted 503);
+- labelled offline reply with "Try AI again" (intercepted);
+- history after reload;
+- copy;
+- Enter / Shift+Enter;
+- new conversation;
+- the browser contacts only the Pages site and the API: the Groq key and endpoint never reach it.
+
+**Real Groq calls: 6 of 10 approved** (gpt-oss-120b, all `source: ai`, no fallbacks):
+
+| # | Message | Result |
+|---|---|---|
+| 1 | "hey" | Natural greeting, offered help with the next JS lesson |
+| 2 | "Can you explain JavaScript closures simply?" | Correct explanation, analogy, valid code block |
+| 3 | "I still don't get it. Can you show me a tiny counter example?" | Used the conversation: smaller counter example, step by step |
+| 4 | "What should I study next, based on my progress?" | Named the real next lesson "Operators & expressions", 28 min |
+| 5 | "How many lessons have I finished…?" (card) | Reply not captured by the script (page reloaded first); stored server-side |
+| 6 | Same question, new account: 3 done, 35 min today | "You've finished **3 lessons** … studied **35 minutes** today": exact |
+
+**Bugs found by the browser checks and fixed** (`e06bfe2`, `c005ed0`):
+- the conversation list never loaded (a `//` comment swallowed the call);
+- a new learner with no courses had no way to reach the chat (sidebar entry added);
+- a double focus ring, and a placeholder clipped on phones;
+- sideways scrolling on phones with code replies;
+- threads opened at the oldest message.
+
+Rate limits, provider failures and budgets are covered by mocked tests only, as approved.
+
+## Phase 4: password reset (2026-12-07, commit `0c6b18c`, not pushed)
+
+Built with mock email delivery (`docs/password-reset.md`). Tests:
+- backend 1137;
+- frontend 271;
+- live 94;
+- the full flow in headless Chrome against a local API with the mock mail drop.
+
+**Needs migration `0010` before it is pushed:** the token check reads
+`users.password_changed_at`. Staging keeps `EMAIL_PROVIDER=none`, so the reset page will say
+honestly that reset isn't available until a provider is approved.
 
 ## Phase 1 design (Shishpal)
 
