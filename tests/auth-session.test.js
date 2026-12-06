@@ -238,3 +238,36 @@ test('Too many login attempts: a 429 becomes a clear wait message, and you stay 
   });
   assert.equal(session.isAuthenticated, false);
 });
+
+// ---------- Phase A: download / delete your account ----------
+
+test('Download my data: GET /api/me/export with the token; the JSON comes back as is', async () => {
+  const exported = { format: 'learnpath-account-export', version: 1, account: { email: USER_A.email }, courses: [] };
+  const { auth, api } = setup({ 'POST /api/auth/login': () => login(USER_A), 'GET /api/me/profile': () => json(200, profile('Asha')),
+    'GET /api/me/export': () => json(200, exported) });
+  await auth.login({ email: USER_A.email, password: 'correct-horse-battery' });
+  assert.deepEqual(await auth.exportAccount(), exported);
+  assert.equal(api.calls.at(-1).auth, `Bearer ${token(1)}`);
+});
+
+test('Delete my account: the password goes in the body; success ends the session as "deleted"', async () => {
+  let sent;
+  const { auth, session, ended } = setup({ 'POST /api/auth/login': () => login(USER_A), 'GET /api/me/profile': () => json(200, profile('Asha')),
+    'DELETE /api/me': init => { sent = JSON.parse(init.body); return new Response(null, { status: 204 }); } });
+  await auth.login({ email: USER_A.email, password: 'correct-horse-battery' });
+  await auth.deleteAccount('correct-horse-battery');
+  assert.deepEqual(sent, { password: 'correct-horse-battery' });
+  assert.deepEqual(ended, ['deleted']);
+  assert.equal(session.isAuthenticated, false);
+  assert.equal(session.token(), null);
+});
+
+test('Delete with a wrong password: a field error on password, and you stay logged in', async () => {
+  const { auth, session, ended } = setup({ 'POST /api/auth/login': () => login(USER_A), 'GET /api/me/profile': () => json(200, profile('Asha')),
+    'DELETE /api/me': () => json(422, { error: { code: 'validation_error', message: 'Incorrect password',
+      details: [{ loc: ['body', 'password'], msg: 'Incorrect password', type: 'wrong_password' }] } }) });
+  await auth.login({ email: USER_A.email, password: 'correct-horse-battery' });
+  await assert.rejects(auth.deleteAccount('nope'), error => formErrors(error, { password: 'password' }).password === 'Incorrect password');
+  assert.deepEqual(ended, []);
+  assert.equal(session.isAuthenticated, true);
+});

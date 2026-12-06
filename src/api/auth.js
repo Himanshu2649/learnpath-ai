@@ -112,6 +112,16 @@ export function createAuthService({ baseUrl, session, fetchImpl, onSessionEnded 
       return { user: session.user, profile: saved, settings: toFrontendSettings(saved, session.user) };
     },
 
+    // GET /api/me/export: everything the server keeps for this account, as parsed JSON.
+    exportAccount: () => forCurrentAccount(signal => client.get('/api/me/export', { signal, timeout: AUTH_TIMEOUT_MS })),
+
+    // DELETE /api/me needs the password again. On success the session ends ('deleted'); a wrong
+    // password is a 422 on `password`, so the dialog can show it next to the field.
+    async deleteAccount(password) {
+      await forCurrentAccount(signal => client.delete('/api/me', { body: { password }, signal, timeout: AUTH_TIMEOUT_MS }));
+      endSession('deleted');
+    },
+
     logout() { endSession('logout'); },
     // The token's time is up (timer in the app): same as a rejected token.
     expire() { if (session.user) endSession('expired'); },
