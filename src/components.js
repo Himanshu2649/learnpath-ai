@@ -48,4 +48,12 @@ export function historyList(courseId){const recent=usingServer()?metricsFor(cour
 export const field=(name,label,value='',type='text',extra='')=>`<div class="field"><label for="${name}">${label}</label><input class="form-control" id="${name}" name="${name}" type="${type}" value="${e(value)}" ${extra}/><span class="field-error" id="${name}-error"></span></div>`;
 export const selectField=(name,label,options,value,extra='')=>`<div class="field"><label for="${name}">${label}</label><select class="form-select" id="${name}" name="${name}" ${extra}>${options.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${e(v)}" ${String(v)===String(value)?'selected':''}>${e(t)}</option>`;}).join('')}</select><span class="field-error" id="${name}-error"></span></div>`;
 export const textarea=(name,label,value='',extra='')=>`<div class="field"><label for="${name}">${label}</label><textarea class="form-control" id="${name}" name="${name}" rows="4" ${extra}>${e(value)}</textarea><span class="field-error" id="${name}-error"></span></div>`;
-export function markdown(text){return String(text||'').split('\n').map(line=>{let escaped=e(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');if(escaped.startsWith('## '))return `<h3>${escaped.slice(3)}</h3>`;if(escaped.startsWith('# '))return `<h3>${escaped.slice(2)}</h3>`;if(/^[-*] /.test(escaped))return `<p class="markdown-list">${escaped.slice(2)}</p>`;return escaped?`<p>${escaped}</p>`:'';}).join('');}
+// Revision notes: a small, safe Markdown subset. Every line is escaped FIRST; only then are
+// **bold**, `code`, headings and "- " / "* " list items turned into markup. Consecutive list
+// items become one real <ul> (screen readers announce "list, 3 items"), not bulleted <p>s;
+// role="list" keeps that in Safari, which drops it from lists styled with list-style:none.
+export function markdown(text){const out=[];let items=[];const flush=()=>{if(items.length)out.push(`<ul class="markdown-list" role="list">${items.map(x=>`<li>${x}</li>`).join('')}</ul>`);items=[];};
+  for(const line of String(text||'').split('\n')){const escaped=e(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    if(/^[-*] /.test(escaped)){items.push(escaped.slice(2));continue;}
+    flush();if(escaped.startsWith('## '))out.push(`<h3>${escaped.slice(3)}</h3>`);else if(escaped.startsWith('# '))out.push(`<h3>${escaped.slice(2)}</h3>`);else if(escaped)out.push(`<p>${escaped}</p>`);}
+  flush();return out.join('');}

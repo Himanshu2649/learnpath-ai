@@ -103,7 +103,7 @@ test('Safe Markdown: AI text can’t inject HTML, scripts or links', () => {
   const html = markdown(evil);
   // No real tag or link is created: `<` only ever appears in the helper's own tags.
   assert.ok(!/<(img|script|b|a)[\s>]|href=/i.test(html), html);
-  assert.deepEqual([...new Set(html.match(/<\/?([a-z0-9]+)/gi).map(t => t.replace(/[</]/g, '')))].sort(), ['code', 'h3', 'p', 'strong']);
+  assert.deepEqual([...new Set(html.match(/<\/?([a-z0-9]+)/gi).map(t => t.replace(/[</]/g, '')))].sort(), ['code', 'h3', 'li', 'p', 'strong', 'ul']);   // ul/li: real lists (Phase A)
   assert.ok(html.includes('&lt;img') && html.includes('&lt;script&gt;'));
   assert.ok(html.includes('<strong>bold</strong>'));            // the formatting it does support
 });
@@ -117,4 +117,14 @@ test('A provided transcript is sent as transcript_text; the reply says where the
   assert.equal(result.transcriptSource, 'provided');
   await notes.generate('l1');
   assert.equal('transcript_text' in calls[1].body, false);   // not sent unless given
+});
+
+test('Revision-note bullets are one real list per group (accessibility), still escaped first', () => {
+  const html = markdown('## Loops\n- **for** counts\n* `while` <b>waits</b>\n\nThen\n- <img src=x onerror=alert(1)>');
+  assert.equal(html, '<h3>Loops</h3><ul class="markdown-list" role="list"><li><strong>for</strong> counts</li>'
+    + '<li><code>while</code> &lt;b&gt;waits&lt;/b&gt;</li></ul><p>Then</p>'
+    + '<ul class="markdown-list" role="list"><li>&lt;img src=x onerror=alert(1)&gt;</li></ul>');
+  assert.equal(markdown('- only'), '<ul class="markdown-list" role="list"><li>only</li></ul>');
+  assert.equal(markdown(''), '');
+  assert.doesNotMatch(markdown('-not a list\n*nor this'), /<ul/);
 });
