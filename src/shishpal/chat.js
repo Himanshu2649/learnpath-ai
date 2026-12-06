@@ -174,7 +174,7 @@ export function threadHtml({ compact = false } = {}) {
 export function formHtml({ id, compact = false }) {
   const field = compact
     ? `<input id="${id}-q" name="q" placeholder="Ask Shishpal anything…" autocomplete="off" maxlength="${MAX_CHARS}"${chat.busy ? ' aria-describedby="chat-busy-note"' : ''}>`
-    : `<textarea id="${id}-q" name="q" rows="2" placeholder="Ask Shishpal anything… (Enter to send, Shift+Enter for a new line)" maxlength="${MAX_CHARS}"></textarea>`;
+    : `<textarea id="${id}-q" name="q" rows="2" placeholder="Ask Shishpal anything…" aria-describedby="chat-form-hint" maxlength="${MAX_CHARS}"></textarea>`;
   return `<form id="${id}" class="${compact ? 'shishpal-ask' : 'chat-form'}" data-chat-form novalidate><label for="${id}-q" class="visually-hidden">Message Shishpal</label>${field}<button type="submit" aria-label="Send to Shishpal"${chat.busy ? ' disabled' : ''}>${icon('arrow')}</button></form>`;
 }
 
@@ -195,7 +195,7 @@ export function chatPage(headingHtml) {
   <aside class="panel chat-sidebar" aria-label="Your conversations"><div class="d-flex gap-2 flex-wrap mb-3"><button type="button" class="btn btn-primary" data-chat="new">${icon('plus')}New conversation</button></div><div data-chat-region="list">${listHtml()}</div><button type="button" class="text-button danger mt-3" data-chat="delete-all">Delete all conversations</button><p class="field-help mt-3">Conversations stay in your account until you delete them (the 50 most recent are kept). <a href="#/privacy">Privacy</a></p></aside>
   <section class="panel chat-main" aria-labelledby="chat-title"><div class="chat-head" data-chat-region="head">${headHtml()}</div>
   <div class="chat-thread" role="log" aria-live="polite" aria-label="Conversation with Shishpal" data-chat-region="thread">${threadHtml()}</div>
-  ${formHtml({ id: 'chat-form' })}<p class="shishpal-note">Replies are AI-generated (Groq) using your own learning data, so check important facts. Offline tips are labelled.</p></section></div>`;
+  ${formHtml({ id: 'chat-form' })}<p class="shishpal-note" id="chat-form-hint">Enter to send, Shift+Enter for a new line. Replies are AI-generated (Groq) using your own learning data, so check important facts. Offline tips are labelled.</p></section></div>`;
 }
 
 // ---------- events and partial refresh ----------

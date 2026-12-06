@@ -107,3 +107,5 @@ main:focus-visible{outline:none!important}
 .chat-form button:hover{background:#2f5a44}.chat-form button:disabled,.shishpal-ask button:disabled{opacity:.5;cursor:wait}.chat-form .icon{width:16px;height:16px}
 @media(max-width:899px){.chat-layout{grid-template-columns:1fr}.chat-sidebar{position:static}.chat-list{max-height:none}.chat-msg{max-width:96%}}
 @media(prefers-reduced-motion:reduce){.chat-dots i{animation:none;opacity:.7}}
+/* The rounded chat boxes show focus themselves (:focus-within), so the field inside doesn't draw a second ring. */
+.shishpal-ask input:focus,.shishpal-ask input:focus-visible,.chat-form textarea:focus,.chat-form textarea:focus-visible{outline:none!important;box-shadow:none;border:0}

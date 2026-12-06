@@ -22,7 +22,7 @@ const paths = {
   lock:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',unlock:'M7 11V7a5 5 0 0 1 10 0M5 11h14v10H5z',refresh:'M20 8a9 9 0 1 0 1 8M20 3v6h-6',
   up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',link:'m10 14 4-4m-5 7-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0-1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',
   external:'M14 3h7v7m0-7L10 14M10 3H3v18h18v-7',menu:'M4 6h16M4 12h16M4 18h16',info:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 9v6m0-10v.1',
-  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',leaf:'M20 3C8 2 2 7 5 15c6 8 16 1 15-12ZM5 20 17 7',dots:'M5 12h.1m6.9 0h.1m6.9 0h.1',grip:'M8 5h.1m7.9 0h.1M8 12h.1m7.9 0h.1M8 19h.1m7.9 0h.1'
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',leaf:'M20 3C8 2 2 7 5 15c6 8 16 1 15-12ZM5 20 17 7',chat:'M20 12a8 8 0 0 1-11.5 7.2L4 20l.9-4A8 8 0 1 1 20 12ZM8.5 12h.01M12 12h.01M15.5 12h.01',dots:'M5 12h.1m6.9 0h.1m6.9 0h.1',grip:'M8 5h.1m7.9 0h.1M8 12h.1m7.9 0h.1M8 19h.1m7.9 0h.1'
 };
 export const icon=(name,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.book}"/></svg>`;
 export const link=(href,label,cls='btn btn-primary',name)=>`<a class="${cls}" href="#/${href}" ${!label.replace(/<[^>]*>/g,'').trim()?`aria-label="Open ${e(href.split(/[/?]/)[0].replace('planner','study planner').replace('progress','progress overview'))}"`:''}>${name?icon(name):''}${label}</a>`;
