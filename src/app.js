@@ -12,7 +12,7 @@ import {createSessionStore} from './api/session.js';
 import {createAuthService,formErrors} from './api/auth.js';
 import {checkHealth} from './api/client.js';
 import {KINDS} from './api/errors.js';
-import {authShell,authView,unreachableView,privacyView} from './auth-views.js';
+import {authShell,authView,unreachableView} from './auth-views.js';
 import {createCourseService} from './api/courses.js';
 import {createCourseActions} from './course-actions.js';
 import {createNotesService} from './api/notes.js';
@@ -54,7 +54,7 @@ let booting=connected,bootError=null,authNotice='',expiryTimer=null;
 V.ui.connected=connected;
 // Actions that work in connected mode so far. Everything else is connected in 10C–10H; until then it
 // is refused with a message instead of changing data that would only live in this tab.
-const CONNECTED_ACTIONS=new Set(['account-export','account-delete','menu-toggle','menu-close','modal-close','confirm-action','retry-view','clear-search','goal-edit','logout','session-retry','planner-today','planner-week','week-prev','week-next','planner-focus-time','planner-extend',
+const CONNECTED_ACTIONS=new Set(['menu-toggle','menu-close','modal-close','confirm-action','retry-view','clear-search','goal-edit','logout','session-retry','planner-today','planner-week','week-prev','week-next','planner-focus-time','planner-extend',
   'goal-back','module-add','module-edit','lesson-add','lesson-edit','notes-edit','manual-log']); // + every action in course-actions.js / notes-actions.js
 const CONNECTED_FORMS=new Set(['login-form','register-form','settings-form','course-form','import-form','goal-form','quiz-form','planner-form']);
 const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothing was changed.';
@@ -62,21 +62,10 @@ function applyAccount(result){state.settings={...state.settings,...result.settin
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
 // Called for logout, expiry and any rejected token: forget everything of that account.
 function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
-  const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':reason==='deleted'?'Your account and all of its data were deleted.':'';
+  const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':'';
   const next=reason==='expired'&&here&&!/^(login|register)/.test(here)?`?next=${encodeURIComponent(here)}`:'';
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
 function closeModalIfOpen(){if(modal.open)closeModal();}
-// Settings → Download my data (connected): the server's copy of everything, as a JSON file.
-async function exportAccount(el){if(el.disabled)return;el.disabled=true;el.setAttribute('aria-busy','true');
-  try{const data=await auth.exportAccount();download(JSON.stringify(data,null,2),`learnpath-account-${D.dateKey()}.json`);toast('Your data download is ready.');}
-  catch(error){if(error.kind!==KINDS.ABORTED)toast(error.userMessage,true);}
-  finally{el.disabled=false;el.removeAttribute('aria-busy');}}
-function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
-// Settings → Delete my account: password again, then the server deletes everything and the session ends.
-function deleteAccountForm(){return `<form id="delete-account-form" novalidate><div class="form-error" role="alert" tabindex="-1"></div><p class="dialog-description">This permanently deletes your account and everything in it: courses, notes, quiz attempts, study sessions, plans and progress. It cannot be undone. Download your data first if you want a copy.</p>${field('password','Your password *','','password','required maxlength="128" autocomplete="current-password"')}<div class="dialog-actions">${btn('modal-close','Cancel','btn btn-outline')}<button type="submit" class="btn btn-danger">Delete my account</button></div></form>`;}
-async function deleteAccount(form){if(!validation(form))return;const password=form.elements.namedItem('password').value;busy(form,true,'Deleting…');
-  try{await auth.deleteAccount(password);}
-  catch(error){if(error.kind===KINDS.ABORTED)return;busy(form,false);if(error.kind===KINDS.RATE_LIMITED){validation(form,{password:error.userMessage});return;}showApiError(form,error,{password:'password'});}}
 async function boot(){booting=true;bootError=null;render();
   checkHealth(auth.client,{timeout:90_000}).catch(()=>{}); // wakes a sleeping free backend while the learner types; result unused
   try{const result=await auth.restore();if(result){applyAccount(result);await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}}
@@ -112,7 +101,6 @@ function render(focus=false){
   if(connected){const {parts}=route(),open=['login','register'].includes(parts[0]);
     if(booting){app.innerHTML=authShell('<div class="boot-state" role="status">Opening your learning atlas…</div>');return;}
     if(bootError){app.innerHTML=authShell(unreachableView(bootError.userMessage));return;}
-    if(!session.isAuthenticated&&parts[0]==='privacy'){app.innerHTML=authShell(privacyView());document.title='Privacy — LearnPath AI';if(focus)document.querySelector('#main')?.focus({preventScroll:true});return;}
     if(!session.isAuthenticated){ // protected route guard: nothing but login/register without a session
       if(!open){const here=location.hash.replace(/^#\/?/,'');history.replaceState(null,'',`#/login${here?`?next=${encodeURIComponent(here)}`:''}`);}
       const {parts:q,params:qp}=route();app.innerHTML=authShell(authView(q[0]==='register'?'register':'login',{notice:authNotice,next:qp.get('next')||''}));
@@ -134,7 +122,6 @@ function render(focus=false){
     case 'results':content=V.resultsView(p[1]);break;
     case 'planner':content=V.plannerView(params);break;
     case 'settings':content=V.settingsView();break;
-    case 'privacy':content=privacyView({signedIn:connected});break;
     default:content=V.notFound();
   }}catch(error){console.error(error);content=`<div class="empty-state"><h1>A little detour.</h1><p>This view couldn’t be opened. Your saved work is still here.</p>${btn('retry-view','Try this view again','btn btn-primary')}${link('dashboard','Return to overview','btn btn-outline')}</div>`;}
   app.innerHTML=shell(content);mountCompanion();document.title=`${document.querySelector('h1')?.textContent||'Your Learning Atlas'} — LearnPath AI`;
@@ -184,8 +171,6 @@ async function handleAction(el){const action=el.dataset.action,{c,l,m}=getAction
   if(connected&&importUi.actions[action]){await importUi.actions[action](el,{c,l,m});return;}
   if(connected&&!CONNECTED_ACTIONS.has(action)){toast(NOT_CONNECTED_YET);return;}
   if(action==='logout'){if(progressUi?.hasActiveTimer()){confirmDialog('Save your focus session first?','Your study timer is still open. Save it to your account before logging out?',async()=>{await progressUi.stopTimer({redraw:false});auth.logout();},'Save & log out');return;}auth.logout();return;}
-  if(action==='account-export'){await exportAccount(el);return;}
-  if(action==='account-delete'){showModal('Delete your account?',deleteAccountForm(),deleteAccount);return;}
   if(action==='session-retry'){boot();return;}
   if(!connected)tickDay();
   switch(action){

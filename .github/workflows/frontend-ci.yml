@@ -119,7 +119,7 @@ jobs:
       - name: Install the backend from its lockfile
         working-directory: backend
         run: uv sync --frozen
-      - name: Plain backend → 65 live tests
+      - name: Plain backend → 64 live tests
         run: |
           export DATABASE_URL="sqlite+aiosqlite:///$RUNNER_TEMP/plain.db"
           (cd backend && uv run alembic upgrade head)

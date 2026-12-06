@@ -274,46 +274,6 @@ even for simultaneous requests), `422`.
 
 ---
 
-## Your account's data (Phase A)
-
-### `GET /api/me/export`
-**Auth:** any logged-in user; always the user in the token (no ID in the URL).
-
-Everything stored for your account as one JSON document, sent as a download
-(`Content-Disposition: attachment; filename="learnpath-export-YYYY-MM-DD.json"`,
-`Cache-Control: no-store`):
-
-| Key | Contents |
-|---|---|
-| `format`, `version`, `exported_at` | `"learnpath-account-export"`, `1`, UTC time |
-| `account` | `id`, `name`, `email`, `role`, `timezone`, `created_at`, `updated_at` (**never** the password hash) |
-| `profile` | Your learner profile (or `null`) |
-| `courses`, `modules`, `lessons`, `topics`, `lesson_topics`, `learning_path`, `playlists` | Courses **you own** and everything in them |
-| `quizzes`, `quiz_questions` | Quizzes you generated (any course you can read) |
-| `quiz_attempts`, `quiz_answers` | Your attempts |
-| `notes`, `progress`, `study_plans`, `study_plan_courses`, `plan_tasks`, `study_sessions`, `activity` | Yours only |
-| `background_tasks` | `id`, `kind`, `state`, timestamps (no internal results or errors) |
-
-Other learners' data never appears, not even their notes or progress in a course you shared.
-
-**Errors:** `401`.
-
-### `DELETE /api/me`
-**Auth:** any logged-in user. **Body:** `{ "password": "<your current password>" }` (1–128
-chars; unknown fields → `422`).
-
-Deletes the account and everything that belongs to it in one transaction (every user table
-references `users.id` with `ON DELETE CASCADE`). If you owned shared courses, other learners'
-notes, progress and attempts in those courses are deleted with them. The shared transcript
-cache (no personal data) is kept. Existing tokens stop working at once (`401`); the email can
-sign up again as a new account.
-
-**Response `204`** (no body).
-
-**Errors:** `401`; `422` with `loc: ["body","password"]`, `type: "wrong_password"`;
-`429 rate_limited` with `Retry-After`: wrong passwords count towards the same per-IP+account
-and per-IP limits as failed logins (`LOGIN_MAX_FAILURES_*`), checked before any password work.
-
 ## Courses
 
 ### `GET /api/courses`

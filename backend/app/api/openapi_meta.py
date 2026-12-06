@@ -55,12 +55,6 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
         "Auth", "Import my browser data (once)", "Moves the frontend's exported localStorage "
         "data into your account in one transaction; dry_run previews it. 409 already_imported.",
         (*AUTHED, 409)),
-    ("GET", "/api/me/export"): (
-        "Auth", "Download all my data", "Everything stored for your account as one JSON file "
-        "(never the password hash, never other learners' data).", AUTHED),
-    ("DELETE", "/api/me"): (
-        "Auth", "Delete my account", "Needs your password. Deletes the account and all of its "
-        "data at once; wrong passwords count like failed logins (429).", (*AUTHED, 429)),
     # ---- Courses ----
     ("GET", "/api/courses"): (
         "Courses", "List courses", "Your courses plus tutor-shared ones; search and filter.",
