@@ -64,7 +64,7 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | Phase | Status | Next action |
 |---|---|---|
 | 0 Recovery + audit | ✅ Done | — |
-| 1 Shishpal conversational AI | ✅ Feature-complete locally (backend 1124, frontend 267, live 65+29 passed; no real Groq calls) | Staging push + ≤ 50 real Groq calls, once approved |
+| 1 Shishpal conversational AI | ✅ Feature-complete locally (backend 1124, frontend 267, live 65+29 passed; no real Groq calls) | Push approved: waiting for migration `0009` on Neon (see “Staging release of Phase 1”), then ≤ 10 real Groq calls + browser checks |
 | 2 Core learning features | ⏳ Re-verify after Phase 1 (audit found them complete) | Regression run + targeted fixes |
 | 3 YouTube + transcripts | ◐ Paste/upload done | Preview, persistence, encoding tests |
 | 4 Auth/accounts/security | ◐ Deletion/privacy done | Password reset with mocked email (activation needs approval) |
@@ -88,6 +88,40 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 3. Password-reset email provider + sending domain; tutor-sharing option; privacy wording;
    S3 decision (all in `docs/phase-a-progress.md`).
 4. Disposable Neon branch for the restore rehearsal (dashboard action, guided step by step).
+
+## Staging release of Phase 1 (2026-12-07)
+
+Approved: push to `feature/backend`; at most 10 real Groq chat calls within the free tier.
+
+Pre-push checks (done):
+- clean working tree, branch `feature/backend`, 3 commits ahead of origin, none behind;
+- outgoing diff scanned for keys and connection strings: none;
+- production build scanned with CI's pattern: clean; no Groq key, endpoint or `groq` setting in
+  `src/` or `dist/` (the key stays on the backend; the browser only calls `/api/chat/*`);
+- migration `0009` is additive, with VARCHAR + CHECK enums (no Postgres enum types). CI applies
+  upgrade → check → downgrade → upgrade on PostgreSQL 16.
+
+**Deploy-order blocker:** Render does not run migrations. They are run by hand with the Neon URL
+(`docs/deployment.md` Step 3), and staging is at `0008`. The new code needs `0009`: without it,
+chat and `GET /api/me/export` (which now reads the chat tables) would fail. Code before `0009`
+runs unchanged on a `0009` database. So the order is:
+1. Neon branch backup;
+2. `alembic upgrade head` (you, with the Neon URL);
+3. push;
+4. verify.
+
+Browser tooling: no Playwright or Chrome MCP in the project. Google Chrome is installed, and
+`playwright-core` (driver only, kept in a scratch folder outside the repo) drives it headless with
+a fresh profile. Verified against `https://learnpath-ai.pages.dev`.
+
+VS Code Problems:
+- `Import "pytest" could not be resolved` (Pylance) is an **editor configuration** issue. The
+  workspace is opened at the parent folder, so Pylance used an interpreter without the project's
+  packages; `pytest` is installed in `backend/.venv`.
+- Fixed with a workspace `.vscode/settings.json` outside the repo that points to
+  `backend/.venv/bin/python`.
+- `"frozen_clock" is not accessed` is a hint for a pytest fixture used for its side effect: not a
+  defect.
 
 ## Phase 1 design (Shishpal)
 
