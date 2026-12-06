@@ -45,10 +45,18 @@ class GenerateNotesRequest(StrictModel):
     from_title_and_description: bool = Field(
         default=False, description="FR-2.8 fallback when there's no transcript (lower "
                                    "confidence, labelled)")
+    transcript_text: str | None = Field(
+        default=None, max_length=1_000_000,
+        description="A transcript the learner provides: pasted text or the contents of an .srt / "
+                    ".vtt caption file (timing lines and tags are removed on the server). Used "
+                    "instead of fetching from YouTube, for full-confidence notes; never shared "
+                    "with other learners. Needs at least 50 words after parsing.")
 
 
 class GeneratedNotes(NotesOut):
     transcript_status: TranscriptStatus
+    transcript_source: Literal["youtube", "provided"] | None = Field(
+        default=None, description="Where the transcript came from, when one was used")
     fallback_reason: str | None = Field(
         description="Why AI output wasn't used (timeout, schema_mismatch, ...); null if it "
                     "was, or in mock mode")

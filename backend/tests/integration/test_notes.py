@@ -263,3 +263,85 @@ async def test_sample_notes_use_the_lessons_first_template_topic(client, registe
     module2 = detail["modules"][1]["lessons"][0]           # Python-style check: single topic
     assert (await _generate(client, user, module2["id"])).json()["summary"] == \
         samples["byTopic"]["Research"]["summary"]
+
+
+# ---------- learner-provided transcripts (B6 fallback): pasted text or .srt / .vtt ----------
+
+SPOKEN = ("Variables let a program remember values. We declare them with let or const, and "
+          "const is the safer default because the name can't be pointed at something else "
+          "later. Use let only when the value really has to change, for example a counter in a "
+          "loop. Names should describe what the value means, not its type.")
+CAPTIONS = "WEBVTT\n\n" + "".join(
+    f"00:00:{i:02d}.000 --> 00:00:{i + 1:02d}.000\n<v Tutor>{sentence}.</v>\n\n"
+    for i, sentence in enumerate(SPOKEN.rstrip(".").split(". ")))
+
+
+async def _no_transcript_lesson(client, user, js_course):
+    course_id, lessons = await js_course(user)
+    return (await client.post(f"/api/courses/{course_id}/lessons", headers=user["headers"],
+                              json={"module_id": lessons[0]["module_id"], "title": "Variables",
+                                    "video_url": "https://www.youtube.com/watch?v=zzzzzzzzzzz",
+                                    "topics": ["Variables"]})).json()
+
+
+async def test_a_provided_caption_file_gives_full_confidence_ai_notes(client, register,
+                                                                      js_course, fake_ai, session):
+    user = await register()
+    lesson = await _no_transcript_lesson(client, user, js_course)
+    assert (await _generate(client, user, lesson["id"])).status_code == 409   # nothing fetched
+
+    fake_ai.responses["notes"] = AI_NOTES
+    response = await _generate(client, user, lesson["id"], transcript_text=CAPTIONS)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["source"], body["low_confidence"]) == ("ai", False)
+    assert (body["transcript_status"], body["transcript_source"]) == ("available", "provided")
+    sent = fake_ai.calls[-1]["user"]
+    assert "const is the safer default" in sent and "-->" not in sent and "<v Tutor>" not in sent
+    assert "No transcript is available" not in sent
+    # Never written to the shared per-video cache: other learners can't receive it.
+    row = await session.scalar(select(Transcript).where(Transcript.video_id == "zzzzzzzzzzz"))
+    assert row is None or row.text is None
+
+
+async def test_pasted_text_works_and_youtube_source_is_reported(client, register, js_course,
+                                                                fake_ai, transcripts):
+    user = await register()
+    lesson = await _no_transcript_lesson(client, user, js_course)
+    fake_ai.responses["notes"] = AI_NOTES
+    pasted = await _generate(client, user, lesson["id"], transcript_text="0:00\n" + SPOKEN)
+    assert pasted.json()["transcript_source"] == "provided"
+
+    course_id, lessons = await js_course(user)          # a lesson YouTube has a transcript for
+    transcripts[JS_VIDEO] = SPOKEN
+    fetched = (await _generate(client, user, lessons[0]["id"])).json()
+    assert fetched["transcript_source"] == "youtube"
+
+
+async def test_a_too_short_or_empty_transcript_is_refused_before_any_ai_call(
+        client, register, js_course, fake_ai):
+    user = await register()
+    lesson = await _no_transcript_lesson(client, user, js_course)
+    fake_ai.responses["notes"] = AI_NOTES
+    for text in ("", "WEBVTT\n\n00:00.000 --> 00:01.000\nHi.", "only a few words here"):
+        response = await _generate(client, user, lesson["id"], transcript_text=text)
+        assert response.status_code == 422
+        detail = response.json()["error"]["details"][0]
+        assert detail["loc"] == ["body", "transcript_text"]
+        assert detail["type"] == "transcript_too_short"
+    assert fake_ai.calls == []
+    too_big = await _generate(client, user, lesson["id"], transcript_text="x " * 600_000)
+    assert too_big.status_code == 422
+
+
+async def test_a_provided_transcript_still_respects_edit_confirmation(client, register,
+                                                                      js_course, fake_ai):
+    user = await register()
+    lesson = await _no_transcript_lesson(client, user, js_course)
+    await client.patch(f"/api/lessons/{lesson['id']}/notes", headers=user["headers"],
+                       json={"summary": "My own words."})
+    fake_ai.responses["notes"] = AI_NOTES
+    blocked = await _generate(client, user, lesson["id"], transcript_text=SPOKEN)
+    assert blocked.json()["error"]["code"] == "confirmation_required"
+    replaced = await _generate(client, user, lesson["id"], transcript_text=SPOKEN, confirm=True)
+    assert replaced.status_code == 200 and replaced.json()["can_undo"] is True

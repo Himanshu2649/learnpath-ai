@@ -23,8 +23,32 @@ const FALLBACK_TEXT = {
   timeout: 'the AI service took too long',
 };
 
+// A learner-provided transcript (B6: YouTube blocks transcript requests from the server).
+export const TRANSCRIPT_FILE_MAX_BYTES = 1_000_000;
+export const TRANSCRIPT_FILE_ACCEPT = '.srt,.vtt,.txt,text/vtt,text/plain,application/x-subrip';
+
+// The dialog's form. Plain markup with the app's existing classes (field, form-control,
+// field-help, dialog-actions), so it looks like every other form in the atlas.
+export function transcriptForm({ replacesEdits = false } = {}) {
+  return `<form id="transcript-form" novalidate><div class="form-error" role="alert" tabindex="-1"></div>
+<p class="field-help">Paste this lesson’s transcript (for example from YouTube’s “Show transcript”), or choose a caption file. Time stamps and caption numbers are removed for you. The text is used only to write your notes and is never shared with other learners.</p>
+<div class="field"><label for="transcript-file">Caption file (.srt, .vtt or .txt, optional)</label><input class="form-control" id="transcript-file" name="transcript-file" type="file" accept="${TRANSCRIPT_FILE_ACCEPT}" aria-describedby="transcript-file-error"><span class="field-error" id="transcript-file-error" role="status"></span></div>
+<div class="field"><label for="transcript">Transcript *</label><textarea class="form-control" id="transcript" name="transcript" rows="8" required maxlength="1000000" aria-describedby="transcript-error"></textarea><span class="field-error" id="transcript-error"></span></div>
+${replacesEdits ? '<p class="field-help">This replaces your edited notes. The current version is kept for one undo.</p>' : ''}<div class="dialog-actions"><button type="button" class="btn btn-outline" data-action="modal-close">Cancel</button><button class="btn btn-primary" type="submit">Generate notes from this transcript</button></div></form>`;
+}
+
+// A chosen caption file → its text, or a learner-friendly problem. Never uploads anything:
+// the text goes into the textarea, where the learner can check it before sending.
+export async function readTranscriptFile(file) {
+  if (!file) return { text: '' };
+  if (!/\.(srt|vtt|txt)$/i.test(file.name || '')) return { error: 'Choose an .srt, .vtt or .txt file.' };
+  if (file.size > TRANSCRIPT_FILE_MAX_BYTES) return { error: 'This file is larger than 1 MB. Choose a smaller caption file or paste the text.' };
+  try { return { text: await file.text() }; }
+  catch { return { error: 'This file couldn’t be read. Try another file or paste the text.' }; }
+}
+
 export function createNotesActions(deps) {
-  const { V, notes: api, toast, render, confirmDialog, closeModal, busy, showApiError, route } = deps;
+  const { V, notes: api, toast, render, confirmDialog, closeModal, busy, showApiError, route, showModal } = deps;
   let load = null;                          // { lessonId, controller } of the notes being loaded
   const drafts = {};                        // unsaved editor text per lesson (kept if saving fails)
   const ui = id => (V.ui.notes ||= {})[id] || ((V.ui.notes[id] = {}));
@@ -89,8 +113,51 @@ export function createNotesActions(deps) {
     }
   }
 
+  // "Use my own transcript": paste text or pick an .srt / .vtt / .txt file, then generate.
+  function openTranscript(c, l) {
+    if (!showModal) return;
+    showModal('Use your own transcript.', transcriptForm({ replacesEdits: Boolean(l.notes?.editedAt) }),
+      form => fromTranscript(form, c, l));
+    const doc = globalThis.document;
+    const input = doc?.querySelector('#transcript-file');
+    input?.addEventListener('change', async () => {
+      const status = doc.querySelector('#transcript-file-error');
+      const { text, error } = await readTranscriptFile(input.files?.[0]);
+      if (status) status.textContent = error || (text ? `Loaded ${input.files[0].name}. Check the text below, then generate.` : '');
+      if (text) doc.querySelector('#transcript').value = text;
+    });
+  }
+
+  async function fromTranscript(form, c, l) {
+    const text = form.querySelector('#transcript')?.value || '';
+    if (!text.trim()) {
+      showApiError(form, { kind: KINDS.VALIDATION, fieldErrors: { transcript_text: 'Paste a transcript or choose a caption file.' } },
+        { transcript_text: 'transcript' });
+      return;
+    }
+    const state = ui(l.id);
+    if (state.busy) { toast('Your notes are already being generated.'); return; }
+    state.busy = true; state.error = null;
+    busy(form, true, 'Generating…');
+    try {
+      const result = await api.generate(l.id, { transcriptText: text, confirm: Boolean(l.notes?.editedAt) });
+      l.notes = result.notes;
+      state.status = 'ready'; state.transcriptStatus = result.transcriptStatus;
+      closeModal();
+      toast(message(result, 'all'));
+    } catch (error) {
+      if (error.kind === KINDS.ABORTED) return;
+      busy(form, false);
+      showApiError(form, error, { transcript_text: 'transcript' });
+    } finally {
+      state.busy = false;
+      if (route().parts[2] === l.id) render();
+    }
+  }
+
   function message(result, section) {
     const what = section === 'all' ? 'Your notes are ready' : 'This section is refreshed';
+    if (result.source === 'ai' && result.transcriptSource === 'provided') return `${what}, generated by AI from the transcript you provided.`;
     if (result.source === 'ai') {
       return result.notes.lowerConfidence
         ? `${what}, generated by AI from the title and description (lower confidence). Please review them.`
@@ -122,6 +189,7 @@ export function createNotesActions(deps) {
       finally { state.busy = false; if (route().parts[2] === l.id) render(); }
     },
     'notes-retry': (el, { l }) => { if (!l) return; ui(l.id).status = undefined; onRoute(); },
+    'notes-transcript': (el, { c, l }) => { if (l) openTranscript(c, l); },
   };
 
   // The notes editor (the existing dialog). Saving waits for the server; on failure the dialog

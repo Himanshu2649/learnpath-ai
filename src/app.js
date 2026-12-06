@@ -273,6 +273,6 @@ if(connected){importUi=createImportActions({V,imports:importApi,auth,storage:glo
   plannerUi=createPlannerActions({state,V,planner:plannerApi,toast,render,confirmDialog,busy,showApiError,refreshCourse:id=>courseUi.refresh(id),onChange:()=>progressUi.changed()});
   quizUi=createQuizActions({state,V,quizzes:quizApi,auth,toast,render,navigate,confirmDialog,route,renderTrend:V.trend,onChange:()=>progressUi.changed()});
   progressUi=createProgressActions({state,V,progress:progressApi,auth,toast,render,route,confirmDialog,closeModal,refreshCourse:id=>courseUi.refresh(id),localDate:()=>localDateKey(new Date().toISOString(),session.user?.timezone||state.settings.timezone||'UTC')});
-  notesUi=createNotesActions({V,notes:notesApi,toast,render,confirmDialog,closeModal,busy,showApiError,route});V.ui.transcriptText=notesUi.transcriptText;
+  notesUi=createNotesActions({V,notes:notesApi,toast,render,confirmDialog,closeModal,busy,showApiError,route,showModal});V.ui.transcriptText=notesUi.transcriptText;
   window.addEventListener('beforeunload',event=>{if(notesUi.hasUnsaved()){event.preventDefault();event.returnValue='You have unsaved notes.';}});
   courseUi=createCourseActions({state,V,courses:courseApi,auth,toast,render,navigate,confirmDialog,closeModal,busy,showApiError,applyAccount,route,e,validation});boot();}else render();

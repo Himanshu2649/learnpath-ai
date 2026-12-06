@@ -76,6 +76,20 @@ test('No transcript: 409 no_transcript with the status; title & description is l
   assert.match(result.notes.summary, /from the title/);           // not claimed to be from a transcript
 });
 
+test('Your own transcript (a .vtt file): parsed on the server, full-confidence AI notes; too short is a 422', { skip }, async () => {
+  const course = await asha.courses.create({ title: 'Own transcript', subject: 'Web development', description: 'x', difficulty: 'Beginner' });
+  const module = await asha.courses.addModule(course.id, 'M');
+  const lesson = await asha.courses.addLesson(course.id, { module_id: module.id, title: 'Captions lesson', video_url: 'https://vimeo.com/76979871', video_minutes: 5, topics: ['Variables'] });
+  const cue = (i, text) => `00:00:${String(i).padStart(2, '0')}.000 --> 00:00:${String(i + 1).padStart(2, '0')}.000\n<v Tutor>${text}</v>\n\n`;
+  const vtt = 'WEBVTT\n\n' + Array.from({ length: 12 }, (_, i) => cue(i, `Sentence ${i} about variables, values and names in a program.`)).join('');
+  await assert.rejects(asha.notes.generate(lesson.id, { transcriptText: 'WEBVTT\n\n' + cue(0, 'Too short.') }),
+    err => err.kind === KINDS.VALIDATION && /at least 50/.test(err.fieldErrors.transcript_text));
+  const result = await asha.notes.generate(lesson.id, { transcriptText: vtt });
+  assert.deepEqual([result.source, result.transcriptStatus, result.transcriptSource], ['ai', 'available', 'provided']);
+  assert.equal(result.notes.lowerConfidence, false);
+  assert.match(result.notes.summary, /from the video transcript/);   // the fake AI saw a transcript
+});
+
 test('Manual notes: written from scratch, edited, persisted, then regenerate needs confirmation', { skip }, async () => {
   const written = await asha.notes.save(lessons.manual.id, { summary: 'My own words.', keyConcepts: 'Binding | A name for a value | Variables',
     takeaways: 'One\nTwo', revisionNotes: '## Mine', practiceTasks: '' }, ['Variables']);

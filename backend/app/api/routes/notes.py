@@ -6,7 +6,8 @@
 
 Where the content comes from:
     transcript available  → AI notes from the transcript (sample notes in mock mode or on any
-                            AI failure)
+                            AI failure). The learner may provide one (`transcript_text`: pasted
+                            text or an .srt/.vtt file); otherwise YouTube's is fetched
     template lesson       → the frontend's pre-written sample notes (no transcript needed)
     otherwise             → 409 no_transcript (FR-2.8), unless from_title_and_description:
                             AI notes from title/description, labelled low confidence
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.client import JSONProvider, get_ai_provider
 from app.ai.generation import ai_or_fallback
 from app.api.access import get_lesson
+from app.core.config import get_settings
 from app.core.deps import CurrentUser, SessionDep
 from app.core.errors import Conflict, NotFound, Unprocessable
 from app.core.rate_limit import GenerationUser
@@ -35,6 +37,7 @@ from app.schemas.notes import (
     NotesOut,
     NotesUpdate,
 )
+from app.services.captions import caption_text, transcript_problem
 from app.services.markdown_render import render_markdown
 from app.services.notes_generator import (
     Concept,
@@ -47,7 +50,7 @@ from app.services.notes_generator import (
     sample_notes,
 )
 from app.services.path_generator import subject_key, template_topic_order
-from app.services.transcript_service import get_transcript
+from app.services.transcript_service import TranscriptResult, clean_transcript, get_transcript
 
 router = APIRouter(prefix="/api")
 ProviderDep = Depends(get_ai_provider)
@@ -139,7 +142,20 @@ async def generate_notes(lesson_id: uuid.UUID, body: GenerateNotesRequest, user:
         raise Conflict("These notes have your edits. Send confirm=true to replace them; the "
                        "current version is kept for one Undo.", code="confirmation_required")
 
-    transcript = await get_transcript(session, lesson.video_url)
+    if body.transcript_text is not None:
+        # The learner's own transcript (pasted, or an .srt/.vtt file): parsed and cleaned like
+        # YouTube's, used for this generation only, never put in the shared transcript cache.
+        text = clean_transcript(caption_text(body.transcript_text),
+                                get_settings().transcript_max_chars)
+        problem = transcript_problem(text)
+        if problem:
+            raise Unprocessable(problem, details=[{"loc": ["body", "transcript_text"],
+                                                   "msg": problem, "type": "transcript_too_short"}])
+        transcript, transcript_source = TranscriptResult(TranscriptStatus.AVAILABLE, text), \
+            "provided"
+    else:
+        transcript = await get_transcript(session, lesson.video_url)
+        transcript_source = "youtube" if transcript.status == TranscriptStatus.AVAILABLE else None
     has_transcript = transcript.status == TranscriptStatus.AVAILABLE
     low_confidence = False
     if not has_transcript and not lesson.sample:
@@ -178,6 +194,7 @@ async def generate_notes(lesson_id: uuid.UUID, body: GenerateNotesRequest, user:
     await session.commit()
     return GeneratedNotes(**await notes_out(session, user, notes),
                           transcript_status=transcript.status,
+                          transcript_source=transcript_source,
                           fallback_reason=outcome.fallback_reason, model=outcome.model)
 
 

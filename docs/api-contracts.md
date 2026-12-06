@@ -1055,11 +1055,13 @@ Notes are **per learner**: on a tutor's shared course each learner has their own
 | `section` | `all` \| `summary` \| `key_concepts` \| `takeaways` \| `revision_notes` \| `practice_tasks` | Default `all`. A single section needs existing notes (`422 no_notes`) and replaces only that section (FR-2.7) |
 | `confirm` | bool | Required when your notes are edited → else `409 confirmation_required` |
 | `from_title_and_description` | bool | FR-2.8 fallback when there's no transcript |
+| `transcript_text` | string \| null | Optional, ≤ 1,000,000 chars. A transcript you provide: pasted text or the contents of an `.srt` / `.vtt` caption file. Used **instead of** fetching from YouTube. The server removes WebVTT headers, NOTE/STYLE/REGION blocks, cue numbers and identifiers, timing lines, inline tags and leading time stamps, then cleans it like a YouTube transcript (capped at `TRANSCRIPT_MAX_CHARS`). Fewer than 50 words after parsing → `422` with `type: "transcript_too_short"` at `loc: ["body","transcript_text"]`, before any AI call. **Never stored** in the shared transcript cache |
 
 **Where the content comes from:**
 
 | Lesson | Result |
 |---|---|
+| `transcript_text` given (and long enough) | AI notes from that transcript, full confidence (`transcript_source: "provided"`); mock mode or AI failure → sample notes |
 | Transcript available | AI notes from the transcript (`source: "ai"`); mock mode or AI failure → sample notes |
 | Template (sample) lesson, no transcript | The frontend's pre-written sample notes (`source: "sample"`) |
 | Other lesson, no transcript | **`409 no_transcript`**, `details: {"transcript_status": …}`: write notes manually (`PATCH`) or resend with `from_title_and_description: true` → AI notes from title/description/objectives, **`low_confidence: true`** |
@@ -1070,7 +1072,8 @@ with one of the lesson's topics (unknown topic → the lesson's first topic).
 
 Replacing existing notes keeps the previous version for **one Undo**.
 
-**Response `200`:** `NotesOut` + `"transcript_status"`, `"fallback_reason"`, `"model"`.
+**Response `200`:** `NotesOut` + `"transcript_status"`, `"transcript_source"` (`"youtube"`,
+`"provided"` or `null` when no transcript was used), `"fallback_reason"`, `"model"`.
 
 ### `PATCH /api/lessons/{lesson_id}/notes`
 **Auth:** anyone who can read the lesson (edits only your own notes). Either:

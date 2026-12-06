@@ -1,7 +1,7 @@
 // Phase 10D: what the connected notes buttons and editor do — fake service, stand-in UI helpers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNotesActions } from '../src/notes-actions.js';
+import { createNotesActions, readTranscriptFile, transcriptForm, TRANSCRIPT_FILE_MAX_BYTES } from '../src/notes-actions.js';
 import { ApiError, KINDS } from '../src/api/errors.js';
 
 const note = (extra = {}) => ({ summary: 'S', keyConcepts: [], takeaways: [], revisionNotes: '', practiceTasks: [], source: 'ai',
@@ -160,4 +160,68 @@ test('Logout resets notes state and drops drafts', () => {
   actions.reset();
   assert.deepEqual(V.ui.notes, {});
   assert.equal(actions.hasUnsaved(), false);
+});
+
+// ---------- Use my own transcript (paste / .srt / .vtt) ----------
+
+function transcriptHarness(api) {
+  const opened = [];
+  const h = harness(api);
+  const actions = createNotesActions({ V: h.V, notes: api, toast: m => h.log.toasts.push([m]), render: () => {},
+    confirmDialog: () => {}, closeModal: () => { h.log.closed++; }, busy: (f, on) => h.log.busy.push(on),
+    showApiError: (f, error, fields) => h.log.errors.push([error.code || error.kind, error.fieldErrors, fields]),
+    route: () => ({ parts: h.log.hash.split('/') }), showModal: (title, html, submit) => opened.push({ title, html, submit }) });
+  const form = text => ({ querySelector: sel => (sel === '#transcript' ? { value: text } : null) });
+  return { ...h, actions, opened, form };
+}
+
+test('The transcript dialog sends the text; the notes are announced as from your transcript', async () => {
+  const sent = [];
+  const t = transcriptHarness({ generate: async (id, opts) => { sent.push([id, opts]);
+    return { notes: note(), source: 'ai', transcriptStatus: 'available', transcriptSource: 'provided', fallbackReason: null }; } });
+  await t.actions.actions['notes-transcript'](button(), { c: t.course, l: t.lesson });
+  assert.equal(t.opened.length, 1);
+  assert.match(t.opened[0].html, /accept="\.srt,\.vtt,\.txt/);
+  await t.opened[0].submit(t.form('WEBVTT\n\n00:00.000 --> 00:01.000\nHello'));
+  assert.deepEqual(sent, [['l1', { transcriptText: 'WEBVTT\n\n00:00.000 --> 00:01.000\nHello', confirm: false }]]);
+  assert.equal(t.log.closed, 1);
+  assert.match(t.log.toasts.at(-1)[0], /from the transcript you provided/);
+  assert.equal(t.lesson.notes.source, 'ai');
+});
+
+test('An empty transcript is refused in the form; a server 422 stays in the dialog', async () => {
+  let calls = 0;
+  const t = transcriptHarness({ generate: async () => { calls++;
+    throw new ApiError({ kind: KINDS.VALIDATION, status: 422, code: 'validation_error', message: 'short',
+      details: [{ loc: ['body', 'transcript_text'], msg: 'The transcript has 2 words; at least 50 are needed for notes.' }] }); } });
+  await t.actions.actions['notes-transcript'](button(), { c: t.course, l: t.lesson });
+  await t.opened[0].submit(t.form('   '));
+  assert.equal(calls, 0);
+  assert.deepEqual(t.log.errors.at(-1)[1], { transcript_text: 'Paste a transcript or choose a caption file.' });
+  await t.opened[0].submit(t.form('two words'));
+  assert.equal(calls, 1);
+  assert.equal(t.log.closed, 0);
+  assert.match(t.log.errors.at(-1)[1].transcript_text, /at least 50/);
+  assert.equal(t.V.ui.notes.l1.busy, false);
+});
+
+test('Edited notes: the dialog says they will be replaced and sends confirm=true', async () => {
+  const sent = [];
+  const t = transcriptHarness({ generate: async (id, opts) => { sent.push(opts); return { notes: note(), source: 'ai', transcriptSource: 'provided' }; } });
+  t.lesson.notes = note({ editedAt: '2026-12-01' });
+  await t.actions.actions['notes-transcript'](button(), { c: t.course, l: t.lesson });
+  assert.match(t.opened[0].html, /replaces your edited notes/);
+  await t.opened[0].submit(t.form('text'));
+  assert.equal(sent[0].confirm, true);
+});
+
+test('Caption files: only .srt/.vtt/.txt up to 1 MB are read, and nothing is uploaded', async () => {
+  const file = (name, text, size) => ({ name, size: size ?? text.length, text: async () => text });
+  assert.deepEqual(await readTranscriptFile(file('a.vtt', 'WEBVTT')), { text: 'WEBVTT' });
+  assert.deepEqual(await readTranscriptFile(file('A.SRT', '1')), { text: '1' });
+  assert.match((await readTranscriptFile(file('a.pdf', 'x'))).error, /\.srt, \.vtt or \.txt/);
+  assert.match((await readTranscriptFile(file('a.srt', 'x', TRANSCRIPT_FILE_MAX_BYTES + 1))).error, /larger than 1 MB/);
+  assert.match((await readTranscriptFile({ name: 'a.srt', size: 1, text: async () => { throw new Error('x'); } })).error, /couldn’t be read/);
+  assert.deepEqual(await readTranscriptFile(null), { text: '' });
+  assert.doesNotMatch(transcriptForm(), /replaces your edited notes/);
 });

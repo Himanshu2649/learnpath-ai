@@ -64,12 +64,15 @@ export function createNotesService(auth) {
       }
     },
     // Returns {notes, source, transcriptStatus, fallbackReason, model}. AI can take a while.
-    async generate(lessonId, { section = 'all', confirm = false, fromTitleAndDescription = false } = {}) {
+    // `transcriptText`: a transcript the learner pasted or loaded from an .srt / .vtt file; the
+    // server parses it and uses it instead of YouTube's (never shared with other learners).
+    async generate(lessonId, { section = 'all', confirm = false, fromTitleAndDescription = false, transcriptText } = {}) {
       const body = { section: SECTIONS[section] || section, confirm, from_title_and_description: fromTitleAndDescription };
+      if (transcriptText !== undefined) body.transcript_text = String(transcriptText);
       const result = await call(session => client.post(`/api/lessons/${lessonId}/generate-notes`, body,
         { signal: session, timeout: LONG_TIMEOUT_MS }));
       return { notes: toFrontendNotes(result), source: result.source, transcriptStatus: result.transcript_status,
-        fallbackReason: result.fallback_reason, model: result.model };
+        transcriptSource: result.transcript_source || null, fallbackReason: result.fallback_reason, model: result.model };
     },
     save: (lessonId, fields, lessonTopics) =>
       call(session => client.patch(`/api/lessons/${lessonId}/notes`, toNotesPatch(fields, lessonTopics), { signal: session }))

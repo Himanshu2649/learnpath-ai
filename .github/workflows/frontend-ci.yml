@@ -129,7 +129,7 @@ jobs:
             LEARNPATH_LIVE_API=http://127.0.0.1:8010 LEARNPATH_LIVE_JWT_SECRET="$JWT_SECRET" \
               node --test --test-concurrency=1 "tests/$f.test.js"
           done
-      - name: Fake-AI backend → 23 live tests
+      - name: Fake-AI backend → 24 live tests
         run: |
           export DATABASE_URL="sqlite+aiosqlite:///$RUNNER_TEMP/ai.db"
           (cd backend && uv run alembic upgrade head)

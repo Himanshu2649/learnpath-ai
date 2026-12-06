@@ -107,3 +107,14 @@ test('Safe Markdown: AI text can’t inject HTML, scripts or links', () => {
   assert.ok(html.includes('&lt;img') && html.includes('&lt;script&gt;'));
   assert.ok(html.includes('<strong>bold</strong>'));            // the formatting it does support
 });
+
+test('A provided transcript is sent as transcript_text; the reply says where the transcript came from', async () => {
+  const { notes, calls } = setup({ 'POST /api/lessons/l1/generate-notes': () =>
+    json(200, { ...NOTES, transcript_status: 'available', transcript_source: 'provided', fallback_reason: null, model: 'm' }) });
+  const result = await notes.generate('l1', { transcriptText: '1\n00:00:01,000 --> 00:00:02,000\nHi' });
+  assert.deepEqual(calls[0].body, { section: 'all', confirm: false, from_title_and_description: false,
+    transcript_text: '1\n00:00:01,000 --> 00:00:02,000\nHi' });
+  assert.equal(result.transcriptSource, 'provided');
+  await notes.generate('l1');
+  assert.equal('transcript_text' in calls[1].body, false);   // not sent unless given
+});
