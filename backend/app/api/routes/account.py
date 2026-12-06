@@ -8,7 +8,8 @@ Like /api/me/profile there is no ID in the URL: both act only on the user in the
 Export: your account (never the password hash), profile, the courses you own with their
 modules, lessons, topics, learning path and playlists, the quizzes you generated, and your own
 notes, progress, quiz attempts, study plans, study sessions, activity and background-task
-states. Other learners' data never appears, even in a course you shared with them.
+states, and your Shishpal conversations. Other learners' data never appears, even in a course
+you shared with them.
 
 Delete: needs your password again (a stolen token alone can't erase the account). A wrong
 password counts towards the same limits as a failed login. Every table that belongs to a user
@@ -34,6 +35,8 @@ from app.core.time import now_utc
 from app.models import (
     ActivityEvent,
     BackgroundTask,
+    ChatConversation,
+    ChatMessage,
     Course,
     LearnerProfile,
     LearningPathNode,
@@ -119,6 +122,10 @@ async def export_account(user: CurrentUser, session: SessionDep) -> Response:
         "plan_tasks": await _rows(session, PlanTask, PlanTask.plan_id.in_(my_plans)),
         "study_sessions": await _rows(session, StudySession, StudySession.user_id == user.id),
         "activity": await _rows(session, ActivityEvent, ActivityEvent.user_id == user.id),
+        "chat_conversations": await _rows(session, ChatConversation,
+                                          ChatConversation.user_id == user.id),
+        "chat_messages": await _rows(session, ChatMessage, ChatMessage.conversation_id.in_(
+            select(ChatConversation.id).where(ChatConversation.user_id == user.id))),
         "background_tasks": await _rows(session, BackgroundTask,
                                         BackgroundTask.user_id == user.id, fields=_TASK_FIELDS),
     }

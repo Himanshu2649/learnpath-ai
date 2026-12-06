@@ -151,15 +151,31 @@ class FakeProvider:
             raise AssertionError(f"FakeProvider has no response for task {task!r}")
         return AIResult(data=response, model=self.model, latency_ms=1, total_tokens=10)
 
+    async def complete_chat(self, *, messages: list, max_tokens: int):
+        """Shishpal: `responses["chat"]` is text, a callable(messages) → text, or an exception."""
+        from app.ai.client import ChatResult
+
+        self.calls.append({"task": "chat", "messages": messages, "max_tokens": max_tokens})
+        response = self.responses.get("chat")
+        if callable(response):
+            response = response(messages)
+        if isinstance(response, Exception):
+            raise response
+        if response is None:
+            raise AssertionError("FakeProvider has no response for task 'chat'")
+        return ChatResult(text=response, model=self.model, latency_ms=1, total_tokens=10)
+
 
 @pytest.fixture
 def fake_ai(app):
-    from app.ai.client import get_ai_provider
+    from app.ai.client import get_ai_provider, get_chat_provider
 
     provider = FakeProvider()
     app.dependency_overrides[get_ai_provider] = lambda: provider
+    app.dependency_overrides[get_chat_provider] = lambda: provider
     yield provider
     app.dependency_overrides.pop(get_ai_provider, None)
+    app.dependency_overrides.pop(get_chat_provider, None)
 
 
 @pytest.fixture(autouse=True)
@@ -185,10 +201,13 @@ def transcripts(monkeypatch):
 @pytest.fixture(autouse=True)
 def _reset_rate_limits():
     from app.core.rate_limit import limiter
+    from app.services import chat_service
 
     limiter.reset()
+    chat_service.reset_state()
     yield
     limiter.reset()
+    chat_service.reset_state()
 
 
 @pytest.fixture(autouse=True)

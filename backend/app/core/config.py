@@ -55,6 +55,17 @@ class Settings(BaseSettings):
     ai_max_retries: int = Field(default=2, ge=0, le=5)   # retries on timeouts, 429 and 5xx
     ai_max_output_tokens: int = Field(default=2048, ge=256, le=8192)
     ai_rate_limit_per_minute: int = Field(default=10, ge=1)   # per user, costly operations
+    # ---- Shishpal chat (Phase 1; docs/shishpal.md) ----
+    # Empty = use GROQ_MODEL. Any chat model your Groq key can use.
+    chat_model: str = ""
+    chat_max_input_chars: int = Field(default=2000, ge=100, le=8000)      # one learner message
+    chat_max_output_tokens: int = Field(default=1024, ge=128, le=4096)    # one reply
+    chat_history_messages: int = Field(default=12, ge=2, le=40)           # earlier turns sent
+    chat_rate_limit_per_minute: int = Field(default=6, ge=1, le=120)      # per user
+    chat_daily_limit_per_user: int = Field(default=100, ge=1, le=10_000)  # per user, UTC day
+    chat_daily_global_limit: int = Field(default=1000, ge=1, le=1_000_000)  # whole process
+    chat_max_concurrent: int = Field(default=4, ge=1, le=64)              # AI calls at once
+    chat_max_conversations: int = Field(default=50, ge=1, le=1000)        # kept per user
     # Failed logins per window (Phase 10B): per client IP + account, and per client IP.
     login_max_failures_per_account_ip: int = Field(default=5, ge=1, le=100)
     login_max_failures_per_ip: int = Field(default=20, ge=1, le=1000)

@@ -48,6 +48,7 @@ BODIES = {
                                                       "deadline": "2030-01-20"},
     ("PATCH", "/api/plan-tasks/{task_id}"): {"status": "done"},
     ("POST", "/api/study-plans/{plan_id}/revision-tasks"): {"topic_id": "{topic_id}"},
+    ("POST", "/api/chat/conversations/{conversation_id}/retry"): {},
 }
 
 
@@ -78,10 +79,14 @@ async def world(client, register, build, playlists):
     lesson = detail["modules"][0]["lessons"][0]
     topic = quiz["questions"][0]["topic_id"]
     plan = (await client.get(f"/api/study-plans/{plan['id']}", headers=h)).json()
+    # Mock AI mode: the offline helper answers, so the owner's retry is a real, allowed request.
+    chat = (await client.post("/api/chat/messages", headers=h,
+                              json={"content": "My private question"})).json()
     return {"owner": owner, "params": {
         "course_id": course, "module_id": detail["modules"][0]["id"], "lesson_id": lesson["id"],
         "quiz_id": quiz["id"], "plan_id": plan["id"], "task_id": None, "topic_id": topic,
-        "session_id": session_row["id"], "attempt_id": attempt["id"]},
+        "session_id": session_row["id"], "attempt_id": attempt["id"],
+        "conversation_id": chat["conversation"]["id"]},
         "plan_task": plan["tasks"][0]["id"],
         "background_task": started["task_id"]}
 
@@ -154,6 +159,9 @@ async def test_the_owner_still_sees_their_data_after_the_attacks(client, registe
     assert notes.status_code in (200, 404)        # the imported lesson may have no notes yet
     sessions = (await client.get("/api/study-sessions", headers=h)).json()
     assert [s["id"] for s in sessions] == [p["session_id"]]
+    conversation = (await client.get(f"/api/chat/conversations/{p['conversation_id']}",
+                                     headers=h)).json()
+    assert conversation["messages"][0]["content"] == "My private question"
 
 
 def _token(**claims) -> str:

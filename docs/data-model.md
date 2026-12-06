@@ -2,7 +2,7 @@
 
 The backend stores everything in PostgreSQL 16 (SQLite for quick local runs and tests) through
 async SQLAlchemy 2 models in `backend/app/models/`. Alembic migrations in
-`backend/alembic/versions/` (`0001`–`0008`) create the schema; CI checks that the models and
+`backend/alembic/versions/` (`0001`–`0009`) create the schema; CI checks that the models and
 migrations agree (`alembic check`). The frontend's **demo mode** keeps its own copy of the same
 concepts in one localStorage document (`learnpath:atlas:v3`, `src/store.js`).
 
@@ -24,7 +24,8 @@ users ─1:1─ learner_profiles
   │        └─< study_plan_courses        (the courses in a combined plan)
   ├─< study_sessions    (course / lesson SET NULL when those are deleted)
   ├─< activity_events
-  └─< background_tasks  (playlist imports, the one-time browser-data import)
+  ├─< background_tasks  (playlist imports, the one-time browser-data import)
+  └─< chat_conversations ─< chat_messages   (Shishpal; docs/shishpal.md)
 
 transcripts             (shared cache by YouTube video_id; no user, no personal data)
 ```
@@ -86,6 +87,32 @@ Constraints: `ck_activity_events_activity_type` check `activity_events.type IN (
 | `updated_at` | DATETIME | no |  |
 
 Constraints: `ck_background_tasks_task_state` check `background_tasks.state IN ('queued', 'running', 'succeeded', 'failed')`; unique index `uq_background_tasks_one_local_import` (user_id)
+
+### `chat_conversations`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `user_id` | CHAR(32) | no | → `users.id` ON DELETE CASCADE |
+| `title` | VARCHAR(120) | no |  |
+| `id` | CHAR(32) | no | PK |
+| `created_at` | DATETIME | no |  |
+| `updated_at` | DATETIME | no |  |
+
+### `chat_messages`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `conversation_id` | CHAR(32) | no | → `chat_conversations.id` ON DELETE CASCADE |
+| `role` | VARCHAR(32) | no |  |
+| `content` | TEXT | no |  |
+| `source` | VARCHAR(32) | yes |  |
+| `model` | VARCHAR(120) | yes |  |
+| `fallback_reason` | VARCHAR(40) | yes |  |
+| `id` | CHAR(32) | no | PK |
+| `created_at` | DATETIME | no |  |
+| `updated_at` | DATETIME | no |  |
+
+Constraints: `ck_chat_messages_chat_role` check `chat_messages.role IN ('user', 'assistant')`; `ck_chat_messages_chat_source` check `chat_messages.source IN ('ai', 'fallback')`
 
 ### `courses`
 

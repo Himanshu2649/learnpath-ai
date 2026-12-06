@@ -15,7 +15,7 @@ SECRET_PROMPT = "PRIVATE-TRANSCRIPT-TEXT"
 
 def settings(**extra) -> Settings:
     return Settings(jwt_secret="x" * 40, ai_provider="groq", groq_api_key=KEY,
-                    ai_max_retries=1, **extra)
+                    **{"ai_max_retries": 1, **extra})
 
 
 def completion(content: str, finish_reason: str = "stop") -> dict:
@@ -144,3 +144,58 @@ def test_env_based_switching(monkeypatch, env, expected):
 
 def test_key_never_appears_in_settings_repr():
     assert KEY not in repr(settings()) and KEY not in str(settings().model_dump())
+
+
+# ---------- Shishpal chat (complete_chat) ----------
+
+CHAT = [{"role": "system", "content": "You are Shishpal."},
+        {"role": "user", "content": SECRET_PROMPT}]
+
+
+async def test_chat_sends_the_conversation_as_text_not_json_mode(caplog):
+    provider, seen = provider_with(lambda r: httpx.Response(200, json=completion("Hey there!")))
+    with caplog.at_level(logging.INFO):
+        result = await provider.complete_chat(messages=CHAT, max_tokens=300)
+    assert (result.text, result.model, result.total_tokens) == ("Hey there!",
+                                                                "openai/gpt-oss-120b", 10)
+    body = json.loads(seen[0].content)
+    assert body["messages"] == CHAT and body["max_tokens"] == 300
+    assert "response_format" not in body and body["reasoning_effort"] == "low"
+    assert "task=chat" in caplog.text and SECRET_PROMPT not in caplog.text
+    assert "Hey there" not in caplog.text and KEY not in caplog.text   # replies never logged
+
+
+async def test_chat_model_is_configurable_separately():
+    provider, seen = provider_with(lambda r: httpx.Response(200, json=completion("ok")),
+                                   chat_model="llama-3.3-70b-versatile")
+    assert (await provider.complete_chat(messages=CHAT, max_tokens=50)).model == \
+        "llama-3.3-70b-versatile"
+    body = json.loads(seen[0].content)
+    assert body["model"] == "llama-3.3-70b-versatile" and "reasoning_effort" not in body
+
+
+@pytest.mark.parametrize("content, finish, reason", [
+    ("", "stop", "empty"), ("   ", "stop", "empty"), ("", "length", "truncated")])
+async def test_chat_without_visible_text_is_an_error(content, finish, reason):
+    provider, _ = provider_with(lambda r: httpx.Response(200, json=completion(content, finish)))
+    with pytest.raises(AIError) as error:
+        await provider.complete_chat(messages=CHAT, max_tokens=50)
+    assert error.value.reason == reason
+
+
+async def test_chat_keeps_a_reply_cut_at_the_token_limit():
+    provider, _ = provider_with(
+        lambda r: httpx.Response(200, json=completion("A long answer that", "length")))
+    assert (await provider.complete_chat(messages=CHAT, max_tokens=50)).text == \
+        "A long answer that"
+
+
+@pytest.mark.parametrize("status, reason, attempts", [
+    (429, "rate_limited", 2), (503, "upstream_503", 2), (401, "auth_failed", 1),
+    (413, "context_too_long", 1)])
+async def test_chat_errors_are_mapped_with_one_retry(status, reason, attempts):
+    provider, seen = provider_with(
+        lambda r: httpx.Response(status, json={"error": {"message": "nope"}}), ai_max_retries=3)
+    with pytest.raises(AIError) as error:
+        await provider.complete_chat(messages=CHAT, max_tokens=50)
+    assert error.value.reason == reason and len(seen) == attempts   # at most 1 retry for chat

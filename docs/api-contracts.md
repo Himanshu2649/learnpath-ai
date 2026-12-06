@@ -293,6 +293,7 @@ Everything stored for your account as one JSON document, sent as a download
 | `quiz_attempts`, `quiz_answers` | Your attempts |
 | `notes`, `progress`, `study_plans`, `study_plan_courses`, `plan_tasks`, `study_sessions`, `activity` | Yours only |
 | `background_tasks` | `id`, `kind`, `state`, timestamps (no internal results or errors) |
+| `chat_conversations`, `chat_messages` | Your Shishpal conversations and their messages |
 
 Other learners' data never appears, not even their notes or progress in a course you shared.
 
@@ -313,6 +314,54 @@ sign up again as a new account.
 **Errors:** `401`; `422` with `loc: ["body","password"]`, `type: "wrong_password"`;
 `429 rate_limited` with `Retry-After`: wrong passwords count towards the same per-IP+account
 and per-IP limits as failed logins (`LOGIN_MAX_FAILURES_*`), checked before any password work.
+
+## Shishpal chat (Phase 1)
+
+Shishpal is the AI learning companion. Every route acts only on **your** conversations; another
+user's conversation answers `404`. Design, prompt, limits and privacy: `docs/shishpal.md`.
+
+`ChatMessageOut`: `{id, role: "user"|"assistant", content, source: "ai"|"fallback"|null,
+model, fallback_reason, created_at}`. `source: "fallback"` means the **offline helper**
+(rule-based, not AI) answered; `fallback_reason` says why: `ai_not_configured`, `daily_limit`,
+`busy`, `timeout`, `rate_limited`, `auth_failed`, `unreachable`, `empty`, `truncated`,
+`context_too_long`, `upstream_<status>`. `ConversationOut`: `{id, title, created_at,
+updated_at}`.
+
+### `POST /api/chat/messages`
+**Auth:** any user. **Body:** `{ "content": "…", "conversation_id"?: uuid, "lesson_id"?: uuid }`
+(unknown fields → `422`). Omit `conversation_id` to start a new conversation (titled from the
+first message; beyond `CHAT_MAX_CONVERSATIONS` the least recently used one is deleted).
+`lesson_id` is the lesson you have open: used as context only if you can read it, otherwise
+ignored.
+
+The server sends the model: the system prompt, a JSON summary of **your own** learning data
+(courses, progress, next lessons, weak topics, streak, today's minutes, upcoming plan, the open
+lesson and your notes summary for it; never name, email or IDs), the last
+`CHAT_HISTORY_MESSAGES` turns (offline-helper replies are not sent), and your message.
+
+**Response `201`:** `{conversation: ConversationOut, message: ChatMessageOut, reply:
+ChatMessageOut}`. AI problems never fail the request: the offline helper answers instead.
+
+**Errors:** `401`; `404 conversation_not_found`; `409 reply_in_progress` (one reply at a time
+per user); `422` (empty, or longer than `CHAT_MAX_INPUT_CHARS`, at `loc ["body","content"]`);
+`429 rate_limited` (`CHAT_RATE_LIMIT_PER_MINUTE`, with `Retry-After`).
+
+### `POST /api/chat/conversations/{conversation_id}/retry`
+**Body:** `{ "lesson_id"?: uuid }`. Replaces the last reply with a new attempt, only when it was an
+offline-helper reply. **Response `200`:** like `POST /api/chat/messages`. **Errors:** `401`,
+`404`, `409 nothing_to_retry` / `reply_in_progress`, `429`.
+
+### `GET /api/chat/conversations`
+Your conversations, most recently used first: `ConversationOut[]`.
+
+### `GET /api/chat/conversations/{conversation_id}`
+`ConversationOut` + `messages: ChatMessageOut[]` (oldest first). **Errors:** `401`, `404`.
+
+### `DELETE /api/chat/conversations/{conversation_id}`
+Delete one of your conversations. **Response `204`.** **Errors:** `401`, `404`.
+
+### `DELETE /api/chat/conversations`
+Delete all of your conversations. **Response `204`.** **Errors:** `401`.
 
 ## Courses
 

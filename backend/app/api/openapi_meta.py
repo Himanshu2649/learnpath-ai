@@ -19,6 +19,7 @@ TAGS = [
     {"name": "F4-Quizzes", "description": "Quizzes, attempts, topic performance, "
                                           "recommendations."},
     {"name": "F5-Planner", "description": "Study plans: schedule, reschedule, revision tasks."},
+    {"name": "Shishpal", "description": "Your AI learning companion: conversations and replies."},
     {"name": "Meta", "description": "Service health."},
 ]
 
@@ -40,7 +41,7 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("GET", "/api/health"): ("Meta", "Health check", "Returns ok when the API is up.", ()),
     # ---- Auth ----
     ("POST", "/api/auth/register"): (
-        "Auth", "Register", "Create a learner or tutor account and its profile; returns a token.",
+        "Auth", "Register", "Create a learner account and its profile; returns a token.",
         (409, 422)),
     ("POST", "/api/auth/login"): (
         "Auth", "Log in", "Exchange email and password for a bearer token (same answer for an "
@@ -55,6 +56,24 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
         "Auth", "Import my browser data (once)", "Moves the frontend's exported localStorage "
         "data into your account in one transaction; dry_run previews it. 409 already_imported.",
         (*AUTHED, 409)),
+    # ---- Shishpal chat (Phase 1) ----
+    ("GET", "/api/chat/conversations"): (
+        "Shishpal", "List my conversations", "Your Shishpal conversations, most recent first.",
+        AUTHED),
+    ("GET", "/api/chat/conversations/{conversation_id}"): (
+        "Shishpal", "Open a conversation", "One of your conversations with its messages.",
+        (*AUTHED, 404)),
+    ("DELETE", "/api/chat/conversations/{conversation_id}"): (
+        "Shishpal", "Delete a conversation", "Deletes one of your conversations.", (*AUTHED, 404)),
+    ("DELETE", "/api/chat/conversations"): (
+        "Shishpal", "Delete all my conversations", "Deletes every conversation of yours.", AUTHED),
+    ("POST", "/api/chat/messages"): (
+        "Shishpal", "Send a message to Shishpal", "AI reply using your own learning data; when the "
+        "AI is unavailable or over budget the labelled offline helper answers "
+        "(source: fallback). 409 reply_in_progress.", (*AUTHED, 404, 409, 429)),
+    ("POST", "/api/chat/conversations/{conversation_id}/retry"): (
+        "Shishpal", "Retry the last reply", "Ask the AI again after an offline-helper reply. "
+        "409 nothing_to_retry.", (*AUTHED, 404, 409, 429)),
     ("GET", "/api/me/export"): (
         "Auth", "Download all my data", "Everything stored for your account as one JSON file "
         "(never the password hash, never other learners' data).", AUTHED),

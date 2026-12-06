@@ -57,6 +57,23 @@ class JSONProvider(Protocol):
     async def complete_json(self, *, task: str, system: str, user: str) -> AIResult: ...
 
 
+@dataclass(frozen=True)
+class ChatResult:
+    text: str
+    model: str
+    latency_ms: int
+    total_tokens: int | None
+
+
+class ChatProvider(Protocol):
+    """Free-text conversation (Shishpal, Phase 1). `messages` are OpenAI-style role/content
+    dicts: one system message, then alternating user/assistant turns."""
+
+    name: str
+
+    async def complete_chat(self, *, messages: list[dict], max_tokens: int) -> ChatResult: ...
+
+
 # Structured grouping tasks need little reasoning; gpt-oss models spend reasoning tokens from the
 # same output budget (B7). Only for these tasks and only for models that accept the setting.
 LOW_REASONING_TASKS = frozenset({"playlist_path", "playlist_titles"})
@@ -76,6 +93,7 @@ class GroqProvider:
 
     def __init__(self, settings: Settings, http_client: httpx.AsyncClient | None = None):
         self.model = settings.groq_model
+        self.chat_model = settings.chat_model or settings.groq_model   # Shishpal (CHAT_MODEL)
         self._max_tokens = settings.ai_max_output_tokens
         self._client = AsyncOpenAI(
             api_key=settings.groq_api_key.get_secret_value(),
@@ -127,6 +145,38 @@ class GroqProvider:
                     task, self.model, latency, tokens, describe_memory())
         return AIResult(data=data, model=self.model, latency_ms=latency, total_tokens=tokens)
 
+    async def complete_chat(self, *, messages: list[dict], max_tokens: int) -> ChatResult:
+        """One Shishpal reply. Same error mapping as complete_json; at most one retry, so a
+        learner waits ~2 × AI_TIMEOUT_SECONDS at worst instead of 3×."""
+        started = time.monotonic()
+        model = self.chat_model
+        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
+        try:
+            response = await self._client.with_options(max_retries=1).chat.completions.create(
+                model=model, messages=messages, temperature=0.6, max_tokens=max_tokens, **extra)
+        except openai.APITimeoutError:
+            raise self._fail("chat", started, "timeout") from None
+        except openai.RateLimitError:
+            raise self._fail("chat", started, "rate_limited") from None
+        except (openai.AuthenticationError, openai.PermissionDeniedError):
+            raise self._fail("chat", started, "auth_failed") from None
+        except openai.APIConnectionError:
+            raise self._fail("chat", started, "unreachable") from None
+        except openai.APIStatusError as exc:
+            reason = "context_too_long" if exc.status_code == 413 else f"upstream_{exc.status_code}"
+            raise self._fail("chat", started, reason, _error_code(exc)) from None
+
+        choice = response.choices[0] if response.choices else None
+        text = ((choice.message.content if choice else None) or "").strip()
+        if not text:   # nothing usable (also a reply cut off before any visible text)
+            raise self._fail("chat", started, "truncated" if choice and
+                             choice.finish_reason == "length" else "empty")
+        latency = int((time.monotonic() - started) * 1000)
+        tokens = response.usage.total_tokens if response.usage else None
+        logger.info("ai task=chat provider=groq model=%s outcome=ok latency_ms=%d tokens=%s %s",
+                    model, latency, tokens, describe_memory())
+        return ChatResult(text=text, model=model, latency_ms=latency, total_tokens=tokens)
+
     def _fail(self, task: str, started: float, reason: str,
               error_code: str | None = None) -> AIError:
         latency = int((time.monotonic() - started) * 1000)
@@ -144,3 +194,9 @@ def _groq() -> GroqProvider:
 def get_ai_provider() -> JSONProvider | None:
     """FastAPI dependency. None = mock mode (no key, or AI_PROVIDER=mock)."""
     return _groq() if get_settings().active_ai_provider == "groq" else None
+
+
+def get_chat_provider() -> ChatProvider | None:
+    """FastAPI dependency for Shishpal. None = no AI (mock mode): the offline helper answers."""
+    return _groq() if get_settings().active_ai_provider == "groq" else None
+

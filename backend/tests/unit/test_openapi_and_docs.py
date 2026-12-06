@@ -52,7 +52,7 @@ def test_every_endpoint_has_swagger_metadata(method, path, op):
 def test_feature_tags_are_ordered_for_swagger():
     assert [tag["name"] for tag in SPEC["tags"]] == [
         "Auth", "Courses", "F1-Paths", "F2-Notes", "F3-Progress", "F4-Quizzes", "F5-Planner",
-        "Meta"]
+        "Shishpal", "Meta"]
 
 
 def test_missing_metadata_stops_startup():

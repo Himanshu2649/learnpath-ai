@@ -2,6 +2,7 @@
 
 from app.models.activity_event import ActivityEvent
 from app.models.background_task import BackgroundTask
+from app.models.chat import ChatConversation, ChatMessage
 from app.models.course import Course
 from app.models.learner_profile import LearnerProfile
 from app.models.learning_path_node import LearningPathNode
@@ -24,7 +25,8 @@ from app.models.transcript import Transcript
 from app.models.user import User
 
 __all__ = [
-    "ActivityEvent", "BackgroundTask", "Course", "LearnerProfile", "LearningPathNode", "Lesson",
+    "ActivityEvent", "BackgroundTask", "ChatConversation", "ChatMessage", "Course",
+    "LearnerProfile", "LearningPathNode", "Lesson",
     "LessonNotes", "LessonProgress", "LessonTopic", "Module", "PlanTask", "Playlist", "Quiz",
     "QuizAttempt", "QuizAttemptAnswer", "QuizQuestion", "StudyPlan", "StudyPlanCourse",
     "StudySession", "Topic",
