@@ -196,3 +196,23 @@ def check_registration(request: Request) -> None:
     if wait:
         raise TooManyRequests("Too many sign-ups from this network. Please try again later.",
                               details={"retry_after_seconds": math.ceil(wait)})
+
+
+def check_password_reset(request: Request, kind: str) -> None:
+    """Reset requests and reset attempts per client IP (every attempt counts). `kind` keeps the
+    two counters apart ("forgot" emails, "reset" token submissions)."""
+    settings = get_settings()
+    wait = limiter.hit(f"pwreset-{kind}-ip:{client_ip(request)}",
+                       settings.password_reset_max_per_ip * (1 if kind == "forgot" else 4),
+                       window=float(settings.password_reset_window_seconds))
+    if wait:
+        raise TooManyRequests("Too many password-reset requests. Please wait and try again.",
+                              details={"retry_after_seconds": math.ceil(wait)})
+
+
+def allow_reset_email(email: str) -> bool:
+    """At most PASSWORD_RESET_MAX_PER_EMAIL emails per address per window. Over it, the request
+    still gets the usual answer (so the limit reveals nothing), but no email is sent."""
+    settings = get_settings()
+    return not limiter.hit(f"pwreset-email:{email}", settings.password_reset_max_per_email,
+                           window=float(settings.password_reset_window_seconds))

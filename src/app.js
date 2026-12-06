@@ -12,7 +12,7 @@ import {createSessionStore} from './api/session.js';
 import {createAuthService,formErrors} from './api/auth.js';
 import {checkHealth} from './api/client.js';
 import {KINDS} from './api/errors.js';
-import {authShell,authView,unreachableView,privacyView} from './auth-views.js';
+import {authShell,authView,unreachableView,privacyView,forgotView,resetView} from './auth-views.js';
 import {createCourseService} from './api/courses.js';
 import {createCourseActions} from './course-actions.js';
 import {createNotesService} from './api/notes.js';
@@ -59,7 +59,7 @@ V.ui.connected=connected;
 // is refused with a message instead of changing data that would only live in this tab.
 const CONNECTED_ACTIONS=new Set(['account-export','account-delete','menu-toggle','menu-close','modal-close','confirm-action','retry-view','clear-search','goal-edit','logout','session-retry','planner-today','planner-week','week-prev','week-next','planner-focus-time','planner-extend',
   'goal-back','module-add','module-edit','lesson-add','lesson-edit','notes-edit','manual-log']); // + every action in course-actions.js / notes-actions.js
-const CONNECTED_FORMS=new Set(['login-form','register-form','settings-form','course-form','import-form','goal-form','quiz-form','planner-form']);
+const CONNECTED_FORMS=new Set(['login-form','register-form','forgot-form','reset-form','settings-form','course-form','import-form','goal-form','quiz-form','planner-form']);
 const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothing was changed.';
 function applyAccount(result){state.settings={...state.settings,...result.settings};V.ui.account={email:result.user.email,role:result.user.role};scheduleExpiry();}
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
@@ -91,6 +91,21 @@ function busy(form,on,label){const b=form.querySelector('[type=submit]');if(!b)r
 function showApiError(form,error,fields){if(error.kind===KINDS.ABORTED)return;const errors=formErrors(error,fields);if(Object.keys(errors).length){validation(form,errors);return;}
   const summary=form?.querySelector('.form-error');if(summary){summary.textContent=error.userMessage;summary.focus();}else toast(error.userMessage,true);}
 let authInFlight=false;
+let resetToken=null,forgotSent='';
+async function submitForgot(form){if(authInFlight)return;const v=formData(form);if(!validation(form,v.email.trim()?{}:{email:'Please enter your email address.'}))return;
+  busy(form,true,'Sending…');authInFlight=true;
+  try{forgotSent=await auth.forgotPassword(v.email);render(true);}
+  catch(error){busy(form,false);showApiError(form,error.code==='password_reset_unavailable'?{kind:KINDS.UNEXPECTED,userMessage:'Password reset isn’t available on this server yet, so nothing was sent. Please contact the person who runs this LearnPath.'}:error);}
+  finally{authInFlight=false;}}
+async function submitReset(form){if(authInFlight||!resetToken)return;const v=formData(form),errors={};
+  if(v.password.length<8)errors.password='Use at least 8 characters.';else if(v.password!==v.confirm)errors.confirm='The two passwords don’t match.';
+  if(!validation(form,errors))return;busy(form,true,'Saving…');authInFlight=true;
+  try{const result=await auth.resetPassword({token:resetToken,password:v.password});resetToken=null;clearWorkspace();applyAccount(result);authNotice='';
+    try{await courseUi.loadWorkspace();progressUi.restore();await quizUi.restore();importUi.detect();}catch(error){if(error.kind===KINDS.ABORTED)return;bootError=error;render();return;}
+    navigate('dashboard');toast('Your password was changed. Every other device was signed out.');}
+  catch(error){busy(form,false);form.querySelector('[name=password]').value='';form.querySelector('[name=confirm]').value='';
+    showApiError(form,error.code==='invalid_reset_token'?{kind:KINDS.UNEXPECTED,userMessage:'This reset link is invalid, already used or expired. Ask for a new one from “Forgot your password?”.'}:error);}
+  finally{authInFlight=false;}}
 async function submitAuth(form,register){if(authInFlight)return;const v=formData(form),errors={};if(register&&!v.name.trim())errors.name='Please enter the name you’d like to use.';
   if(!validation(form,errors))return;busy(form,true,register?'Creating your account…':'Logging in…');authInFlight=true;
   const slow=setTimeout(()=>{const b=form.querySelector('[type=submit]');if(b?.disabled)b.textContent='Waking the server…';toast('The server is waking up. This can take up to a minute; please keep this page open.');},8000);
@@ -115,6 +130,11 @@ function render(focus=false){
   if(connected){const {parts}=route(),open=['login','register'].includes(parts[0]);
     if(booting){app.innerHTML=authShell('<div class="boot-state" role="status">Opening your learning atlas…</div>');return;}
     if(bootError){app.innerHTML=authShell(unreachableView(bootError.userMessage));return;}
+    if(parts[0]==='forgot-password'||parts[0]==='reset-password'){ // Phase 4: reachable signed in or out
+      if(parts[0]==='reset-password'){const t=route().params.get('token');if(t){resetToken=t;history.replaceState(null,'','#/reset-password');}} // keep the token out of the address bar and history
+      app.innerHTML=authShell(parts[0]==='forgot-password'?forgotView({sent:forgotSent}):resetView({hasToken:Boolean(resetToken)}));
+      document.title=`${parts[0]==='forgot-password'?'Forgot your password':'Choose a new password'} — LearnPath AI`;if(focus)document.querySelector('#main')?.focus({preventScroll:true});return;}
+    forgotSent='';
     if(!session.isAuthenticated&&parts[0]==='privacy'){app.innerHTML=authShell(privacyView());document.title='Privacy — LearnPath AI';if(focus)document.querySelector('#main')?.focus({preventScroll:true});return;}
     if(!session.isAuthenticated){ // protected route guard: nothing but login/register without a session
       if(!open){const here=location.hash.replace(/^#\/?/,'');history.replaceState(null,'',`#/login${here?`?next=${encodeURIComponent(here)}`:''}`);}
@@ -256,6 +276,8 @@ document.addEventListener('click',event=>{const target=event.target.closest('[da
 document.addEventListener('submit',event=>{event.preventDefault();const form=event.target;if(modal.contains(form)){modalFormAction?.(form);return;}
   if(connected&&!CONNECTED_FORMS.has(form.id)){toast(NOT_CONNECTED_YET);return;}
   if(form.id==='login-form'||form.id==='register-form'){submitAuth(form,form.id==='register-form');return;}
+  if(form.id==='forgot-form'){submitForgot(form);return;}
+  if(form.id==='reset-form'){submitReset(form);return;}
   switch(form.id){
     case 'course-form':{const v=formData(form),errors={};if(v.title.trim().length<3)errors.title='Give your course a title of at least 3 characters.';if(!v.subject.trim())errors.subject='Choose a subject for your course.';if(v.description.trim().length<10)errors.description='Describe your course in at least 10 characters.';if(v.video&&!D.playlistURL(v.video))errors.video='Use a secure YouTube or Vimeo video or playlist URL.';if(!validation(form,errors))return;
       if(connected){courseUi.forms['course-form'](form,{title:v.title,subject:v.subject,description:v.description,difficulty:v.difficulty,video:v.video},V.getCourse(form.dataset.id));break;}let c=V.getCourse(form.dataset.id);const oldLevel=c?.difficulty;const values={title:v.title.trim(),subject:v.subject.trim(),description:v.description.trim(),difficulty:v.difficulty,video:v.video.trim()};if(c)Object.assign(c,values);else{c={...values,id:D.uid(),createdAt:D.dateKey(),modules:[],prerequisites:[],color:['sage','lavender','peach'][state.courses.length%3],goal:null};state.courses.push(c);}if(save()){navigate(`course/${c.id}`);toast('Course saved successfully.');}else render();if(oldLevel&&oldLevel!==c.difficulty){D.lessons(c).forEach(l=>{if(!l.locked)l.minutes=D.estimate(l.videoMinutes,c.difficulty,!!l.notes?.practiceTasks?.length);});if(c.goal)c.goal.level=c.difficulty;save();promptRecalculation('Your course level changed.');}break;}

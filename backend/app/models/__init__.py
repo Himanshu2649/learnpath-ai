@@ -11,6 +11,7 @@ from app.models.lesson_notes import LessonNotes
 from app.models.lesson_progress import LessonProgress
 from app.models.lesson_topic import LessonTopic
 from app.models.module import Module
+from app.models.password_reset import PasswordResetToken
 from app.models.plan_task import PlanTask
 from app.models.playlist import Playlist
 from app.models.quiz import Quiz
@@ -27,7 +28,8 @@ from app.models.user import User
 __all__ = [
     "ActivityEvent", "BackgroundTask", "ChatConversation", "ChatMessage", "Course",
     "LearnerProfile", "LearningPathNode", "Lesson",
-    "LessonNotes", "LessonProgress", "LessonTopic", "Module", "PlanTask", "Playlist", "Quiz",
+    "LessonNotes", "LessonProgress", "LessonTopic", "Module", "PasswordResetToken", "PlanTask",
+    "Playlist", "Quiz",
     "QuizAttempt", "QuizAttemptAnswer", "QuizQuestion", "StudyPlan", "StudyPlanCourse",
     "StudySession", "Topic",
     "Transcript", "User",

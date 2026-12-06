@@ -51,6 +51,13 @@ class TooManyRequests(ApiError):
     code = "rate_limited"
 
 
+class ServiceUnavailable(ApiError):
+    """A feature that needs an external service which isn't configured (e.g. email)."""
+
+    status_code = 503
+    code = "service_unavailable"
+
+
 class GenerationFailed(ApiError):
     """External AI/transcript failure (PRD §12 "Generation failed" state)."""
 

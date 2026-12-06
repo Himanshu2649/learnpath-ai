@@ -247,6 +247,14 @@ All of these are read by `app/core/config.py` and listed in `backend/.env.exampl
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | | |
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` / `AI_MAX_OUTPUT_TOKENS` | `30` / `2` / `2048` | | Retries cover timeouts, 429 and 5xx |
 | `AI_RATE_LIMIT_PER_MINUTE` | `10` | | Per user, for generation and import endpoints |
+| `EMAIL_PROVIDER` | `none` | | `none` = password reset unavailable; `console` = mock delivery (development only; refused in production). See `docs/password-reset.md` |
+| `EMAIL_FROM` | `LearnPath AI <no-reply@localhost>` | | Sender shown in emails |
+| `FRONTEND_URL` | `http://localhost:5173` | | Base of reset links (`/#/reset-password?token=…`) |
+| `MOCK_EMAIL_DIR` | *(empty)* | | `console` only: also write each mock email as a `.txt` file here |
+| `PASSWORD_RESET_TOKEN_MINUTES` | `30` | | Reset link lifetime |
+| `PASSWORD_RESET_MAX_PER_IP` | `5` | | Reset requests per client IP per window |
+| `PASSWORD_RESET_MAX_PER_EMAIL` | `3` | | Reset emails per address per window (silent cap) |
+| `PASSWORD_RESET_WINDOW_SECONDS` | `3600` | | Window for the two limits above |
 | `CHAT_MODEL` | *(empty)* | | Shishpal chat model; empty = `GROQ_MODEL` |
 | `CHAT_MAX_INPUT_CHARS` | `2000` | | Longest chat message accepted |
 | `CHAT_MAX_OUTPUT_TOKENS` | `1024` | | Longest reply requested from the model |

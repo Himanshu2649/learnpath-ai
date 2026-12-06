@@ -2,7 +2,7 @@
 
 The backend stores everything in PostgreSQL 16 (SQLite for quick local runs and tests) through
 async SQLAlchemy 2 models in `backend/app/models/`. Alembic migrations in
-`backend/alembic/versions/` (`0001`–`0009`) create the schema; CI checks that the models and
+`backend/alembic/versions/` (`0001`–`0010`) create the schema; CI checks that the models and
 migrations agree (`alembic check`). The frontend's **demo mode** keeps its own copy of the same
 concepts in one localStorage document (`learnpath:atlas:v3`, `src/store.js`).
 
@@ -25,7 +25,8 @@ users ─1:1─ learner_profiles
   ├─< study_sessions    (course / lesson SET NULL when those are deleted)
   ├─< activity_events
   ├─< background_tasks  (playlist imports, the one-time browser-data import)
-  └─< chat_conversations ─< chat_messages   (Shishpal; docs/shishpal.md)
+  ├─< chat_conversations ─< chat_messages   (Shishpal; docs/shishpal.md)
+  └─< password_reset_tokens   (hashed, single-use; docs/password-reset.md)
 
 transcripts             (shared cache by YouTube video_id; no user, no personal data)
 ```
@@ -251,6 +252,20 @@ Constraints: `ck_lessons_duration_minutes` check `duration_minutes >= 0`; `ck_le
 | `created_at` | DATETIME | no |  |
 | `updated_at` | DATETIME | no |  |
 
+### `password_reset_tokens`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `user_id` | CHAR(32) | no | → `users.id` ON DELETE CASCADE; indexed |
+| `token_hash` | VARCHAR(64) | no | unique |
+| `expires_at` | DATETIME | no |  |
+| `used_at` | DATETIME | yes |  |
+| `id` | CHAR(32) | no | PK |
+| `created_at` | DATETIME | no |  |
+| `updated_at` | DATETIME | no |  |
+
+Constraints: `uq_password_reset_tokens_token_hash` unique (token_hash)
+
 ### `plan_tasks`
 
 | Column | Type | Null | Notes |
@@ -448,6 +463,7 @@ Constraints: `ck_transcripts_transcript_status` check `transcripts.status IN ('a
 | `role` | VARCHAR(32) | no |  |
 | `timezone` | VARCHAR(64) | no |  |
 | `is_active` | BOOLEAN | no |  |
+| `password_changed_at` | DATETIME | yes |  |
 | `id` | CHAR(32) | no | PK |
 | `created_at` | DATETIME | no |  |
 | `updated_at` | DATETIME | no |  |

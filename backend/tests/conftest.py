@@ -178,6 +178,17 @@ def fake_ai(app):
     app.dependency_overrides.pop(get_chat_provider, None)
 
 
+@pytest.fixture
+def outbox(app):
+    """Mock email delivery (EMAIL_PROVIDER=console's sender): returns the list of sent messages."""
+    from app.services.email import ConsoleEmailSender, get_email_sender
+
+    sender = ConsoleEmailSender()
+    app.dependency_overrides[get_email_sender] = lambda: sender
+    yield sender.outbox
+    app.dependency_overrides.pop(get_email_sender, None)
+
+
 @pytest.fixture(autouse=True)
 def transcripts(monkeypatch):
     """Every video has no transcript unless a test adds one: `transcripts["abcdefghijk"] = ...`

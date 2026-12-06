@@ -195,6 +195,34 @@ Items with `locked: true` are kept when the path is regenerated (Phase 4).
 
 ## Profile
 
+### `POST /api/auth/forgot-password` (Phase 4)
+Public. **Body:** `{ "email": "…" }`. Design: `docs/password-reset.md`.
+
+**Response `202`:** `{ "message": "If an account exists for that email, we've sent a link…" }`,
+identical for known and unknown emails. For a known, active account a single-use link
+`<FRONTEND_URL>/#/reset-password?token=…` is emailed (valid `PASSWORD_RESET_TOKEN_MINUTES`, 30).
+A new link replaces the previous one.
+
+**Errors:**
+- `503 password_reset_unavailable` when no email provider is set up (`EMAIL_PROVIDER=none`, the
+  default; same answer for every email);
+- `422`;
+- `429 rate_limited` after `PASSWORD_RESET_MAX_PER_IP` requests per window.
+
+Over `PASSWORD_RESET_MAX_PER_EMAIL` per address the answer stays `202`, but no email is sent.
+
+### `POST /api/auth/reset-password` (Phase 4)
+Public. **Body:** `{ "token": "…", "password": "8–128 chars" }`.
+
+**Response `200`:** `TokenResponse`. The new password is set, every earlier access token stops
+working (tokens carry a password version, `pwv`), and this browser is signed in. A "password
+changed" email follows.
+
+**Errors:**
+- `400 invalid_reset_token` (unknown, used, replaced or expired; one message for all);
+- `422`;
+- `429 rate_limited`.
+
 ### `GET /api/me/profile`
 **Auth:** any logged-in user (always their own profile; there is no ID in the URL).
 

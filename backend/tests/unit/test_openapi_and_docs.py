@@ -11,7 +11,8 @@ from app.main import app
 SPEC = app.openapi()
 OPERATIONS = [(method.upper(), path, op) for path, ops in SPEC["paths"].items()
               for method, op in ops.items()]
-PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login")}
+PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login"),
+          ("POST", "/api/auth/forgot-password"), ("POST", "/api/auth/reset-password")}
 DOCS = Path(__file__).parents[3] / "docs" / "api-contracts.md"
 
 

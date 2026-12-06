@@ -92,6 +92,19 @@ export function createAuthService({ baseUrl, session, fetchImpl, onSessionEnded 
     },
     login,
 
+    // Password reset (Phase 4). The answer is the same whether or not the account exists.
+    async forgotPassword(email) {
+      const response = await client.post('/api/auth/forgot-password', { email: String(email).trim() },
+        { auth: false, timeout: AUTH_TIMEOUT_MS });
+      return response.message;
+    },
+    // Sets the new password and signs this tab in (every other session is signed out).
+    async resetPassword({ token, password }) {
+      const response = await client.post('/api/auth/reset-password', { token, password },
+        { auth: false, timeout: AUTH_TIMEOUT_MS });
+      return startSession(response);
+    },
+
     // After a page refresh: the token from sessionStorage is checked by asking the server for
     // the profile. A 401 ends the session (onUnauthorized); other failures are thrown so the
     // app can show "can't reach the server" instead of silently logging out or going to demo.

@@ -75,6 +75,20 @@ class Settings(BaseSettings):
     # Behind a proxy this needs TRUSTED_PROXY_HOPS set correctly, or every visitor shares one IP.
     register_max_per_ip: int = Field(default=10, ge=1, le=10_000)
     register_window_seconds: int = Field(default=3600, ge=60, le=86_400)
+    # Password reset (Phase 4, docs/password-reset.md). EMAIL_PROVIDER: "none" = reset is
+    # unavailable (honest 503); "console" = MOCK delivery for development and tests only (the
+    # message is kept in memory and, in development, logged); refused in production. A real
+    # provider needs an approved account and sending domain first.
+    email_provider: str = Field(default="none", pattern="^(none|console)$")
+    email_from: str = Field(default="LearnPath AI <no-reply@localhost>", max_length=200)
+    frontend_url: str = Field(default="http://localhost:5173", max_length=300)  # reset links
+    # EMAIL_PROVIDER=console only: also write each mock email to this folder (a local "mail
+    # drop", since logs redact reset tokens). Empty = don't write files.
+    mock_email_dir: str = Field(default="", max_length=500)
+    password_reset_token_minutes: int = Field(default=30, ge=5, le=1440)
+    password_reset_max_per_ip: int = Field(default=5, ge=1, le=1000)       # requests / window
+    password_reset_max_per_email: int = Field(default=3, ge=1, le=100)     # emails / window
+    password_reset_window_seconds: int = Field(default=3600, ge=60, le=86_400)
     # Client IP behind reverse proxies (Phase 10I hardening). 0 = ignore X-Forwarded-For and use
     # the direct connection's address (nothing to spoof). N = exactly N proxies you control append
     # to X-Forwarded-For in front of the app: the N-th entry from the right is the client.
@@ -128,6 +142,9 @@ class Settings(BaseSettings):
             if "*" in [ip.strip() for ip in self.forwarded_allow_ips.split(",")]:
                 problems.append("FORWARDED_ALLOW_IPS can't be * in production: callers could forge "
                                 "their IP and bypass the login limits; use TRUSTED_PROXY_HOPS")
+            if self.email_provider == "console":
+                problems.append("EMAIL_PROVIDER=console is a development mock; it can't send "
+                                "real email in production")
             if problems:
                 raise ValueError("Unsafe production settings: " + "; ".join(problems))
         return self

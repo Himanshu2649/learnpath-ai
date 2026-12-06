@@ -18,7 +18,8 @@ from app.main import app
 from app.models import User
 
 SPEC = app.openapi()
-PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login")}
+PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/register"), ("POST", "/api/auth/login"),
+          ("POST", "/api/auth/forgot-password"), ("POST", "/api/auth/reset-password")}
 PROTECTED = [(m.upper(), p) for p, ops in SPEC["paths"].items() for m in ops
              if (m.upper(), p) not in PUBLIC]
 WITH_IDS = [(m, p) for m, p in PROTECTED if "{" in p]

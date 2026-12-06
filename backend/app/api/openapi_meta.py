@@ -24,12 +24,14 @@ TAGS = [
 ]
 
 ERRORS = {
+    400: "Bad request (see error.code)",
     401: "Missing, invalid or expired bearer token",
     403: "Logged in, but not allowed (role, or a tutor's read-only shared course)",
     404: "Not found, or not yours",
     409: "Conflicts with the current state (see error.code)",
     422: "Invalid request (error.details lists each problem)",
     429: "Too many generation requests (error.details.retry_after_seconds)",
+    503: "A required service isn't set up on this server (see error.code)",
 }
 
 AUTHED = (401, 422)          # every protected endpoint
@@ -46,6 +48,12 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("POST", "/api/auth/login"): (
         "Auth", "Log in", "Exchange email and password for a bearer token (same answer for an "
         "unknown email or a wrong password).", (401, 422)),
+    ("POST", "/api/auth/forgot-password"): (
+        "Auth", "Ask for a password-reset link", "Emails a single-use link (same 202 answer "
+        "whether or not the account exists). 503 when email isn't set up.", (422, 429, 503)),
+    ("POST", "/api/auth/reset-password"): (
+        "Auth", "Set a new password", "With the token from the reset link. Signs out every other "
+        "session and returns a new bearer token.", (400, 422, 429)),
     ("GET", "/api/me/profile"): (
         "Auth", "Get my profile", "Goal, level, known topics, weekly availability, daily goal "
         "and time zone.", AUTHED),
