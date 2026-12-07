@@ -247,7 +247,9 @@ All of these are read by `app/core/config.py` and listed in `backend/.env.exampl
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | | |
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` / `AI_MAX_OUTPUT_TOKENS` | `30` / `2` / `2048` | | Retries cover timeouts, 429 and 5xx |
 | `AI_RATE_LIMIT_PER_MINUTE` | `10` | | Per user, for generation and import endpoints |
-| `EMAIL_PROVIDER` | `none` | | `none` = password reset unavailable; `console` = mock delivery (development only; refused in production). See `docs/password-reset.md` |
+| `EMAIL_PROVIDER` | `none` | | `none` = password reset unavailable; `console` = mock delivery (development only; refused in production); `resend` = real email through Resend. See `docs/password-reset.md` |
+| `RESEND_API_KEY` | | `resend` | Resend key with sending access. Server only, secret |
+| `EMAIL_TIMEOUT_SECONDS` | `10` | | Timeout of one call to Resend |
 | `EMAIL_FROM` | `LearnPath AI <no-reply@localhost>` | | Sender shown in emails |
 | `FRONTEND_URL` | `http://localhost:5173` | | Base of reset links (`/#/reset-password?token=…`) |
 | `MOCK_EMAIL_DIR` | *(empty)* | | `console` only: also write each mock email as a `.txt` file here |

@@ -80,9 +80,12 @@ class Settings(BaseSettings):
     join_window_seconds: int = Field(default=3600, ge=60, le=86_400)
     # Password reset (Phase 4, docs/password-reset.md). EMAIL_PROVIDER: "none" = reset is
     # unavailable (honest 503); "console" = MOCK delivery for development and tests only (the
-    # message is kept in memory and, in development, logged); refused in production. A real
-    # provider needs an approved account and sending domain first.
-    email_provider: str = Field(default="none", pattern="^(none|console)$")
+    # message is kept in memory and, in development, logged); refused in production;
+    # "resend" = real delivery through Resend's HTTP API (needs RESEND_API_KEY and an EMAIL_FROM
+    # on a domain verified in Resend).
+    email_provider: str = Field(default="none", pattern="^(none|console|resend)$")
+    resend_api_key: SecretStr | None = None      # re_...; only on the server, never in the repo
+    email_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     email_from: str = Field(default="LearnPath AI <no-reply@localhost>", max_length=200)
     frontend_url: str = Field(default="http://localhost:5173", max_length=300)  # reset links
     # EMAIL_PROVIDER=console only: also write each mock email to this folder (a local "mail
@@ -121,7 +124,7 @@ class Settings(BaseSettings):
             return value or None
         return value
 
-    @field_validator("groq_api_key", "youtube_api_key", mode="before")
+    @field_validator("groq_api_key", "youtube_api_key", "resend_api_key", mode="before")
     @classmethod
     def blank_key_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
@@ -132,6 +135,18 @@ class Settings(BaseSettings):
         if self.jwt_secret == PLACEHOLDER_JWT_SECRET:
             raise ValueError("JWT_SECRET is still the placeholder from .env.example. Generate "
                              "one: python -c \"import secrets; print(secrets.token_urlsafe(48))\"")
+        if self.email_provider == "resend":
+            problems = []
+            if not self.resend_api_key:
+                problems.append("RESEND_API_KEY is missing")
+            if "localhost" in self.email_from or "@" not in self.email_from:
+                problems.append("EMAIL_FROM must be an address on your Resend-verified domain, "
+                                "e.g. 'LearnPath AI <no-reply@mail.example.org>'")
+            if not self.frontend_url.startswith(("https://", "http://localhost",
+                                                 "http://127.0.0.1")):
+                problems.append("FRONTEND_URL must be https (reset links go to real inboxes)")
+            if problems:
+                raise ValueError("EMAIL_PROVIDER=resend: " + "; ".join(problems))
         if self.environment == "production":
             problems = []
             if self.database_url.startswith("sqlite"):
@@ -173,7 +188,9 @@ class Settings(BaseSettings):
                 f"(the Groq key is {key}) groq-like variable names {names} model {self.groq_model}"
                 f" (the YouTube key is {youtube}) api docs {'on' if self.docs_enabled else 'off'}"
                 f" (API_DOCS={_short_repr(os.environ.get('API_DOCS'))},"
-                f" ENVIRONMENT={self.environment!r})")
+                f" ENVIRONMENT={self.environment!r})"
+                f" email provider={self.email_provider}"
+                f" (the Resend key is {'present' if self.resend_api_key else 'missing'})")
 
     @field_validator("cors_origins", mode="before")
     @classmethod
