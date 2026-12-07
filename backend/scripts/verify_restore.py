@@ -11,7 +11,7 @@ backup) and compare the two outputs.
       uv run python -m scripts.verify_restore
     unset DB_URL
 
-It only runs SELECT statements, inside a READ ONLY transaction on PostgreSQL.
+It only runs SELECT statements; on PostgreSQL the whole session is set READ ONLY first.
 """
 
 import asyncio
@@ -29,7 +29,9 @@ async def main() -> None:
     try:
         async with engine.connect() as conn:
             if conn.dialect.name == "postgresql":
-                await conn.execute(text("SET TRANSACTION READ ONLY"))
+                # Session-wide, so every transaction below (also after a rollback) is read-only.
+                await conn.execute(text("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY"))
+                await conn.commit()
             version = (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar()
             print(f"alembic_version: {version}")
             for table in sorted(Base.metadata.tables.values(), key=lambda t: t.name):
