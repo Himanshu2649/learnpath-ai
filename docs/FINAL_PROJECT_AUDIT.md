@@ -70,6 +70,24 @@ email provider and domain; a full restore rehearsal (app pointed at a restored b
 backup-branch count comparison is done); production creation (Phase 13: B5, B8 and others);
 privacy wording review; Cloudflare analytics confirmation; the Neon sample table decision.
 
+## 0c. Update 2026-12-07, completion run 2 (supersedes matching rows above)
+
+| Area | Was | Now | Evidence |
+|---|---|---|---|
+| Password-reset email | Mock only | **Resend sender built** (approved, free tier); staging stays `EMAIL_PROVIDER=none` until your Resend account, verified domain and Render variables exist | [RUN] `tests/unit/test_email_resend.py` (MockTransport, no network); `docs/password-reset.md` |
+| Tutor-sharing docs | `docs/tutor-sharing.md` missing (9 links) | Written from the code | `docs/tutor-sharing.md` |
+| "1 lessons" text | Plural for every count | Fixed in 22 places; regression test | [RUN] `tests/plural.test.js` |
+| Deleting a shared course | Dialog silent about members' data | Says how many learners lose progress, notes and quiz results | [RUN] `tests/course-actions.test.js` |
+| Cloudflare analytics | To confirm | **Off** by decision; no beacon in live HTML/bundle; CSP blocks it | [LIVE] |
+| Privacy | In-app notice, no policy | **Draft policy for your review**; live notice unchanged | `docs/privacy-policy-draft.md` |
+| Restore | Never rehearsed | Rehearsal **prepared** on an isolated branch; read-only `scripts.schema_drift` added | `docs/restore-rehearsal.md` [RUN] drift test |
+| Tests | 1,160 / 366 | Backend **1,172**, frontend **369** (incl. 94 live), 0 skipped | [RUN] |
+
+Still open (needs you): tutor-side staging check (operator `set_role`); Neon sample-table
+inspection (`scripts.schema_drift`) and decision; Resend account + sending domain + Render
+variables; running the restore rehearsal; privacy-policy decisions and legal review;
+production creation (Phase 13).
+
 ## 1. Executive summary
 
 LearnPath AI is **feature-complete against almost all of the PRD v0.3 must-have and extended

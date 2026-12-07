@@ -48,12 +48,12 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | F3 timer, sessions, streaks, goals, analytics | Complete and verified | `progress_service.py`, `streak_service.py` | — |
 | F4 quizzes, scoring, topic performance, adaptive | Complete and verified (short-answer ❌, extended only) | `quiz_generator.py`, `scoring_service.py` | Short-answer questions (deferred unless you want them) |
 | F5 planner, reschedule, revision tasks | Complete and verified | `planner_service.py` | `.ics` export (good-to-have) |
-| Auth: register, login, logout, JWT, Argon2id | Complete and verified | `auth.py`, `security.py` | Password reset deployed with `EMAIL_PROVIDER=none` (honest "unavailable"); real email needs a provider decision |
+| Auth: register, login, logout, JWT, Argon2id | Complete and verified | `auth.py`, `security.py` | Password reset: **Resend sender built** (approved free tier); staging stays `EMAIL_PROVIDER=none` until your Resend account, domain and Render variables exist (`docs/password-reset.md`) |
 | Account export / deletion / privacy notice | Feature-complete; staging endpoints verified | `account.py`, `auth-views.js` | Privacy wording decisions; browser walkthrough |
-| Tutor sharing | **Option B (invite codes) deployed to staging** (`653bfef`, migration `0011`). Learner side staging-verified; tutor side automated only | `routes/sharing.py`, `access.py`, `sharing-actions.js`, `scripts/set_role.py` | Tutor-side staging check (needs an operator `set_role`); `docs/tutor-sharing.md` is referenced but missing |
+| Tutor sharing | **Option B (invite codes) deployed to staging** (`653bfef`, migration `0011`). Learner side staging-verified; tutor side automated only. Documented in `docs/tutor-sharing.md` | `routes/sharing.py`, `access.py`, `sharing-actions.js`, `scripts/set_role.py` | Tutor-side staging check (needs an operator `set_role`) |
 | **Shishpal companion** | **Feature-complete (local), not staging-verified.** Connected mode: real AI chat (Groq) with personal context, stored conversations, labelled offline helper, limits. Demo: rule-based tips, labelled, greetings fixed | `docs/shishpal.md`; backend `routes/chat.py`, `services/chat_*.py`; frontend `src/shishpal/chat.js` | Push to staging + real-Groq check (needs approval); browser walkthrough |
 | Security S1/S2 | Resolved | Phase A | S3 enumeration decision; global AI budget (Phase 1 adds one for chat) |
-| Backups / restore | Missing verified restore | `deployment.md` §6 | Phase 5 (needs a disposable Neon branch — your dashboard) |
+| Backups / restore | Backup branch + count comparison done (2026-12-07); full restore rehearsal **prepared**, not run | `docs/restore-rehearsal.md`, `scripts/verify_restore.py`, `scripts/schema_drift.py` | You run steps 1–4 (Neon dashboard + URL); Claude runs step 5 |
 | Rollback | Verified live on staging 2026-12-07 (`git revert`, 63 s / 47 s) | `deployment.md` | Security headers + test-course persistence re-check during next rehearsal |
 | Production | Not created | `production-plan.md` | Phase 13, needs your approval and dashboards |
 
@@ -67,14 +67,14 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | 1 Shishpal conversational AI | ✅ **Staging-verified** 2026-12-07 (headless Chrome on the deployed site; 6 of 10 approved Groq calls; 4 UI bugs found and fixed) | — (remaining 4 calls kept in reserve) |
 | 2 Core learning features | ✅ Re-verified: backend 1137 / frontend 272 / live 94; every view opened in headless Chrome, no page errors | — |
 | 3 YouTube + transcripts | ✅ Paste/upload with preview (text shown before generating), not persisted by design; encoding detection added | — |
-| 4 Auth/accounts/security | ✅ Deployed: migration `0010` on Neon; staging answers reset requests with an honest 503 `password_reset_unavailable` (`EMAIL_PROVIDER=none`); deletion/privacy staging-verified 2026-12-07 | Real email provider needs approval |
-| 5 Data integrity, export, backups | ◐ Export done | Restore rehearsal on a disposable Neon branch (your action) |
-| 6 Tutor sharing | ◐ Option B (invite codes) **deployed to staging** 2026-12-07 (`653bfef`, `0011`); learner side staging-verified | Tutor-side staging check after an operator `set_role`; write `docs/tutor-sharing.md` |
+| 4 Auth/accounts/security | ✅ Deployed: migration `0010` on Neon; staging answers reset requests with an honest 503 `password_reset_unavailable` (`EMAIL_PROVIDER=none`); deletion staging-verified 2026-12-07. **Resend sender built** (approved) | Your Resend account + verified domain + Render variables; then one real reset on staging |
+| 5 Data integrity, export, backups | ◐ Export done; backup branch verified; restore rehearsal prepared (`docs/restore-rehearsal.md`) | Run the rehearsal (your Neon steps) |
+| 6 Tutor sharing | ◐ Option B (invite codes) **deployed to staging** 2026-12-07 (`653bfef`, `0011`); learner side staging-verified; `docs/tutor-sharing.md` written; delete dialog warns when members lose data | Tutor-side staging check after an operator `set_role` |
 | 7 UI/UX/a11y | ✅ axe-core WCAG 2.1 AA on 33 view×width runs: 0 violations (1 documented decorative exception); no overflow at 390 px | VoiceOver / physical phone check is manual (steps in the final report) |
 | 8 Performance | ✅ Measured: sign-in DCL ~0.5 s; 3D chunk lazy; bundle sizes recorded | Cold start PF-1 accepted (paid always-on needs approval) |
 | 9 QA | ✅ Sequential suites after each change; npm audit 0, pip-audit clean | — |
 | 10 Blockers B1–B10 | ◐ B2 rollback done | B5, B8 need production / your approval |
-| 11 Documentation | Ongoing | `docs/shishpal.md` written; privacy notice + README updated for chat |
+| 11 Documentation | Ongoing | `docs/tutor-sharing.md`, `docs/restore-rehearsal.md`, Resend setup in `docs/password-reset.md`; **privacy policy draft for your review** (`docs/privacy-policy-draft.md`) |
 | 12 Staging release | ◐ Phase 1, Phase 4 and tutor sharing released; `653bfef` CI green, Render + Pages serving it | Tutor-side check of invite codes |
 | 13 Production prep | ⏳ | Needs your approval |
 | 14 Final audit | ⏳ | — |
@@ -88,6 +88,29 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 3. Password-reset email provider + sending domain; tutor-sharing option; privacy wording;
    S3 decision (all in `docs/phase-a-progress.md`).
 4. Disposable Neon branch for the restore rehearsal (dashboard action, guided step by step).
+
+## Completion run 2 (2026-12-07): Resend, docs, grammar, restore prep
+
+Built and tested (not yet live where it needs your configuration):
+- **Password-reset email through Resend** (`EMAIL_PROVIDER=resend`): one HTTPS call per email,
+  retries only 429/5xx/network under one `Idempotency-Key` (no double send), no secrets or
+  recipients in logs, `re_…` keys redacted, startup refuses an incomplete setup. 12 new tests,
+  no network. Staging stays `none` until you configure Resend (`docs/password-reset.md`).
+  Free plan checked 2026-12-07: 3,000/month, 100/day, 3 domains, 10 req/s.
+- **"1 lessons" fixed** everywhere: 22 count + noun texts in 6 files now use `plural()`
+  (`src/plural.js`); a test fails if the old pattern returns.
+- **Deleting a shared course** now tells the tutor how many learners lose their progress, notes
+  and quiz results in it (cascade); test added.
+- **`docs/tutor-sharing.md`** (rules, codes, API, frontend, migration, deletion, tests).
+- **Privacy policy draft** for your review (`docs/privacy-policy-draft.md`); live notice unchanged.
+- **Cloudflare analytics stays off**: no beacon in the live HTML or bundle; the CSP would block it.
+- **`scripts.schema_drift`** (read-only): lists tables the app doesn't define (e.g. Neon's
+  `playing_with_neon`) with columns and counts only; test added.
+- **Restore rehearsal prepared** (`docs/restore-rehearsal.md`): isolated branch from
+  `backup-pre-0011-2026-12-07`, app run locally, staging untouched.
+
+Tests: backend **1172** (ruff clean, `-W error`), frontend **369** incl. 94 live, 0 skipped;
+`vite build` ✅.
 
 ## Staging release: tutor sharing with invite codes (2026-12-07, `653bfef`)
 
