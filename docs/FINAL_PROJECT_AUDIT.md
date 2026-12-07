@@ -43,6 +43,33 @@ Still open (needs you): a real email provider and domain; the tutor-sharing opti
 restore rehearsal on a disposable Neon branch; production creation (Phase 13: B5 measurement,
 B8 and others); the privacy wording review; Cloudflare analytics confirmation.
 
+## 0b. Update 2026-12-07, tutor-sharing release (supersedes matching rows in §0 and below)
+
+Staging runs **`653bfef`**: `/api/health` → `{"status":"ok","ai":"groq","commit":"653bfef"}` [LIVE];
+Neon staging at migration **`0011`** (run by you after backup branch `backup-pre-0011-2026-12-07`;
+counts identical before; shared courses without a code: 0) [DOC].
+
+| Area | Was | Now | Evidence |
+|---|---|---|---|
+| BUG-1 / S1 sharing scope | Shared courses visible to every learner | **Resolved:** visible only to learners who joined with the course's invite code (`course_members`); existing users of shared courses kept as members by the `0011` backfill | [RUN] 1160 backend tests incl. `test_invite_codes.py`, `test_migrations.py`; [LIVE] learner-side checks below |
+| Tutor sharing | 💥 / ⏸ decision | **Option B deployed to staging.** Learner side staging-verified; **tutor side not yet exercised on staging** (needs an operator `set_role`) | [LIVE] 42/42 API smoke; [RUN] headless Chrome 15/15 |
+| Password reset | Migration `0010` pending | `0010` applied; staging answers 503 `password_reset_unavailable` (`EMAIL_PROVIDER=none`) and the page says so | [LIVE] |
+| Account deletion | Staging endpoints verified | Re-verified: wrong password → 422 field error; right → 204; login afterwards → 401 | [LIVE] |
+| Shishpal | 6 real calls | +1 real call on `653bfef`: `source: ai`, correct personal answer ("1 lesson … Variables"); 7 of 10 approved calls used | [LIVE] |
+| CI | — | Frontend ✅, Backend ✅ on `653bfef` (PostgreSQL 16 migrations + tests, Docker, Compose) | [CI] |
+| Tests | Backend 1,137 / frontend 272 / live 94 | Backend **1,160**, frontend **366** (272 + 94 live), 0 skipped, ruff clean, build ✅ | [RUN] |
+| Layout | — | 390 px: no sideways scroll on dashboard and courses; no page errors; browser contacts only Pages + API | [RUN] headless Chrome on the deployed site |
+
+New findings: `docs/tutor-sharing.md` is referenced from 9 files but missing; "1 lessons" plural
+text on the dashboard (minor); a possible `playing_with_neon` sample table on staging from the Neon
+SQL editor (harmless to the app; would show up in `alembic check` against staging) [DOC, not
+inspected: no database access by design].
+
+Still open (needs you): tutor-side staging check of invite codes (operator `set_role`); a real
+email provider and domain; a full restore rehearsal (app pointed at a restored branch; the
+backup-branch count comparison is done); production creation (Phase 13: B5, B8 and others);
+privacy wording review; Cloudflare analytics confirmation; the Neon sample table decision.
+
 ## 1. Executive summary
 
 LearnPath AI is **feature-complete against almost all of the PRD v0.3 must-have and extended

@@ -1,7 +1,7 @@
 # LearnPath AI — master completion plan (source of truth)
 
-Last updated: 2026-12-07 · branch `feature/backend` · staging runs `c246779` (code identical to
-`b13c051`; docs-only commits don't redeploy Render).
+Last updated: 2026-12-07 · branch `feature/backend` · staging runs `653bfef` (tutor sharing with
+invite codes; Neon at migration `0011`).
 
 This file tracks every phase of the completion directive. Status words are used strictly:
 **feature-complete** (built + automated tests) · **staging-verified** (exercised on staging) ·
@@ -48,9 +48,9 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | F3 timer, sessions, streaks, goals, analytics | Complete and verified | `progress_service.py`, `streak_service.py` | — |
 | F4 quizzes, scoring, topic performance, adaptive | Complete and verified (short-answer ❌, extended only) | `quiz_generator.py`, `scoring_service.py` | Short-answer questions (deferred unless you want them) |
 | F5 planner, reschedule, revision tasks | Complete and verified | `planner_service.py` | `.ics` export (good-to-have) |
-| Auth: register, login, logout, JWT, Argon2id | Complete and verified | `auth.py`, `security.py` | Password reset ❌ (needs email decision) |
+| Auth: register, login, logout, JWT, Argon2id | Complete and verified | `auth.py`, `security.py` | Password reset deployed with `EMAIL_PROVIDER=none` (honest "unavailable"); real email needs a provider decision |
 | Account export / deletion / privacy notice | Feature-complete; staging endpoints verified | `account.py`, `auth-views.js` | Privacy wording decisions; browser walkthrough |
-| Tutor sharing | Partial: API only, global publish, operator-granted tutors | `courses.py`, `scripts/set_role.py` | **Product decision (Phase 6)** |
+| Tutor sharing | **Option B (invite codes) deployed to staging** (`653bfef`, migration `0011`). Learner side staging-verified; tutor side automated only | `routes/sharing.py`, `access.py`, `sharing-actions.js`, `scripts/set_role.py` | Tutor-side staging check (needs an operator `set_role`); `docs/tutor-sharing.md` is referenced but missing |
 | **Shishpal companion** | **Feature-complete (local), not staging-verified.** Connected mode: real AI chat (Groq) with personal context, stored conversations, labelled offline helper, limits. Demo: rule-based tips, labelled, greetings fixed | `docs/shishpal.md`; backend `routes/chat.py`, `services/chat_*.py`; frontend `src/shishpal/chat.js` | Push to staging + real-Groq check (needs approval); browser walkthrough |
 | Security S1/S2 | Resolved | Phase A | S3 enumeration decision; global AI budget (Phase 1 adds one for chat) |
 | Backups / restore | Missing verified restore | `deployment.md` §6 | Phase 5 (needs a disposable Neon branch — your dashboard) |
@@ -67,15 +67,15 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 | 1 Shishpal conversational AI | ✅ **Staging-verified** 2026-12-07 (headless Chrome on the deployed site; 6 of 10 approved Groq calls; 4 UI bugs found and fixed) | — (remaining 4 calls kept in reserve) |
 | 2 Core learning features | ✅ Re-verified: backend 1137 / frontend 272 / live 94; every view opened in headless Chrome, no page errors | — |
 | 3 YouTube + transcripts | ✅ Paste/upload with preview (text shown before generating), not persisted by design; encoding detection added | — |
-| 4 Auth/accounts/security | ✅ Feature-complete locally: password reset with **mock** email (`docs/password-reset.md`); deletion/privacy done | Migration `0010` on Neon (you), then push; real email provider needs approval |
+| 4 Auth/accounts/security | ✅ Deployed: migration `0010` on Neon; staging answers reset requests with an honest 503 `password_reset_unavailable` (`EMAIL_PROVIDER=none`); deletion/privacy staging-verified 2026-12-07 | Real email provider needs approval |
 | 5 Data integrity, export, backups | ◐ Export done | Restore rehearsal on a disposable Neon branch (your action) |
-| 6 Tutor sharing | ⏸ Waiting for decision | Option comparison delivered in `phase-a-progress.md` |
+| 6 Tutor sharing | ◐ Option B (invite codes) **deployed to staging** 2026-12-07 (`653bfef`, `0011`); learner side staging-verified | Tutor-side staging check after an operator `set_role`; write `docs/tutor-sharing.md` |
 | 7 UI/UX/a11y | ✅ axe-core WCAG 2.1 AA on 33 view×width runs: 0 violations (1 documented decorative exception); no overflow at 390 px | VoiceOver / physical phone check is manual (steps in the final report) |
 | 8 Performance | ✅ Measured: sign-in DCL ~0.5 s; 3D chunk lazy; bundle sizes recorded | Cold start PF-1 accepted (paid always-on needs approval) |
 | 9 QA | ✅ Sequential suites after each change; npm audit 0, pip-audit clean | — |
 | 10 Blockers B1–B10 | ◐ B2 rollback done | B5, B8 need production / your approval |
 | 11 Documentation | Ongoing | `docs/shishpal.md` written; privacy notice + README updated for chat |
-| 12 Staging release | ◐ Phase 1 released (`c005ed0`, CI green) | Phase 4 release waits for migration `0010` |
+| 12 Staging release | ◐ Phase 1, Phase 4 and tutor sharing released; `653bfef` CI green, Render + Pages serving it | Tutor-side check of invite codes |
 | 13 Production prep | ⏳ | Needs your approval |
 | 14 Final audit | ⏳ | — |
 
@@ -88,6 +88,54 @@ screenshots need you (or a browser tool) — recorded as a gap, never claimed.**
 3. Password-reset email provider + sending domain; tutor-sharing option; privacy wording;
    S3 decision (all in `docs/phase-a-progress.md`).
 4. Disposable Neon branch for the restore rehearsal (dashboard action, guided step by step).
+
+## Staging release: tutor sharing with invite codes (2026-12-07, `653bfef`)
+
+Order followed (migrate before deploy, as for `0009`/`0010`):
+1. You made Neon branch `backup-pre-0011-2026-12-07`; `scripts.verify_restore` on staging and the
+   backup: **identical** (`0010`).
+2. You ran `alembic upgrade 0011` on staging → `0011 (head)`; row counts re-checked; shared courses
+   without an invite code: **0**.
+3. Pushed `653bfef` (fast-forward from `4aca667`, no force; no attribution trailer).
+4. CI: Frontend ✅, Backend ✅ (lint, migrations upgrade → check → downgrade → upgrade and the
+   full suite on PostgreSQL 16, Docker image, Compose stack).
+5. Render `/api/health` → `{"status":"ok","ai":"groq","commit":"653bfef"}`; Cloudflare Pages
+   serves a bundle containing the sharing calls (`sharing/new-code`, `courses/join`, `/membership`).
+
+Pre-push tests (local, sequential): backend ruff clean, **pytest 1160 passed** (`-W error`);
+frontend **366 passed, 0 skipped** (272 unit + 94 live against two local backends); `vite build` ✅.
+Migration chain `0009 → 0010 → 0011 (head)`, single head; upgrade/check/downgrade/upgrade on
+scratch SQLite ✅.
+
+**Staging API smoke test** (throwaway accounts only, 1 real Groq call): **42/42**. Health/commit;
+CORS (Pages allowed, other origin refused); register/login/wrong password/no token/tampered token;
+profile update; course → module → lessons → complete → study session → progress summary;
+learner cannot create or switch on a shared course (403); owner reads sharing status; unknown
+code 404 `invite_not_found`; malformed code 422; join without login 401; owner can't "leave" 409;
+non-member leave 404; another learner can't read the course; forgot-password 503
+`password_reset_unavailable`; bogus reset token 400; export; chat list, **one real Groq reply**
+(`source: ai`, gpt-oss-120b: "You've completed **1 lesson** so far – the 'Variables' lesson"),
+history stored, isolation, delete; account deletion (wrong password 422 field error, right
+password 204, then login 401). Groq calls for Shishpal verification: **7 of 10 approved used**.
+
+**Headless Chrome on `https://learnpath-ai.pages.dev`** (fresh profile, throwaway learner): **15/15**.
+Login → dashboard; "Join with a code" opens the dialog and shows the server's message for an
+unknown code; course page renders; no share control for a learner; Shishpal page opens; progress
+shows 1 completed; 390 px: no sideways scroll; forgot-password states reset is unavailable; no page
+errors; the browser contacted only the Pages site and the API.
+
+**Not verified on staging yet:** the tutor side (share → code → learner joins → reads → leaves,
+new code invalidates the old one). Sign-ups are always learners; the tutor role needs
+`python -m scripts.set_role <email> tutor` with the Neon URL (operator only). Covered by
+`tests/integration/test_invite_codes.py` and the migration backfill test.
+
+**Observations:**
+- `docs/tutor-sharing.md` is referenced from 9 places but does not exist.
+- Neon's SQL editor ran its default sample statements on staging (reported by you). If a
+  `playing_with_neon` table exists, the app and `verify_restore` ignore it, but
+  `alembic check` against staging would report it (no `include_object` filter in `env.py`).
+  Not deleted: waits for your decision.
+- Small text bug: "1 lessons behind you" / "1 lessons complete" (no singular) on the dashboard.
 
 ## Staging release of Phase 1 (2026-12-07)
 
