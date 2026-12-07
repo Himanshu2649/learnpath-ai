@@ -3,6 +3,7 @@
 //   { "error": { "code": "…", "message": "…", "details": … } }
 // (docs/api-contracts.md "Error format"); anything else (a proxy's HTML page, no answer at all)
 // is mapped here too.
+import { plural } from '../plural.js';
 
 export const KINDS = Object.freeze({
   UNAUTHORIZED: 'unauthorized',   // 401: no / expired / invalid token → log in again
@@ -49,7 +50,7 @@ export class ApiError extends Error {
   get userMessage() {
     if (this.kind === KINDS.RATE_LIMITED && this.retryAfter) {
       if (this.retryAfter >= 90) {
-        return `${this.code === 'rate_limited' && /login/i.test(this.message) ? 'Too many login attempts. ' : ''}Please wait about ${Math.ceil(this.retryAfter / 60)} minutes and try again.`;
+        return `${this.code === 'rate_limited' && /login/i.test(this.message) ? 'Too many login attempts. ' : ''}Please wait about ${plural(Math.ceil(this.retryAfter / 60),'minute')} and try again.`;
       }
       return `Please wait ${this.retryAfter} seconds and try again.`;
     }

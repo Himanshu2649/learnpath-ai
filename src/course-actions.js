@@ -11,6 +11,7 @@
 
 import { KINDS } from './api/errors.js';
 import { lessonMove, toLessonBody } from './api/courses.js';
+import { plural } from './plural.js';
 
 const DONE = new Set(['succeeded', 'failed']);
 
@@ -187,7 +188,10 @@ export function createCourseActions(deps) {
     'course-delete': (el) => {
       const course = V.getCourse(el.dataset.id);
       if (!course) return;
-      confirmDialog('Close this chapter?', `Delete <strong>${e(course.title)}</strong> and its lessons, notes, quizzes and planned tasks? Your study-time history is kept. This cannot be undone.`, async () => {
+      // A shared course's members lose their own progress and notes in it too (cascade): say so.
+      const members = V.ui.sharing?.[course.id]?.data?.memberCount || 0;
+      const membersNote = members ? ` ${members === 1 ? 'The 1 learner who joined it loses' : `The ${members} learners who joined it lose`} their progress, notes and quiz results in it too.` : '';
+      confirmDialog('Close this chapter?', `Delete <strong>${e(course.title)}</strong> and its lessons, notes, quizzes and planned tasks? Your study-time history is kept.${membersNote} This cannot be undone.`, async () => {
         try {
           await courses.remove(course.id);
           state.courses = state.courses.filter(c => c.id !== course.id);
@@ -209,7 +213,7 @@ export function createCourseActions(deps) {
     'module-down': (el, ctx) => moveModule(el, ctx, 1),
     'lesson-up': (el, ctx) => moveLesson(el, ctx, 'up'),
     'lesson-down': (el, ctx) => moveLesson(el, ctx, 'down'),
-    'module-delete': (el, { c, m }) => m && confirmDialog('Remove this module?', `This removes <strong>${e(m.title)}</strong> and its ${m.lessons.length} lessons. Prerequisite links to removed lessons will also be cleared.`, async () => {
+    'module-delete': (el, { c, m }) => m && confirmDialog('Remove this module?', `This removes <strong>${e(m.title)}</strong> and its ${plural(m.lessons.length,'lesson')}. Prerequisite links to removed lessons will also be cleared.`, async () => {
       try { await courses.removeModule(m.id); await refresh(c.id); render(); toast('Module removed.'); } catch (error) { await failed(error, c.id); }
     }, 'Remove module', true),
     'lesson-delete': (el, { c, l }) => l && confirmDialog('Remove this lesson?', `Remove <strong>${e(l.title)}</strong> from your path? Links to this prerequisite will be cleared.`, async () => {

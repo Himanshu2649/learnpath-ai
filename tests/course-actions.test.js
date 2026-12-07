@@ -18,7 +18,7 @@ function harness(service = {}, { courses = [] } = {}) {
     toast: (message, error = false) => log.toasts.push([message, error]),
     render: () => { log.renders++; },
     navigate: path => { log.navigations.push(path); log.hash = path; },
-    confirmDialog: (title, text, action, label) => log.dialogs.push({ title, action, label }),
+    confirmDialog: (title, text, action, label) => log.dialogs.push({ title, text, action, label }),
     closeModal: () => { log.closed++; },
     busy: (form, on) => log.busy.push(on),
     showApiError: (form, error, fields) => log.fieldErrors.push([error.code || error.kind, fields]),
@@ -113,6 +113,17 @@ test('Deleting a course asks first; only the server’s OK removes it from the s
   assert.deepEqual(removed, ['c1']);
   assert.deepEqual(state.courses.map(c => c.id), ['c2']);
   assert.deepEqual(log.navigations.at(-1), 'courses');
+});
+
+test('Deleting a shared course with members says they lose their own progress in it', async () => {
+  const { actions, V, log } = harness({}, { courses: [courseWith('c1', []), courseWith('c2', [])] });
+  V.ui.sharing = { c1: { status: 'ready', data: { isShared: true, memberCount: 3 } },
+                   c2: { status: 'ready', data: { isShared: true, memberCount: 1 } } };
+  const del = async id => { const el = button(); el.dataset.id = id; await actions.actions['course-delete'](el); return log.dialogs.at(-1).text; };
+  assert.match(await del('c1'), /The 3 learners who joined it lose their progress, notes and quiz results in it too\./);
+  assert.match(await del('c2'), /The 1 learner who joined it loses their progress, notes and quiz results in it too\./);
+  V.ui.sharing = {};
+  assert.doesNotMatch(await del('c1'), /learner/);            // not shared / no members: no extra line
 });
 
 test('Creating a course with a playlist link starts the import and watches it until done', async () => {

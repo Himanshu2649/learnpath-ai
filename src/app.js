@@ -35,6 +35,7 @@ import {banks,sampleNotes} from './data.js';
 import * as V from './views.js';
 import {mountCompanion} from './shishpal/companion.js';
 import {e,icon,link,btn,badge,time,dayLabel,field,selectField,textarea,heading} from './components.js';
+import { plural } from './plural.js';
 const app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let confirmAction=null,modalFormAction=null,toastTimeout,lastFocus=null;
 // ---- Connected mode (Phase 10B): accounts against FastAPI. Demo mode never creates these. ----
@@ -232,7 +233,7 @@ async function handleAction(el){const action=el.dataset.action,{c,l,m}=getAction
     case 'module-edit':if(m)editModule(c,m);break;
     case 'module-lock':if(m){m.locked=!m.locked;persist(m.locked?'Module protected from regeneration.':'Module unlocked.');}break;
     case 'module-up':case 'module-down':if(m){const i=c.modules.indexOf(m),j=i+(action==='module-up'?-1:1);if(j<0||j>=c.modules.length){toast('This module is already at the edge of the path.');break;}protectMutation(c,()=>{[c.modules[i],c.modules[j]]=[c.modules[j],c.modules[i]];},'Module order saved.');}break;
-    case 'module-delete':if(m)confirmDialog('Remove this module?',`This removes <strong>${e(m.title)}</strong> and its ${m.lessons.length} lessons. Prerequisite links to removed lessons will also be cleared.`,()=>{const ids=m.lessons.map(l=>l.id);if(ids.includes(state.timer?.lessonId))stopTimer(false);state.revisions=state.revisions.filter(r=>!ids.includes(r.sourceLessonId));c.modules=c.modules.filter(x=>x.id!==m.id);D.lessons(c).forEach(x=>x.prerequisites=x.prerequisites.filter(id=>!ids.includes(id)));state.plan=state.plan.filter(t=>!ids.includes(t.lessonId));recalc();persist('Module removed.');},'Remove module',true);break;
+    case 'module-delete':if(m)confirmDialog('Remove this module?',`This removes <strong>${e(m.title)}</strong> and its ${plural(m.lessons.length,'lesson')}. Prerequisite links to removed lessons will also be cleared.`,()=>{const ids=m.lessons.map(l=>l.id);if(ids.includes(state.timer?.lessonId))stopTimer(false);state.revisions=state.revisions.filter(r=>!ids.includes(r.sourceLessonId));c.modules=c.modules.filter(x=>x.id!==m.id);D.lessons(c).forEach(x=>x.prerequisites=x.prerequisites.filter(id=>!ids.includes(id)));state.plan=state.plan.filter(t=>!ids.includes(t.lessonId));recalc();persist('Module removed.');},'Remove module',true);break;
     case 'lesson-add':if(c)editLesson(c,null,el.dataset.module);break;
     case 'lesson-edit':if(l)editLesson(c,l);break;
     case 'lesson-lock':if(l){l.locked=!l.locked;persist(l.locked?'Lesson protected from regeneration.':'Lesson unlocked.');}break;
