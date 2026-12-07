@@ -67,7 +67,7 @@ async def test_delete_module_renumbers(client, register):
     assert await _titles(client, user, course["id"]) == [("A", 0), ("C", 1)]
 
 
-async def test_module_ownership(client, register):
+async def test_module_ownership(client, register, join):
     owner, stranger, tutor = await register(), await register(), await register(role="tutor")
     course = await _course(client, owner)
     module = await _module(client, owner, course["id"], "A")
@@ -80,6 +80,7 @@ async def test_module_ownership(client, register):
 
     shared = await _course(client, tutor, is_shared=True)
     shared_module = await _module(client, tutor, shared["id"], "Tutor module")
+    await join(tutor, shared["id"], stranger)
     for response in [
         await client.patch(f"/api/modules/{shared_module['id']}", json={"title": "x"},
                            headers=stranger["headers"]),

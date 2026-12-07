@@ -9,7 +9,7 @@ import uuid
 from fastapi import APIRouter, Query, Response, status
 from sqlalchemy import and_, delete, func, or_, select
 
-from app.api.access import AccessLevel, get_course, get_module, progress_by_lesson
+from app.api.access import AccessLevel, get_course, get_module, progress_by_lesson, readable_by
 from app.api.imports import latest_import
 from app.api.planning import plan_state, refresh_after_course_removed
 from app.api.presenters import all_lesson_ids, course_detail, course_summary, module_out
@@ -29,6 +29,7 @@ from app.schemas.course import (
     ModuleUpdate,
 )
 from app.services import progress_service as ps
+from app.services.invite_codes import new_code
 from app.services.path_generator import estimate_duration
 from app.services.path_structure import move
 
@@ -56,7 +57,7 @@ async def list_courses(
     lesson_count = (select(func.count(Lesson.id)).where(Lesson.course_id == Course.id)
                     .correlate(Course).scalar_subquery())
     query = (select(Course, module_count, lesson_count)
-             .where(or_(Course.owner_id == user.id, Course.is_shared.is_(True)))
+             .where(readable_by(user))
              .order_by(Course.updated_at.desc()))
     if q:
         # Escape LIKE wildcards so searching "100%" matches the text "100%", not everything.
@@ -96,6 +97,8 @@ async def create_course(body: CourseCreate, user: CurrentUser,
                                      .where(Course.owner_id == user.id))
         values["color"] = COURSE_COLORS[owned % len(COURSE_COLORS)]
     course = Course(owner_id=user.id, **values)
+    if course.is_shared:
+        course.invite_code = new_code()
     course.modules = []
     session.add(course)
     await session.commit()
@@ -123,6 +126,10 @@ async def update_course(course_id: uuid.UUID, body: CourseUpdate, user: CurrentU
     level_changed = "level" in changes and changes["level"] != course.level
     for field, value in changes.items():
         setattr(course, field, value)
+    if "is_shared" in changes:
+        # Sharing on → a fresh code (an old, possibly leaked one never comes back); off → no code.
+        # Members are kept: they lose access while it's off and get it back when it's on again.
+        course.invite_code = (course.invite_code or new_code()) if course.is_shared else None
     if level_changed:
         # paceFactor depends on the level, so every lesson's estimate changes (FR-1.3).
         for lesson in (lesson for m in course.modules for lesson in m.lessons):

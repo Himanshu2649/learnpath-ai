@@ -48,6 +48,10 @@ export function lessonMove(course, lessonId, direction) {
 
 const DEFAULT_POLL = { first: 1000, factor: 1.5, max: 5000, giveUpAfter: 10 * 60_000 };
 
+export function toSharing(s) {
+  return { isShared: Boolean(s.is_shared), inviteCode: s.invite_code ?? null, memberCount: s.member_count ?? 0 };
+}
+
 export function createCourseService(auth, { sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   const { client } = auth;
   const timeZone = () => auth.session.user?.timezone || 'UTC';
@@ -67,6 +71,15 @@ export function createCourseService(auth, { sleep = ms => new Promise(r => setTi
     create: values => call(signal => client.post('/api/courses', toCourseBody(values), { signal })).then(mapped),
     update: (id, values) => call(signal => client.patch(`/api/courses/${id}`, toCourseBody(values), { signal })).then(mapped),
     remove: id => call(signal => client.delete(`/api/courses/${id}`, { signal })),
+
+    // Tutor sharing with invite codes (docs/tutor-sharing.md). The owner sees the code and a
+    // member count; a learner joins with the code and can leave again.
+    sharing: id => call(signal => client.get(`/api/courses/${id}/sharing`, { signal })).then(toSharing),
+    setShared: (id, isShared) => call(signal => client.patch(`/api/courses/${id}`, { is_shared: isShared }, { signal })).then(mapped),
+    newInviteCode: id => call(signal => client.post(`/api/courses/${id}/sharing/new-code`, {}, { signal })).then(toSharing),
+    join: code => call(signal => client.post('/api/courses/join', { code: String(code).trim() }, { signal }))
+      .then(r => ({ courseId: r.course_id, title: r.title, alreadyMember: Boolean(r.already_member) })),
+    leave: id => call(signal => client.delete(`/api/courses/${id}/membership`, { signal })),
 
     addModule: (courseId, title) => call(signal => client.post(`/api/courses/${courseId}/modules`, { title }, { signal })),
     updateModule: (id, changes) => call(signal => client.patch(`/api/modules/${id}`, changes, { signal })),

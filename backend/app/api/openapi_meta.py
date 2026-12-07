@@ -48,6 +48,18 @@ ROUTES: dict[tuple[str, str], tuple[str, str, str, tuple[int, ...]]] = {
     ("POST", "/api/auth/login"): (
         "Auth", "Log in", "Exchange email and password for a bearer token (same answer for an "
         "unknown email or a wrong password).", (401, 422)),
+    ("GET", "/api/courses/{course_id}/sharing"): (
+        "Courses", "Sharing status", "Owner only: whether sharing is on, the invite code and how "
+        "many learners joined (no names).", (*OWNED, 403)),
+    ("POST", "/api/courses/{course_id}/sharing/new-code"): (
+        "Courses", "Replace the invite code", "The old code stops working; learners who already "
+        "joined keep access.", (*OWNED, 403, 409)),
+    ("POST", "/api/courses/join"): (
+        "Courses", "Join a shared course", "With the tutor's invite code. Unknown or replaced "
+        "codes answer 404; attempts are limited.", (*AUTHED, 404, 429)),
+    ("DELETE", "/api/courses/{course_id}/membership"): (
+        "Courses", "Leave a shared course", "Your progress is kept; joining again brings it back.",
+        (*OWNED, 409)),
     ("POST", "/api/auth/forgot-password"): (
         "Auth", "Ask for a password-reset link", "Emails a single-use link (same 202 answer "
         "whether or not the account exists). 503 when email isn't set up.", (422, 429, 503)),

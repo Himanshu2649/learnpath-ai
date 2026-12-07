@@ -81,17 +81,21 @@ async def test_export_holds_all_of_your_data_and_nothing_secret(client, register
     assert PASSWORD not in text
 
 
-async def test_export_never_contains_another_learners_data(client, register):
+async def test_export_never_contains_another_learners_data(client, register, join):
     tutor = await register(role="tutor")
     course_id, lesson_id = await _course_with_everything(client, tutor)
     await client.patch(f"/api/courses/{course_id}", headers=tutor["headers"],
                        json={"is_shared": True})
     learner = await register()
+    await join(tutor, course_id, learner)
     await client.patch(f"/api/lessons/{lesson_id}/notes", headers=learner["headers"],
                        json={"summary": "The learner's own words."})
 
     tutor_export = (await client.get("/api/me/export", headers=tutor["headers"])).text
     assert "The learner's own words." not in tutor_export
+    learner_export = (await client.get("/api/me/export", headers=learner["headers"])).json()
+    assert [m["course_id"] for m in learner_export["course_memberships"]] == [course_id]
+    assert '"course_memberships": []' in tutor_export
     assert learner["user"]["email"] not in tutor_export
     learner_data = (await client.get("/api/me/export", headers=learner["headers"])).json()
     assert learner_data["courses"] == []                       # shared, but not theirs
@@ -153,12 +157,13 @@ async def test_delete_needs_the_password_and_removes_everything(client, register
 
 
 async def test_deleting_a_tutor_removes_learner_data_inside_their_shared_course(
-        client, register, session):
+        client, register, join, session):
     tutor = await register(role="tutor")
     course_id, lesson_id = await _course_with_everything(client, tutor)
     await client.patch(f"/api/courses/{course_id}", headers=tutor["headers"],
                        json={"is_shared": True})
     learner = await register()
+    await join(tutor, course_id, learner)
     await client.patch(f"/api/lessons/{lesson_id}/notes", headers=learner["headers"],
                        json={"summary": "Mine."})
     assert (await client.request("DELETE", "/api/me", headers=tutor["headers"],

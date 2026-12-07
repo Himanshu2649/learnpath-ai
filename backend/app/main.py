@@ -28,6 +28,7 @@ from app.api.routes import (
     profile,
     progress,
     quizzes,
+    sharing,
     tasks,
 )
 from app.core.config import get_settings
@@ -126,6 +127,7 @@ async def health() -> dict[str, str]:
 # Swagger metadata (tag, summary, description, error responses) comes from one table.
 for router in (meta, auth.router, profile.router, account.router, courses.router, lessons.router,
                paths.router, playlists.router, tasks.router, notes.router, progress.router,
-               quizzes.router, planner.router, local_import.router, chat.router):
+               quizzes.router, planner.router, local_import.router, chat.router,
+               sharing.router):
     apply_metadata(router)
     app.include_router(router)

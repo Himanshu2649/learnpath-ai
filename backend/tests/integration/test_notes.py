@@ -196,9 +196,10 @@ async def test_concept_edits_are_tagged_with_lesson_topics(client, register, js_
     assert notes["key_concepts"][0]["topic"] == "Variables"
 
 
-async def test_notes_are_per_learner_and_private(client, register, js_course):
+async def test_notes_are_per_learner_and_private(client, register, js_course, join):
     tutor, learner, stranger = await register(role="tutor"), await register(), await register()
-    _, lessons = await js_course(tutor, is_shared=True)
+    course_id, lessons = await js_course(tutor, is_shared=True)
+    await join(tutor, course_id, learner)
     lesson_id = lessons[0]["id"]
     await client.patch(f"/api/lessons/{lesson_id}/notes", headers=tutor["headers"],
                        json={"summary": "Tutor's notes."})

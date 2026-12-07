@@ -23,15 +23,20 @@ async def test_create_and_get_course(client, register):
     assert detail["title"] == "JavaScript Foundations" and detail["lesson_count"] == 0
 
 
-async def test_list_only_own_and_shared_courses_with_filters(client, register):
+async def test_list_only_own_and_shared_courses_with_filters(client, register, join):
     alice, bob, tutor = await register(), await register(), await register(role="tutor")
     await _create(client, alice, title="Alice JS")
     await _create(client, alice, title="Alice Python", level="advanced", subject="Python")
     await _create(client, bob, title="Bob private")
-    await _create(client, tutor, title="Tutor shared", is_shared=True)
+    shared = await _create(client, tutor, title="Tutor shared", is_shared=True)
     await _create(client, tutor, title="Tutor draft")
 
     titles = lambda r: sorted(c["title"] for c in r.json())  # noqa: E731
+    # Option B: a shared course is listed only for learners who joined with its code.
+    assert titles(await client.get("/api/courses", headers=alice["headers"])) == [
+        "Alice JS", "Alice Python"]
+    await join(tutor, shared["id"], alice)
+    assert titles(await client.get("/api/courses", headers=bob["headers"])) == ["Bob private"]
     listed = await client.get("/api/courses", headers=alice["headers"])
     assert titles(listed) == ["Alice JS", "Alice Python", "Tutor shared"]
     shared = next(c for c in listed.json() if c["title"] == "Tutor shared")
@@ -56,10 +61,12 @@ async def test_other_users_private_course_is_404_not_403(client, register):
     assert missing.status_code == 404
 
 
-async def test_shared_course_is_read_only_for_others(client, register):
+async def test_shared_course_is_read_only_for_others(client, register, join):
     tutor, learner = await register(role="tutor"), await register()
     course = await _create(client, tutor, is_shared=True)
     url = f"/api/courses/{course['id']}"
+    assert (await client.get(url, headers=learner["headers"])).status_code == 404  # not joined
+    await join(tutor, course["id"], learner)
     assert (await client.get(url, headers=learner["headers"])).json()["access"] == "shared"
     patch = await client.patch(url, json={"title": "Mine now"}, headers=learner["headers"])
     delete = await client.delete(url, headers=learner["headers"])

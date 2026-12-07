@@ -254,12 +254,14 @@ async def test_generate_path_and_regeneration_use_the_imported_videos(client, re
     assert regenerated["title"] == "P" and regenerated["lessons"][0]["title"] == "Lesson 1"
 
 
-async def test_import_access_and_task_privacy(client, register, course, playlists):
+async def test_import_access_and_task_privacy(client, register, course, playlists, join):
     owner, stranger, tutor = await register(), await register(), await register(role="tutor")
     course_id = await course(owner)
     assert (await _import(client, stranger, course_id)).status_code == 404
     shared = await course(tutor, is_shared=True)
-    assert (await _import(client, owner, shared)).status_code == 403     # read-only for owner
+    assert (await _import(client, owner, shared)).status_code == 404     # not joined
+    await join(tutor, shared, owner)
+    assert (await _import(client, owner, shared)).status_code == 403     # read-only for members
     playlists[LIST] = ("P", entries(2))
     task_id = (await _import(client, owner, course_id)).json()["task_id"]
     assert (await client.get(f"/api/tasks/{task_id}", headers=stranger["headers"])
@@ -403,11 +405,12 @@ async def test_latest_import_of_videos_lists_their_links(client, register, cours
 
 
 async def test_latest_import_is_private_to_the_person_who_started_it(client, register,
-                                                                    playlists):
+                                                                    playlists, join):
     """A tutor's import of a shared course isn't shown to learners (its task is the tutor's)."""
     tutor, learner = await register(role="tutor"), await register()
     shared = (await client.post("/api/courses", headers=tutor["headers"], json={
         "title": "Shared", "subject": "Python", "is_shared": True})).json()["id"]
+    await join(tutor, shared, learner)
     playlists[LIST] = ("P", entries(2))
     await _import(client, tutor, shared)
     assert (await client.get(f"/api/courses/{shared}", headers=tutor["headers"])

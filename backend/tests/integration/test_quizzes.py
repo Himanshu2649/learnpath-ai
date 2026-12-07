@@ -190,10 +190,12 @@ async def test_quiz_access(client, register, quiz_for, session):
         assert response.status_code == 404
 
 
-async def test_shared_course_quizzes_and_private_practice(client, register, quiz_for, session):
+async def test_shared_course_quizzes_and_private_practice(client, register, quiz_for, session,
+                                                         join):
     tutor, learner_a, learner_b = (await register(role="tutor"), await register(),
                                    await register())
     ids, tutor_quiz = await quiz_for(tutor, ["js1"], is_shared=True)
+    await join(tutor, ids["course"], learner_a, learner_b)
     # learners can take the tutor's quiz; their attempts stay their own
     await _submit(client, learner_a, tutor_quiz.id, {}, allow_unanswered=True)
     history_b = (await client.get(f"/api/quizzes/{tutor_quiz.id}/attempts",

@@ -179,6 +179,22 @@ def fake_ai(app):
 
 
 @pytest.fixture
+def join(client):
+    """Tutor sharing (Option B): `await join(tutor, course_id, learner, ...)` makes each learner
+    a member with the course's invite code, as a learner would in the app."""
+
+    async def _join(owner, course_id, *learners):
+        sharing = (await client.get(f"/api/courses/{course_id}/sharing",
+                                    headers=owner["headers"])).json()
+        for learner in learners:
+            response = await client.post("/api/courses/join", headers=learner["headers"],
+                                         json={"code": sharing["invite_code"]})
+            assert response.status_code == 200, response.text
+
+    return _join
+
+
+@pytest.fixture
 def outbox(app):
     """Mock email delivery (EMAIL_PROVIDER=console's sender): returns the list of sent messages."""
     from app.services.email import ConsoleEmailSender, get_email_sender

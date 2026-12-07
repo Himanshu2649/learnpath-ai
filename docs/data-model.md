@@ -26,6 +26,7 @@ users ─1:1─ learner_profiles
   ├─< activity_events
   ├─< background_tasks  (playlist imports, the one-time browser-data import)
   ├─< chat_conversations ─< chat_messages   (Shishpal; docs/shishpal.md)
+  ├─< course_members >── courses            (tutor sharing, invite codes; docs/tutor-sharing.md)
   └─< password_reset_tokens   (hashed, single-use; docs/password-reset.md)
 
 transcripts             (shared cache by YouTube video_id; no user, no personal data)
@@ -115,6 +116,18 @@ Constraints: `ck_background_tasks_task_state` check `background_tasks.state IN (
 
 Constraints: `ck_chat_messages_chat_role` check `chat_messages.role IN ('user', 'assistant')`; `ck_chat_messages_chat_source` check `chat_messages.source IN ('ai', 'fallback')`
 
+### `course_members`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `course_id` | CHAR(32) | no | → `courses.id` ON DELETE CASCADE; indexed |
+| `user_id` | CHAR(32) | no | → `users.id` ON DELETE CASCADE; indexed |
+| `id` | CHAR(32) | no | PK |
+| `created_at` | DATETIME | no |  |
+| `updated_at` | DATETIME | no |  |
+
+Constraints: `uq_course_members_course_id` unique (course_id, user_id)
+
 ### `courses`
 
 | Column | Type | Null | Notes |
@@ -126,6 +139,7 @@ Constraints: `ck_chat_messages_chat_role` check `chat_messages.role IN ('user', 
 | `level` | VARCHAR(32) | no |  |
 | `prerequisites` | JSON | no |  |
 | `is_shared` | BOOLEAN | no |  |
+| `invite_code` | VARCHAR(16) | yes | unique |
 | `color` | VARCHAR(20) | yes |  |
 | `path_template` | JSON | yes |  |
 | `path_source` | VARCHAR(16) | yes |  |
@@ -134,7 +148,7 @@ Constraints: `ck_chat_messages_chat_role` check `chat_messages.role IN ('user', 
 | `created_at` | DATETIME | no |  |
 | `updated_at` | DATETIME | no |  |
 
-Constraints: `ck_courses_level` check `courses.level IN ('beginner', 'intermediate', 'advanced')`
+Constraints: `ck_courses_level` check `courses.level IN ('beginner', 'intermediate', 'advanced')`; `uq_courses_invite_code` unique (invite_code)
 
 ### `learner_profiles`
 

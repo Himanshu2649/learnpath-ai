@@ -109,3 +109,6 @@ main:focus-visible{outline:none!important}
 @media(prefers-reduced-motion:reduce){.chat-dots i{animation:none;opacity:.7}}
 /* The rounded chat boxes show focus themselves (:focus-within), so the field inside doesn't draw a second ring. */
 .shishpal-ask input:focus,.shishpal-ask input:focus-visible,.chat-form textarea:focus,.chat-form textarea:focus-visible{outline:none!important;box-shadow:none;border:0}
+/* Tutor sharing (invite codes): same panel language as the path compass. */
+.sharing-panel{padding:24px;margin-bottom:20px}.sharing-panel h2{font-family:var(--font-editorial);font-weight:400;font-size:26px;margin:6px 0 12px}.sharing-panel p{font-size:12px;line-height:1.6}
+.invite-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}.invite-code code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;letter-spacing:.08em;color:var(--color-foreground);background:var(--color-background);border:1px dashed var(--color-border);border-radius:6px;padding:8px 12px;user-select:all;overflow-wrap:anywhere}

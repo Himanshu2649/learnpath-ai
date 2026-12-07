@@ -2,14 +2,15 @@
 
 The rule (enforced here, on the server, for every course/module/lesson endpoint):
 
-| Who                                 | Read | Edit content | Track own progress |
-|-------------------------------------|------|--------------|--------------------|
-| Course owner (learner or tutor)     | yes  | yes          | yes                |
-| Anyone, if a tutor shared the course| yes  | no (403)     | yes                |
-| Anyone else                         | 404  | 404          | 404                |
+| Who                                          | Read | Edit content | Track own progress |
+|----------------------------------------------|------|--------------|--------------------|
+| Course owner (learner or tutor)              | yes  | yes          | yes                |
+| A member (joined with the invite code), while the tutor shares it | yes | no (403) | yes |
+| Anyone else                                  | 404  | 404          | 404                |
 
 "Anyone else" gets 404, not 403: a 403 would confirm that the course ID exists.
-Only tutors can share a course (checked in the course routes).
+Only tutors can share a course (checked in the course routes). Tutor sharing, Option B:
+docs/tutor-sharing.md.
 """
 
 import uuid
@@ -20,7 +21,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.errors import Forbidden, NotFound
-from app.models import Course, Lesson, LessonProgress, Module, User
+from app.models import Course, CourseMember, Lesson, LessonProgress, Module, User
+
+
+def member_course_ids(user: User):
+    """SQL: the IDs of the courses this user joined with an invite code."""
+    return select(CourseMember.course_id).where(CourseMember.user_id == user.id)
+
+
+def readable_by(user: User):
+    """SQL condition on Course: yours, or shared by a tutor and joined by you."""
+    return or_(Course.owner_id == user.id,
+               and_(Course.is_shared.is_(True), Course.id.in_(member_course_ids(user))))
 
 
 class AccessLevel(StrEnum):
@@ -52,7 +64,8 @@ async def get_course(session: AsyncSession, user: User, course_id: uuid.UUID, *,
         raise NotFound("Course not found")
     if course.owner_id == user.id:
         return course, AccessLevel.OWNER
-    if course.is_shared:
+    if course.is_shared and await session.scalar(select(CourseMember.id).where(
+            CourseMember.course_id == course.id, CourseMember.user_id == user.id)):
         if write:
             raise Forbidden("This shared course is read-only for you")
         return course, AccessLevel.SHARED
@@ -68,7 +81,7 @@ async def readable_courses(session: AsyncSession, user: User,
         return {}
     rows = await session.scalars(
         select(Course)
-        .where(Course.id.in_(course_ids), or_(Course.owner_id == user.id, Course.is_shared))
+        .where(Course.id.in_(course_ids), readable_by(user))
         .options(*_structure_options()))
     return {course.id: course for course in rows}
 
@@ -110,11 +123,8 @@ async def progress_by_lesson(session: AsyncSession, user_id: uuid.UUID,
 
 
 async def my_course_ids(session: AsyncSession, user: User) -> list[uuid.UUID]:
-    """"Your courses": the ones you own, plus tutor-shared ones you've started (have progress
-    in), oldest first. Used by the progress summary and combined study plans."""
-    started = (select(Lesson.course_id).join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
-               .where(LessonProgress.user_id == user.id))
-    rows = await session.scalars(select(Course.id).where(or_(
-        Course.owner_id == user.id, and_(Course.is_shared.is_(True), Course.id.in_(started))))
-        .order_by(Course.created_at, Course.id))
+    """"Your courses": the ones you own, plus shared ones you joined, oldest first. Used by the
+    progress summary, combined study plans and Shishpal's context."""
+    rows = await session.scalars(select(Course.id).where(readable_by(user))
+                                 .order_by(Course.created_at, Course.id))
     return list(rows)

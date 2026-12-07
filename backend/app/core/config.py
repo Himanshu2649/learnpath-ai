@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     # Behind a proxy this needs TRUSTED_PROXY_HOPS set correctly, or every visitor shares one IP.
     register_max_per_ip: int = Field(default=10, ge=1, le=10_000)
     register_window_seconds: int = Field(default=3600, ge=60, le=86_400)
+    # Invite-code joins per learner per window (tutor sharing): stops code guessing.
+    join_max_per_user: int = Field(default=20, ge=1, le=10_000)
+    join_window_seconds: int = Field(default=3600, ge=60, le=86_400)
     # Password reset (Phase 4, docs/password-reset.md). EMAIL_PROVIDER: "none" = reset is
     # unavailable (honest 503); "console" = MOCK delivery for development and tests only (the
     # message is kept in memory and, in development, logged); refused in production. A real

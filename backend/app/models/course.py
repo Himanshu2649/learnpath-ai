@@ -10,8 +10,9 @@ from app.models.enums import Level, values
 class Course(UUIDPrimaryKey, Timestamps, Base):
     """PRD §11 `courses`: belongs to a user or tutor.
 
-    Access rule (RBAC): the owner can do everything. A tutor can mark a course `is_shared`,
-    which lets every learner read it and track their own progress in it, but not edit it.
+    Access rule (RBAC): the owner can do everything. A tutor can share a course: it gets an
+    invite code, and learners who join with the code (course_members) can read it and track
+    their own progress in it, but not edit it. `is_shared` = sharing is on.
     """
 
     __tablename__ = "courses"
@@ -27,6 +28,9 @@ class Course(UUIDPrimaryKey, Timestamps, Base):
     # Course-level prerequisites, e.g. ["Basic HTML"] (FR-1.4)
     prerequisites: Mapped[list[str]] = mapped_column(JSONType, default=list)
     is_shared: Mapped[bool] = mapped_column(sa.Boolean, default=False)
+    # The current invite code while shared (12 characters, no look-alikes); NULL when not
+    # shared. A new code replaces the old one; members who already joined keep access.
+    invite_code: Mapped[str | None] = mapped_column(sa.String(16), unique=True, default=None)
     # The frontend's card colour (sage / lavender / peach). Migration 0006.
     color: Mapped[str | None] = mapped_column(sa.String(20))
     # The AI-designed outline the path was built from (F1 extended), so regenerating a module or

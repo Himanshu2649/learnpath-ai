@@ -38,6 +38,7 @@ from app.models import (
     ChatConversation,
     ChatMessage,
     Course,
+    CourseMember,
     LearnerProfile,
     LearningPathNode,
     Lesson,
@@ -121,6 +122,8 @@ async def export_account(user: CurrentUser, session: SessionDep) -> Response:
                                           StudyPlanCourse.user_id == user.id),
         "plan_tasks": await _rows(session, PlanTask, PlanTask.plan_id.in_(my_plans)),
         "study_sessions": await _rows(session, StudySession, StudySession.user_id == user.id),
+        # Shared courses you joined (the course itself is the tutor's, so only the membership).
+        "course_memberships": await _rows(session, CourseMember, CourseMember.user_id == user.id),
         "activity": await _rows(session, ActivityEvent, ActivityEvent.user_id == user.id),
         "chat_conversations": await _rows(session, ChatConversation,
                                           ChatConversation.user_id == user.id),

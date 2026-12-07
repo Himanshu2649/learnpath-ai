@@ -256,9 +256,10 @@ async def test_uncompleting_clears_completed_at(client, register, build):
 
 # ---------- ownership + shared courses ----------
 
-async def test_shared_course_learner_can_only_change_own_status(client, register, build):
+async def test_shared_course_learner_can_only_change_own_status(client, register, build, join):
     tutor, learner, other = await register(role="tutor"), await register(), await register()
     ids = await build(tutor, {"M1": ["A"]}, is_shared=True)
+    await join(tutor, ids["course"], learner, other)
     for body in [{"title": "x"}, {"position": 0}, {"locked": False},
                  {"status": "completed", "title": "x"}]:
         assert (await _patch(client, learner, ids["A"], body)).status_code == 403, body

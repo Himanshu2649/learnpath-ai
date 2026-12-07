@@ -235,7 +235,7 @@ async def test_regenerate_manual_lesson_refreshes_objectives(client, register, c
                                                 "Apply Variables in a practical example"]
 
 
-async def test_path_endpoints_access(client, register, course):
+async def test_path_endpoints_access(client, register, course, join):
     owner, stranger, tutor = await register(), await register(), await register(role="tutor")
     c = await course(owner)
     module = (await _generate(client, owner, c["id"])).json()["course"]["modules"][0]
@@ -243,7 +243,9 @@ async def test_path_endpoints_access(client, register, course):
     assert (await client.post(f"/api/modules/{module['id']}/regenerate",
                               headers=stranger["headers"])).status_code == 404
     shared = await course(tutor, is_shared=True)
-    assert (await _generate(client, owner, shared["id"])).status_code == 403
+    assert (await _generate(client, owner, shared["id"])).status_code == 404   # not joined
+    await join(tutor, shared["id"], owner)
+    assert (await _generate(client, owner, shared["id"])).status_code == 403   # read-only
 
 
 async def test_plan_needs_recalculation_flag(client, register, course):

@@ -164,10 +164,12 @@ async def test_course_filter_and_daily_goal_stays_personal(client, register, bui
     assert one["daily_goal"]["today_minutes"] == 20 and one["daily_goal"]["reached"] is True
 
 
-async def test_shared_course_counts_once_you_start_it(client, register, build):
+async def test_shared_course_counts_once_you_join_it(client, register, build, join):
     tutor, learner = await register(role="tutor"), await register()
     ids = await build(tutor, {"M": ["A", "B"]}, is_shared=True)
     assert (await _summary(client, learner))["courses"] == []
+    await join(tutor, ids["course"], learner)          # Option B: joining = enrolling
+    assert [c["completion_percent"] for c in (await _summary(client, learner))["courses"]] == [0]
     await _complete(client, learner, ids["A"])
     summary = await _summary(client, learner)
     assert [c["completion_percent"] for c in summary["courses"]] == [50]

@@ -174,10 +174,14 @@ Enforced on the server for every endpoint below (`app/api/access.py`):
 | Caller | Read | Edit content (course, modules, lessons) | Change own lesson `status` |
 |---|---|---|---|
 | Course owner (learner or tutor) | ✅ | ✅ | ✅ |
-| Anyone, when a **tutor** has set `is_shared: true` | ✅ (`access: "shared"`) | `403 forbidden` | ✅ (own progress only) |
+| A **member** (joined with the invite code) while the tutor shares it (`is_shared: true`) | ✅ (`access: "shared"`) | `403 forbidden` | ✅ (own progress only) |
 | Anyone else | `404 not_found` | `404 not_found` | `404 not_found` |
 
-- Only users with role `tutor` can set `is_shared: true` (`403` otherwise).
+- Only users with role `tutor` can set `is_shared: true` (`403` otherwise). Turning it on gives
+  the course an invite code; turning it off removes the code and hides the course from members
+  (memberships are kept, so turning it on again restores access with a **new** code).
+- Tutor sharing works with invite codes (Option B): see [Sharing](#sharing-invite-codes) and
+  `docs/tutor-sharing.md`.
 - Unrelated courses return `404`, not `403`, so their IDs can't be confirmed to exist.
 - Lesson progress (`status`, `completed_at`, `suggested_skip`) is **per learner**: two learners in
   a shared course each see their own.
@@ -322,6 +326,7 @@ Everything stored for your account as one JSON document, sent as a download
 | `notes`, `progress`, `study_plans`, `study_plan_courses`, `plan_tasks`, `study_sessions`, `activity` | Yours only |
 | `background_tasks` | `id`, `kind`, `state`, timestamps (no internal results or errors) |
 | `chat_conversations`, `chat_messages` | Your Shishpal conversations and their messages |
+| `course_memberships` | Shared courses you joined with an invite code (course ID and date only; the course is the tutor's) |
 
 Other learners' data never appears, not even their notes or progress in a course you shared.
 
@@ -499,6 +504,41 @@ and plans. Study sessions are kept (their `course_id` becomes `null`) so study-t
 and streaks don't change.
 
 **Response `204`** (no body). **Errors:** `403`, `404`.
+
+---
+
+## Sharing (invite codes)
+
+Option B tutor sharing (`docs/tutor-sharing.md`). Codes are 12 characters from
+`ABCDEFGHJKMNPQRSTVWXYZ23456789`, shown as `XXXX-XXXX-XXXX`; typed codes ignore case, spaces
+and dashes.
+
+### `GET /api/courses/{course_id}/sharing`
+**Auth:** owner (members get `403`, others `404`).
+
+**Response `200`:** `{"is_shared": true, "invite_code": "ABCD-EFGH-JKMN", "member_count": 3}`.
+`invite_code` is `null` while sharing is off. Members are counted, never named.
+**Errors:** `403`, `404`.
+
+### `POST /api/courses/{course_id}/sharing/new-code`
+**Auth:** owner. Replaces the code: the old one stops working at once; members keep access.
+
+**Response `200`:** the same shape as `GET …/sharing`. **Errors:** `403`, `404`,
+`409 not_shared` (turn sharing on first).
+
+### `POST /api/courses/join`
+**Auth:** any signed-in user. **Body:** `{"code": "abcd efgh jkmn"}` (4–40 characters).
+
+**Response `200`:** `{"course_id": "…", "title": "…", "already_member": false}`. Joining again,
+or "joining" your own course, answers `already_member: true`.
+**Errors:** `404 invite_not_found` (unknown, replaced or unshared code: all the same),
+`422`, `429 rate_limited` (`JOIN_MAX_PER_USER` tries per `JOIN_WINDOW_SECONDS`, default 20/hour).
+
+### `DELETE /api/courses/{course_id}/membership`
+**Auth:** a member. Leaves the course; your progress, notes and attempts are kept, so joining
+again brings them back. A study plan stops scheduling it (like a course that stops being shared).
+
+**Response `204`.** **Errors:** `404 not_a_member`, `409 owner_cannot_leave`.
 
 ---
 

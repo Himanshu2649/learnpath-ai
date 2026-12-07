@@ -295,7 +295,8 @@ async def test_day_and_week_views(client, register, plan_course):
     assert (await client.get(f"{url}?view=month", headers=user["headers"])).status_code == 422
 
 
-async def test_plan_is_private_and_shared_courses_can_be_planned(client, register, plan_course):
+async def test_plan_is_private_and_shared_courses_can_be_planned(client, register, plan_course,
+                                                                  join):
     owner, stranger, tutor = await register(), await register(), await register(role="tutor")
     course_id, _ = await plan_course(owner, n=2)
     plan = await _plan(client, owner, course_id)
@@ -312,6 +313,9 @@ async def test_plan_is_private_and_shared_courses_can_be_planned(client, registe
     ]:
         assert response.status_code == 404
     shared_id, _ = await plan_course(tutor, n=2, is_shared=True)
+    assert (await client.post(f"/api/courses/{shared_id}/study-plan", headers=stranger["headers"],
+            json={"start_date": "2030-01-07", "deadline": "2030-01-20"})).status_code == 404
+    await join(tutor, shared_id, stranger)
     learner_plan = await _plan(client, stranger, shared_id)
     assert len(learner_plan["tasks"]) == 2                    # a learner plans a tutor's course
 
@@ -558,9 +562,10 @@ async def test_database_enforces_one_combined_plan_and_one_plan_per_course(regis
 
 
 async def test_deleting_a_course_updates_or_removes_combined_plans(client, register,
-                                                                   plan_course):
+                                                                   plan_course, join):
     tutor, learner = await register(role="tutor"), await register()
     shared_id, _ = await plan_course(tutor, n=2, is_shared=True)
+    await join(tutor, shared_id, learner)
     own_id, _ = await plan_course(learner, n=2)
     plan = await _combined(client, learner, course_ids=[shared_id, own_id])
     assert len(plan["tasks"]) == 4
@@ -629,12 +634,13 @@ async def test_level_change_asks_for_recalculation(client, register, plan_course
 
 
 async def test_a_course_that_stops_being_shared_leaves_the_plan_without_losing_its_place(
-        client, register, plan_course):
+        client, register, plan_course, join):
     """Ownership is checked on every read: if a tutor stops sharing a course, the learner's
     combined plan stops scheduling it (and its tasks can't be changed), but its stored place
     stays, so sharing it again brings it back."""
     tutor, learner = await register(role="tutor"), await register()
     shared_id, _ = await plan_course(tutor, n=1, is_shared=True)
+    await join(tutor, shared_id, learner)
     own_id, _ = await plan_course(learner, n=1)
     plan = await _combined(client, learner, course_ids=[shared_id, own_id])
     shared_task = next(t for t in plan["tasks"] if t["course_id"] == shared_id)

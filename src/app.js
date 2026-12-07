@@ -15,6 +15,7 @@ import {KINDS} from './api/errors.js';
 import {authShell,authView,unreachableView,privacyView,forgotView,resetView} from './auth-views.js';
 import {createCourseService} from './api/courses.js';
 import {createCourseActions} from './course-actions.js';
+import {createSharingActions} from './sharing-actions.js';
 import {createNotesService} from './api/notes.js';
 import {createChatService} from './api/chat.js';
 import {configureChat,resetChat,chatPage,loadConversations,bindChatEvents,scrollToLatest,chat as shishpalChat} from './shishpal/chat.js';
@@ -52,6 +53,7 @@ const plannerApi=connected?createPlannerService(auth):null;
 let plannerUi=null; // F5 connected handlers (src/planner-actions.js)
 const importApi=connected?createLocalImportService(auth):null;
 let importUi=null; // Phase 10H: demo data → account (src/import-actions.js)
+let sharingUi=null; // tutor sharing with invite codes (src/sharing-actions.js)
 let courseUi=null; // F1 connected handlers (src/course-actions.js), created once the helpers below exist
 let booting=connected,bootError=null,authNotice='',expiryTimer=null;
 V.ui.connected=connected;
@@ -64,7 +66,7 @@ const NOT_CONNECTED_YET='This part isn’t connected to your account yet. Nothin
 function applyAccount(result){state.settings={...state.settings,...result.settings};V.ui.account={email:result.user.email,role:result.user.role};scheduleExpiry();}
 function scheduleExpiry(){clearTimeout(expiryTimer);const ms=(session?.expiresAt||0)-Date.now();if(ms>0)expiryTimer=setTimeout(()=>auth.expire(),Math.min(ms,2**31-1));}
 // Called for logout, expiry and any rejected token: forget everything of that account.
-function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();resetChat();V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
+function sessionEnded(reason){clearTimeout(expiryTimer);bootError=null;courseUi?.stopPolling();notesUi?.reset();progressUi?.reset();quizUi?.reset();plannerUi?.reset();importUi?.reset();resetChat();V.ui.sharing={};V.ui.importTask=null;V.ui.importPreview=null;V.ui.goalStep=1;clearWorkspace();V.ui.account=null;closeModalIfOpen();
   const here=location.hash.replace(/^#\/?/,'');authNotice=reason==='expired'?'Your session has ended. Please log in again.':reason==='deleted'?'Your account and all of its data were deleted.':'';
   const next=reason==='expired'&&here&&!/^(login|register)/.test(here)?`?next=${encodeURIComponent(here)}`:'';
   if(location.hash!==`#/login${next}`)location.hash=`/login${next}`;else render();if(reason==='logout')toast('You’ve logged out. See you soon.');}
@@ -86,7 +88,7 @@ async function boot(){booting=true;bootError=null;render();
   catch(error){if(error.kind!==KINDS.UNAUTHORIZED&&error.kind!==KINDS.ABORTED)bootError=error;}
   booting=false;render(true);routeLoaded();}
 // Each feature loads its server data for the page shown, only with a session (logged out = no API calls).
-function routeLoaded(){if(!session?.isAuthenticated)return;courseUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();plannerUi?.onRoute(route().parts);}
+function routeLoaded(){if(!session?.isAuthenticated)return;courseUi?.onRoute();sharingUi?.onRoute();notesUi?.onRoute();progressUi?.onRoute();quizUi?.onRoute();plannerUi?.onRoute(route().parts);}
 function busy(form,on,label){const b=form.querySelector('[type=submit]');if(!b)return;if(on){b.dataset.label=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent=label;}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.label)b.innerHTML=b.dataset.label;}}
 function showApiError(form,error,fields){if(error.kind===KINDS.ABORTED)return;const errors=formErrors(error,fields);if(Object.keys(errors).length){validation(form,errors);return;}
   const summary=form?.querySelector('.form-error');if(summary){summary.textContent=error.userMessage;summary.focus();}else toast(error.userMessage,true);}
@@ -205,6 +207,7 @@ function startQuiz(c,scope={}){const questions=D.selectQuestions(banks[D.subject
 function submitQuiz(allowUnanswered=false){const draft=state.quizDraft;if(!draft)return;const unanswered=draft.questions.filter(q=>draft.answers[q.id]===undefined);if(unanswered.length&&!allowUnanswered){draft.flagUnanswered=true;render();confirmDialog('A few answers are still open.',`${unanswered.length} ${unanswered.length===1?'question is':'questions are'} unanswered. Submit anyway? Unanswered questions count as incorrect.`,()=>submitQuiz(true),'Submit anyway');return;}const result=D.scoreQuiz(draft.questions,draft.answers);const attempt={...result,id:draft.id,quizId:draft.quizId,title:draft.title,courseId:draft.courseId,answers:draft.answers,difficulty:draft.difficulty,completedAt:new Date().toISOString()};if(state.attempts.some(a=>a.id===draft.id))return;state.attempts.unshift(attempt);D.addEvent(state,'quiz',`${draft.title} · ${attempt.score}%`,draft.courseId);state.quizDraft=null;save();navigate(`results/${attempt.id}`);if(!storageError)toast('Practice scored and saved.');}
 async function handleAction(el){const action=el.dataset.action,{c,l,m}=getActionContext(el);
   if(connected&&courseUi.actions[action]){await courseUi.actions[action](el,{c,l,m});return;}
+  if(connected&&sharingUi.actions[action]){await sharingUi.actions[action](el,{c,l,m});return;}
   if(connected&&notesUi.actions[action]){await notesUi.actions[action](el,{c,l,m});return;}
   if(connected&&progressUi.actions[action]){await progressUi.actions[action](el,{c,l,m});return;}
   if(connected&&quizUi.actions[action]){await quizUi.actions[action](el,{c,l,m});return;}
@@ -320,4 +323,5 @@ if(connected){importUi=createImportActions({V,imports:importApi,auth,storage:glo
   progressUi=createProgressActions({state,V,progress:progressApi,auth,toast,render,route,confirmDialog,closeModal,refreshCourse:id=>courseUi.refresh(id),localDate:()=>localDateKey(new Date().toISOString(),session.user?.timezone||state.settings.timezone||'UTC')});
   notesUi=createNotesActions({V,notes:notesApi,toast,render,confirmDialog,closeModal,busy,showApiError,route,showModal});V.ui.transcriptText=notesUi.transcriptText;
   window.addEventListener('beforeunload',event=>{if(notesUi.hasUnsaved()){event.preventDefault();event.returnValue='You have unsaved notes.';}});
-  courseUi=createCourseActions({state,V,courses:courseApi,auth,toast,render,navigate,confirmDialog,closeModal,busy,showApiError,applyAccount,route,e,validation});boot();}else render();
+  courseUi=createCourseActions({state,V,courses:courseApi,auth,toast,render,navigate,confirmDialog,closeModal,busy,showApiError,applyAccount,route,e,validation});
+  sharingUi=createSharingActions({V,courses:courseApi,toast,render,navigate,confirmDialog,showModal,closeModal,busy,validation,route,e,refreshCourse:id=>courseUi.refresh(id),loadWorkspace:()=>courseUi.loadWorkspace()});boot();}else render();

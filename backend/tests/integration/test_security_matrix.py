@@ -215,9 +215,10 @@ async def test_tutor_role_gives_no_access_to_other_peoples_private_courses(clien
         assert response.status_code == 404
 
 
-async def test_tutor_cannot_edit_another_tutors_shared_course(client, register, build):
+async def test_tutor_cannot_edit_another_tutors_shared_course(client, register, build, join):
     tutor_a, tutor_b = await register(role="tutor"), await register(role="tutor")
     ids = await build(tutor_a, {"M": ["A"]}, is_shared=True)
+    await join(tutor_a, ids["course"], tutor_b)
     assert (await client.patch(f"/api/courses/{ids['course']}", json={"title": "x"},
                                headers=tutor_b["headers"])).status_code == 403
     assert (await client.post(f"/api/modules/{ids['M']}/regenerate",
