@@ -434,6 +434,11 @@ frontend URL → 4. frontend build with `VITE_API_URL` + `_headers` → 5. smoke
 - **Backend rollback:** Render → Deploys → redeploy the previous commit.
 - **Database rollback:** prefer restoring the backup / Neon branch. If a migration must be
   undone: `uv run alembic downgrade <previous revision>` (tested: every migration downgrades).
+- **Restore rehearsal** (isolated branch, app run locally, staging untouched) and the steps for
+  a real incident: `docs/restore-rehearsal.md`. `scripts.schema_drift` (read-only) lists tables
+  the app doesn't define and app tables that are missing.
+- **Analytics:** Cloudflare Web Analytics stays **off** for both Pages projects (decision
+  2026-12-07). The CSP (`script-src 'self'`, `connect-src` = the API) would also block its beacon.
 - After any rollback, run the smoke tests again.
 
 ## 7. Real Groq and YouTube smoke tests (need your approval; Groq costs credits)
