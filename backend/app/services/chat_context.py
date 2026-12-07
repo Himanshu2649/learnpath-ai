@@ -25,6 +25,7 @@ from app.models.enums import LessonStatus, PlanTaskStatus
 
 MAX_COURSES = 5           # most recent first would need more queries; owned order is fine
 MAX_WEAK_TOPICS = 5
+MAX_COMPLETED_TITLES = 5      # the latest completed lessons per course, in course order
 MAX_PLAN_TASKS = 5
 MAX_TEXT = 300            # any free text (goal, notes summary) is cut to this
 
@@ -66,13 +67,18 @@ async def learning_context(session, user: User, lesson_id: uuid.UUID | None = No
                     if states.get(lesson.id) not in (LessonStatus.COMPLETED,
                                                      LessonStatus.SKIPPED)), None)
         row = by_id.get(course_id)
+        in_order = [lesson for m in course.modules for lesson in m.lessons]
+        done = [lesson.title for lesson in in_order
+                if states.get(lesson.id) == LessonStatus.COMPLETED]
         courses.append({
             "title": course.title, "subject": course.subject, "level": course.level,
             "completion_percent": row.completion_percent if row else None,
             "lessons_completed": row.lessons.completed if row else None,
             "lessons_total": row.lessons.total if row else None,
-            "next_lesson": ({"title": nxt.title, "estimated_minutes": round(nxt.duration_minutes)}
-                            if nxt else None)})
+            # Explicit titles, so the model never has to guess which lessons are finished.
+            "completed_lessons_latest": [_cut(t, 120) for t in done[-MAX_COMPLETED_TITLES:]],
+            "next_lesson": ({"title": nxt.title, "estimated_minutes": round(nxt.duration_minutes),
+                             "status": "not started or in progress"} if nxt else None)})
         names = await _topic_names(session, course.id)
         for topic in _performance(await _course_attempts(session, user, course.id), names):
             if topic.status in ("weak", "needs-review") and len(weak) < MAX_WEAK_TOPICS:
@@ -88,7 +94,8 @@ async def learning_context(session, user: User, lesson_id: uuid.UUID | None = No
                PlanTask.date >= today)
         .order_by(PlanTask.date, PlanTask.id).limit(MAX_PLAN_TASKS))).all()
     context["upcoming_plan"] = [{"date": d.isoformat(), "task": _cut(t, 120),
-                                 "minutes": round(m)} for d, t, m in tasks]
+                                 "minutes": round(m), "status": "planned, not done yet"}
+                                for d, t, m in tasks]
 
     if lesson_id is not None:
         try:

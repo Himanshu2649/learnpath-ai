@@ -305,3 +305,25 @@ async def test_chats_are_exported_and_deleted_with_the_account(client, register,
     for model in (ChatConversation, ChatMessage):
         assert await session.scalar(select(func.count()).select_from(model)) == 0
 
+
+
+async def test_context_says_exactly_which_lessons_are_done_and_that_plans_are_not(
+        client, register, fake_ai, js_course):
+    """Staging found the model calling the next lesson 'finished': the context now lists the
+    finished titles and labels plan tasks as not done."""
+    user = await register()
+    course_id, lessons = await js_course(user)
+    for lesson in lessons[:3]:
+        await client.patch(f"/api/lessons/{lesson['id']}", headers=user["headers"],
+                           json={"status": "completed"})
+    await client.post(f"/api/courses/{course_id}/study-plan", headers=user["headers"],
+                      json={"start_date": "2030-01-07", "deadline": "2030-01-20"})
+    fake_ai.responses["chat"] = "ok"
+    await _send(client, user, "what next?")
+    course = _context_of(fake_ai.calls[-1])["courses"][0]
+    assert course["completed_lessons_latest"] == [x["title"] for x in lessons[:3]]
+    assert course["next_lesson"]["title"] == lessons[3]["title"]
+    assert course["next_lesson"]["status"] == "not started or in progress"
+    plan = _context_of(fake_ai.calls[-1])["upcoming_plan"]
+    assert plan and all(t["status"] == "planned, not done yet" for t in plan)
+    assert "completed_lessons_latest" in chat_service.system_prompt()
