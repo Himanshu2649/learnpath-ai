@@ -1,6 +1,17 @@
 # LearnPath AI · Learning Atlas
 
-A complete frontend demonstration of LearnPath AI (PST_PD_168), following the four-week core scope of PRD v0.3. Built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. The frontend runs on its own, with no backend required (**demo mode**). Built with `VITE_API_URL`, the same frontend runs in **connected mode** against the extended-track **FastAPI + PostgreSQL backend** in [`backend/`](backend/): see [Backend (extended track)](#backend-extended-track) below and [docs/deployment.md](docs/deployment.md). Staging is deployed (connected app `learnpath-ai.pages.dev`); production is not yet.
+LearnPath AI (PST_PD_168) turns playlists and learning goals into structured learning paths, with notes, quizzes, progress tracking and study planning (features F1–F5 of PRD v0.3). The frontend is built with HTML5, custom CSS, JavaScript ES modules, Bootstrap 5, and Vite. It runs on its own, with no backend required (**demo mode**). Built with `VITE_API_URL`, the same frontend runs in **connected mode** against the **FastAPI + PostgreSQL backend** in [`backend/`](backend/), which adds accounts, real playlist import and Groq AI: see [Backend (extended track)](#backend-extended-track) below and [docs/deployment.md](docs/deployment.md).
+
+## Live deployments
+
+| Environment | URL | What it is |
+|---|---|---|
+| Public demo | **https://learnpathai.pages.dev/** | Cloudflare Pages, demo mode (sample data in your browser, no accounts, no AI) |
+| Staging app (connected) | https://learnpath-ai.pages.dev/ | Cloudflare Pages, built from `feature/backend` with `VITE_API_URL` pointing at the staging API |
+| Staging API | https://learnpath-api-staging.onrender.com/api/health | Render (free tier, so the first request after it has been idle can take up to a minute), Neon PostgreSQL |
+| Production app and API | not deployed | The plan is in [docs/production-plan.md](docs/production-plan.md) |
+
+Staging is for testing. Its data can be reset, so don't keep real study data there.
 
 ## Run locally
 
@@ -60,7 +71,7 @@ The versioned **`learnpath:atlas:v3`** localStorage key stores courses/modules/l
 
 ## Verification
 
-- **Frontend:** `npm test` runs 256 unit, view and service tests (no server needed). 88 more **live API tests** run against a real local backend with fake YouTube data and a fake AI (no network, no cost); they skip themselves unless their environment variables are set. See `.github/workflows/frontend-ci.yml` (job `live-api`) for the exact commands. **Backend:** 1068 pytest tests (see [Testing](#testing)). See [docs/test-checklist.md](docs/test-checklist.md) for the interaction audit.
+- **Frontend:** `npm test` runs 275 unit, view and service tests (no server needed). 94 more **live API tests** run against a real local backend with fake YouTube data and a fake AI (no network, no cost); they skip themselves unless their environment variables are set. See `.github/workflows/frontend-ci.yml` (job `live-api`) for the exact commands. **Backend:** 1172 pytest tests (see [Testing](#testing)). See [docs/test-checklist.md](docs/test-checklist.md) for the interaction audit.
 - Playwright MCP exercised the complete creation → goal → path → notes → lesson completion → quiz → revision → study-plan journey, including persistence after reload.
 - Verified 320px, 390px, 768px, and 1440px layouts across 15 route types, plus mobile navigation and reduced motion; no horizontal overflow or JavaScript page errors in these checks.
 - Edge checks cover prerequisite reorder choices, skip/restore, no-transcript notes, unsupported URLs, unanswered quizzes, duplicate submission prevention, at-risk/missed plans, timer logging, corrupt storage, and demo reset.
@@ -70,9 +81,9 @@ The versioned **`learnpath:atlas:v3`** localStorage key stores courses/modules/l
 
 ## Deliberate limits
 
-All curriculum, summaries, transcripts, and question generation use labelled samples. Unknown subjects use a general study-strategies template/bank. Adaptive proportions are approximate when a scoped sample bank has too few matching questions. Markdown supports a safe subset (headings, bold, inline code, lists); raw HTML is never executed.
+In demo mode, all curriculum, summaries, transcripts, and question generation use labelled samples. Unknown subjects use a general study-strategies template/bank. Adaptive proportions are approximate when a scoped sample bank has too few matching questions. Markdown supports a safe subset (headings, bold, inline code, lists); raw HTML is never executed.
 
-**Demo mode** (the default, no `VITE_API_URL`) has no real playlist ingestion, transcript extraction, AI API, accounts or cloud sync: everything stays in this browser. **Connected mode** (Phase 10, build with `VITE_API_URL` set) uses the FastAPI backend below for accounts, real playlist import and transcripts, Groq AI with labelled fallbacks, and server-side progress, quizzes and plans; demo data can be imported once into an account. Staging is deployed; production is not, and the public demo site stays on demo mode. Optional calendar/PDF exports, reminders, streak freezes, password reset and extended-track integrations are not implemented. Tutor sharing exists only in the API (a course's `is_shared`, for accounts an operator has made tutors); the frontend has no sharing screen yet. Export: the demo saves its workspace JSON; connected mode downloads everything stored for the account.
+**Demo mode** (the default, no `VITE_API_URL`) has no real playlist ingestion, transcript extraction, AI API, accounts or cloud sync: everything stays in this browser. **Connected mode** (Phase 10, build with `VITE_API_URL` set) uses the FastAPI backend below for accounts, real playlist import and transcripts, Groq AI with labelled fallbacks, and server-side progress, quizzes and plans; demo data can be imported once into an account. Staging is deployed; production is not, and the public demo site stays on demo mode. Optional calendar/PDF exports, reminders, streak freezes and extended-track integrations are not implemented. **Password reset** is built (forgot/reset screens and `POST /api/auth/forgot-password` / `reset-password`, with email through Resend), but staging runs with `EMAIL_PROVIDER=none`, so there the app says reset isn't available; see [docs/password-reset.md](docs/password-reset.md). **Tutor sharing with invite codes** (connected mode only) lets a tutor share a course and learners join it with a code. An operator grants the tutor role from the command line, and the tutor side has not yet been checked on staging; see [docs/tutor-sharing.md](docs/tutor-sharing.md). Export: the demo saves its workspace JSON; connected mode downloads everything stored for the account.
 
 ## Authors
 
@@ -319,6 +330,10 @@ Every error has the same shape: `{"error": {"code", "message", "details"}}`.
 | F3 Progress | `POST`/`GET /api/study-sessions`, `DELETE /api/study-sessions/{id}`, `GET /api/progress/summary`, `GET /api/progress/activity` |
 | F4 Quizzes | `GET /api/quizzes/{id}`, `POST`/`GET /api/quizzes/{id}/attempts`, `GET /api/courses/{id}/topic-performance`, `POST /api/lessons/{id}/generate-quiz`, `POST /api/courses/{id}/adaptive-quiz`, `GET /api/courses/{id}/recommendations` |
 | F5 Planner | `POST /api/courses/{id}/study-plan`, `POST /api/study-plans` (combined), `GET /api/study-plans`, `GET /api/study-plans/{id}`, `PATCH /api/plan-tasks/{id}`, `POST /api/study-plans/{id}/reschedule-missed`, `POST /api/study-plans/{id}/revision-tasks` |
+| Password reset | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
+| Sharing | `GET /api/courses/{id}/sharing`, `POST /api/courses/{id}/sharing/new-code`, `POST /api/courses/join`, `DELETE /api/courses/{id}/membership` |
+| Shishpal chat | `POST /api/chat/messages`, `GET`/`DELETE /api/chat/conversations`, `GET`/`DELETE /api/chat/conversations/{id}`, `POST /api/chat/conversations/{id}/retry` |
+| Meta | `GET /api/health` |
 
 ### Testing
 
